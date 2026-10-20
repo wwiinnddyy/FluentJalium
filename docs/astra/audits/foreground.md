@@ -22,7 +22,7 @@
 `{ThemeResource}` 写错键名不报错：markup 装载放行、属性拿到继承墨、构建全绿。所以第 3 类那 228 行此前没有任何一道
 闸在问"键名不存在会怎样"。
 
-## 2 结论（都是树上读数，理由见第 4 节）
+## 2 树上读数（理由见第 4 节）
 
 1. **0 条死键**：Light、Dark 两档各把 243 条声明点名的每个键解析一遍，全部是 `SolidColorBrush`。
 2. **0 条声明不到达**：可达的具名声明逐条比对"部件自身前景 == 该键解析出的色"，两档各 3 条（InfoBar 的
@@ -45,7 +45,7 @@
 * 评级未选星：Light `#9E000000`、Dark `#C5FFFFFF`，即上游 `RatingUnreadStarColor` 的 61% 黑 / 77% 白。
   由 `The_unread_rating_star_keeps_its_alpha_not_just_its_hue` 钉住 alpha，而不只是色相。
 
-## 4 仪器自身错了三次（这部分比结论更有复用价值）
+## 4 仪器自身错了三次（比读数更值得复用）
 
 1. **`ReadLocalValue` 看不见 markup 写**。第一版判据是"部件没有本地前景 setter ⇒ 模板没写前景"，于是把 InfoBar
    那三处令牌前景判成缺陷。`{ThemeResource}` 不是本地值。改法：声明清单从 markup 读，证明靠"解析值比对"或"改控件前景看跟不跟"。

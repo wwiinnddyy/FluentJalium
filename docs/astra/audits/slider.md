@@ -34,7 +34,7 @@ IsSnapToTickEnabled, TrackMode, SegmentGap, TrackBrush, ThumbBrush`，
    修法是在推帧前抓住调用线程的调度器实例。判据：同一次运行里 Button 聚焦后推帧 8 ms 返回、
    框架自带模板的 Slider 也返回、我们的 Slider 在修复前挂死、修复后读到 `Opacity=1`。
 
-## 1. 抄了多少行，为什么
+## 1. 抄写行数与依据
 
 | 上游 | 本仓 | 说明 |
 |---|---|---|

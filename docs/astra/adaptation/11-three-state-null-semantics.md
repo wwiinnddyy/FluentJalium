@@ -24,7 +24,7 @@ SURFACE: #0078D4   accent(AliasAccentFillColorDefaultBrush, Light) = #0078D4
 MARKUP: parsed IsChecked=Boolean:False threeState=True
 ```
 
-## 四条结论
+## 量到的四件事
 
 1. **`{x:Null}` 作为触发器条件是有效的**：值被存成真正的 `null`（不是字符串），
    且当 `IsChecked == null` 时命中 —— 混合条 `MixedGlyph.Opacity` 变成 1、

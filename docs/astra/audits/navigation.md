@@ -143,7 +143,7 @@
 7. **虚拟化/超长列表**：本控件是 `StackPanel` 摆条目，没有回收路径，条目多了会全部实例化。
 8. **20 条 `x:Double` 度量值是字面量**，不是可覆盖的行；换主题不能改它们，应用侧也覆盖不了。
 
-## 9 · 为什么仍是自有类型（带读数的判断）
+## 9 · 仍是自有类型（带读数的判断）
 
 运行时 26.10.9 有 `Jalium.UI.Controls.NavigationView`（普查 `adaptation/01:92-95`：`style=False render=False
 parts=0`；`s0y-outstanding-names.txt:16`：`templateLock=Void:null-or-void`，16 个自声明属性），也就是

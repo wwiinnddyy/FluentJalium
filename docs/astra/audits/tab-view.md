@@ -47,7 +47,7 @@ pass 3（`spike/TabViewStyle/tab-style1.txt`）在同一窗口里同时跑一个
    `IsSelected` 三处都跟着走。所以原生那套的**行为**是好的、**外观通路**是死的——本批因此保留它的语义形状
    （选中不跟随焦点、`SelectionChanged` 报两端），只换掉它的绘制。
 
-结论：宿主与条目都起自有类型，基类都走 `ContentControl` 这条被证明能建树的链
+宿主与条目都起自有类型，基类都走 `ContentControl` 这条被证明能建树的链
 （`Controls/Navigation/FluentTabView.cs`、`FluentTabViewItem.cs`）。`FluentTabViewItem` 选
 `HeaderedContentControl` 是为了保住上游"`Header` 在条上、`Content` 在 body"这一刀切分，而不是随手挑的基类。
 

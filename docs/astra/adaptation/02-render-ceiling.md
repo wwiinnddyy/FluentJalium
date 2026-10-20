@@ -1,10 +1,10 @@
 # 自绘控件的颜色天花板：IL + DP 元数据 + 实测像素三重定位
 
-回答 `01-jalium-control-census.md` 留下的唯一悬案：59 个自绘控件里，到底哪些是样式真的压不住的。
-方法不是再推断一次，而是三路交叉：**IL 解码**（带校准对照）、**依赖属性默认值元数据**、
-**离屏渲染后逐像素取样**。探针 `spike/RenderCeiling`，原始输出 `02-ceiling-raw-output.txt`。
+`01-jalium-control-census.md` 的悬案：59 个自绘控件里哪些是样式压不住的。判据是
+`spike/RenderCeiling` 的三路交叉——IL 解码（带校准对照）、依赖属性默认值元数据、
+离屏渲染后逐像素取样。原始输出 `02-ceiling-raw-output.txt`。
 
-## 结论：真正的天花板只有 4 个类型，而且只锁 `Accent` 一个色
+## 真正的天花板：4 个类型，只锁 `Accent` 一个色
 
 IL 扫描覆盖 `Jalium.UI.Managed` 的 **163 个类型 / 8461 个方法**：
 

@@ -25,7 +25,7 @@
 `OverlayCornerRadius` 不属于这个文件；`OverlayCornerRadius` 已在 `Metrics.jalxaml`，
 弹层外壳直接用它。四个 `FlyoutTheme*` 尺寸键同样因无 `FlyoutPresenter` 类型而**不声明**。
 
-## 别名为什么能跟着主题走
+## 别名跟随主题的机制
 
 调色板里的每个笔刷都是**同一批对象被就地改色**（`RefreshPalette` 保身份），
 所以 `<StaticResource x:Key="A" ResourceKey="B"/>` 在解析期绑定的正是那个对象：

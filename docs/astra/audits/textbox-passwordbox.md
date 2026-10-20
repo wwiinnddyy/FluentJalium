@@ -8,7 +8,7 @@
   `ModernWpf/ThemeResources/Dark.xaml:1926-1939`
 - 我们的落地：`ThemeResources/TextBox.jalxaml`（别名与度量）、`Styles/TextInput.jalxaml`（两份样式）
 
-## 0. 为什么这一段先量运行时，而不是先抄表
+## 0. 先量运行时、后抄表
 
 抄上游别名表的前提是"这个键在这里有东西能读"。上游一张表里读得通的东西，本机不一定存在对应属性；
 属性不存在时 Jalium **静默丢弃** setter（见 `adaptation/00`、`memory: jalium-xbind-silent-drop`），
@@ -68,7 +68,7 @@ PasswordBox 的 `PasswordBox_themeresources.xaml` 在 Light 分支里**没有别
 那段间距上游写成样式 setter `Padding=8,6,0,0`——我们的样式本来就是这个值，所以那行自造键
 在 AutoSuggestBox 批从 `Metrics.jalxaml` 删掉了。
 
-## 2. 三处替换，以及为什么只能替换
+## 2. 三处替换及其唯一性
 
 别名行的机制事实（`Themes/FluentThemeManager.cs` `RefreshPalette`）：主题切换时只把
 `SolidColorBrush` **原地改色**保持实例不变，其他类型的值是整个替换。
@@ -83,7 +83,7 @@ PasswordBox 的 `PasswordBox_themeresources.xaml` 在 Light 分支里**没有别
 | `TextControlBorderBrushFocused` | `TextControlElevationBorderFocusedBrush`（两个 stop 都在 offset 1.0：`SystemAccentColorLight2` 压 `ControlStrokeColorDefault`） | `AccentFillColorDefaultBrush` | 上游配 `1,1,1,2` 的厚度实际画出来就是"下边 2px 强调色"；我们把强调色放在底边元素上，且跟随应用强调色而非 `Light2` 一档 |
 | `TextControlForegroundDisabled` | `TemporaryTextFillColorDisabled`（Color：Light `#5DFEFEFE`，Dark `#5C010101`，上游自己叫 temporary） | `TextFillColorDisabledBrush`（`#5C000000`） | 上游禁用文字是"36% 近白"，我们换成"36% 近黑"。ModernWpf 用 `<SolidColorBrush Color="{StaticResource TemporaryTextFillColorDisabled}"/>` 保住上游值；我们若这么做会把 Light 的值冻进共享字典，Dark 就再也翻不过来 |
 
-结论：这是**值**偏差，不是键名偏差；覆盖 `TextControlBorderBrush` 这一族的上游名字仍然有效。
+这是**值**偏差，不是键名偏差；覆盖 `TextControlBorderBrush` 这一族的上游名字仍然有效。
 若将来 `Application.ThemeMode` 之外找到能让非画刷值随主题重解析的路子，这四格应当退役成逐字转录。
 
 ## 3. VisualState → Trigger 映射

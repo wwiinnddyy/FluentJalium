@@ -109,7 +109,7 @@ ThemeDictionaries 之外 3 行：
    这个控件在 HC 下的读数一次都没量过。
 7. **头部只有 `Header`/`HeaderTemplate`**：上游同名字段还带 `IsHidden` 联动与 `ContentTransitions`，本层没有对应机制。
 
-## 9 · 为什么仍是自有类型（带读数的判断）
+## 9 · 仍是自有类型（带读数的判断）
 
 运行时既没有 `RadioButtons` 这个名字（0 命中），也没有能承接它的宿主：上游是
 `Control` + repeater + 自定义布局，本层最接近的是 `ListBox`/`Selector`——而 `Selector` 的选中是

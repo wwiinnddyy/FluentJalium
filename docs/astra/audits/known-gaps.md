@@ -23,15 +23,15 @@ Categorised summaries live in `ROADMAP.md`.
 
 - `adaptation/00-jalium-theme-capabilities.md:544` - 于是同一个像素有两条可能通路，我们的行是捕获读到的那条，另一条只能在真机上看（Known Gap 4）。
 - `adaptation/00-jalium-theme-capabilities.md:639` - `MenuFlyoutSeparatorBackground`）**撤回发布**而不是留着当装饰，并把"这几处颜色拿不到"写进审计的 Known Gaps。
-- `adaptation/00-jalium-theme-capabilities.md:770` - 独立弹窗顶层解析不了。**结论按控件分开记，不许合并成"已修"**——见 `audits/right-gap.md` 的 Known Gaps。
+- `adaptation/00-jalium-theme-capabilities.md:770` - 独立弹窗顶层解析不了。**按控件分开记，不许合并成"已修"**——见 `audits/right-gap.md` 的 Known Gaps。
 - `adaptation/00-jalium-theme-capabilities.md:923` - 要么就是真做不到——按 Known Gap 记，不要留一条永不生效的格子当交代。
 - `adaptation/00-jalium-theme-capabilities.md:1235` - 代价进 Known Gaps：子行的填充比父行窄 16 DIP，而 WinUI 的行永远铺满列表宽。
 - `adaptation/00-jalium-theme-capabilities.md:1309` - 离像素还差一跳，按原样写进事实与 Known Gaps，不做相邻替代。
 
 ## adaptation/06-pixel-attribution.md - 2 lines
 
-- `adaptation/06-pixel-attribution.md:451` - 且不活动的环只靠 `Opacity=0` 退出画面（`audits/progress-ring.md` Known Gap 5），零墨的东西改不动直方图。
-- `adaptation/06-pixel-attribution.md:456` - **Known Gap**：这条归因是一次性读数，没做成常驻测点——没有任何测点会因"环又开始让槽内飘"而红。要让它成为主张，
+- `adaptation/06-pixel-attribution.md:450` - 且不活动的环只靠 `Opacity=0` 退出画面（`audits/progress-ring.md` Known Gap 5），零墨的东西改不动直方图。
+- `adaptation/06-pixel-attribution.md:455` - **Known Gap**：这条归因是一次性读数，没做成常驻测点——没有任何测点会因"环又开始让槽内飘"而红。要让它成为主张，
 
 ## adaptation/07-scroll-host-substitution.md - 2 lines
 
@@ -1287,4 +1287,4 @@ Categorised summaries live in `ROADMAP.md`.
 - `ROADMAP.md:5010` - 两条通路要分开记。
 - `ROADMAP.md:5016` - 在这之前 Known Gap 第 2 条那句"哪套字形"还悬着——把它量掉，才谈得上逐宿主换形状。
 
-<!-- canonical-lines=1023 sha256=5fe06ae0531571a63dd7c464ba6cf87d8dbc5f3adb1bd5fd9c036cb23d0948a2 -->
+<!-- canonical-lines=1023 sha256=d4de91af537215d6c7cd4b9f0ac21863c7f48366c7a06262169d4db65ff20cef -->

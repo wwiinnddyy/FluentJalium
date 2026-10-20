@@ -6,7 +6,7 @@
 `s1i-datagrid-ownership-raw.txt`，结论写进 `adaptation/00` S1-i。
 引用仓库全部只读，未执行任何 git 写操作。
 
-## 0 · 这一步先推翻了两条既有结论
+## 0 · 这一步推翻了两条既有判断
 
 1. **"能不能重模板看类型链"作废**（S1-h 第 1 条）。`DataGrid : MultiSelector : Selector : ItemsControl :
    Control` 与 `TabControl` 同在 `Selector` 支系、链上没有 `ContentControl`，但三条通路
@@ -160,7 +160,7 @@ ModernWpf 未新增语义键，全部是补官方模板要求的别名（该文�
 | 只留单元格样式（带我们自己的模板） | 正常，单元格 120x32 |
 | **宿主+单元格+列头+行头，不留行样式** | **正常，全部事实绿** |
 
-结论一句话：**能给单元格换模板，不能给行换模板。** 行是控制自己往 `PART_CellsPanel` 里塞单元格的容器，
+**能给单元格换模板，不能给行换模板。** 行是控制自己往 `PART_CellsPanel` 里塞单元格的容器，
 换掉行的模板等于把那批内容 visual 所在的子树重建一遍，而 26.10.9 的 `ContentPresenter` 没有
 "模板拆除时把托管的 visual 释放回去"这一步——参考树里后来长出了这个方法
 （`Jalium.UI.Controls/ContentPresenter.cs` 的 `ReleaseContentElementForTemplateTeardown`，注释逐字写着

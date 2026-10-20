@@ -3,7 +3,7 @@
 日期：2026-09-18。触发：用户指出 Gallery 侧边栏"明显有问题"，并指定
 `C:\git\ink\LanStartWrite.inkcanvas` 的设置页侧边栏为"以 ModernWpf 为理念正确移植到 Jalium.UI"的参照。
 
-## 为什么这次必须上屏量
+## 必须上屏量
 
 `PixelHarness` 走 `RenderTargetBitmap`，离屏路径不写文字（`audits/button.md` 第 9 条）。
 侧边栏恰恰是"图标 + 文字 + 一根指示条"，离屏判据看不见它。所以这一轮的判据换成
@@ -22,7 +22,7 @@
 
 `Width="1100"` 是 DIP，175% 下物理宽 1925。按 1100 去截只拿到左上角约 80%，
 再叠加 153px 的横向偏移，就截成了"左边是别人的窗口、右边被切"。
-**结论：任何屏幕捕获脚本必须先 `SetProcessDpiAwarenessContext(-4)`，并打印 `GetDpiForWindow`。**
+**任何屏幕捕获脚本必须先 `SetProcessDpiAwarenessContext(-4)`，并打印 `GetDpiForWindow`。**
 本轮之后所有上屏量尺都用这条通路（脚本在 `%TEMP%\shot3.ps1`，逻辑照抄在此文里即可复现）。
 
 第二个坑：这一轮最后一次捕获期间，Windows 安全中心弹出了 `server.exe` 的网络授权对话框，

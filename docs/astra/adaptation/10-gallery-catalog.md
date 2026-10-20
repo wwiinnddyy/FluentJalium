@@ -103,7 +103,7 @@ show delay, auto-hide and placement are framework behavior, unmeasured
 2. **屏幕坐标点击不可用，且有风险**。本轮一次冒烟脚本想用 `SetCursorPos`+`mouse_event`
    点"Open buttons"，但 `BringWindowToTop`/`SetForegroundWindow` 在 Windows 前景锁下不保证生效，
    截图证明那个矩形里当时盖着用户另一个窗口 —— 点击落到了别人的应用上。
-   结论：**Gallery 冒烟只做"启动 → 截图 → 关窗"，一律不做坐标注入**；
+   **Gallery 冒烟只做"启动 → 截图 → 关窗"，一律不做坐标注入**；
    输入类证据只能在进程内做（`spike/PointerProbe` 那类），`press` 模式仍未经同意不跑。
 3. **不支持"目录里的 gaps 是全集"**。gaps 是我手写的当前欠账快照，闸口只验证它存在、
    不验证它完整。控件推进时 gaps 要人手动减项，这是这套机制的已知弱点。

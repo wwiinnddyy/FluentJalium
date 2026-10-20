@@ -101,7 +101,7 @@ in-proc 读数取代，`check.py`/`crosscheck.py`（查装机字体 cmap 的）�
 | `TextBlock{IIII, 20}` | 25.52x27.4 | — | 对照组：文本确实参与测量 |
 | `Border{20x20, 实心}` | 20x20 | — | 对照组：捕获确实看得见几何墨（400 px） |
 
-结论：三个类型都不是"空壳"——`FontIcon` 的盒子跟着字号走、`PathIcon` 真的印得出墨、`SymbolIcon` 报的是
+三个类型都不是"空壳"——`FontIcon` 的盒子跟着字号走、`PathIcon` 真的印得出墨、`SymbolIcon` 报的是
 上游同款的 20x20。它们**内部自己画**（`IconElement` 派生自 `FrameworkElement` 而非 `Control`，`VisualTreeHelper`
 下子元素为 0），所以"没有子元素"不等于"没有渲染"。
 

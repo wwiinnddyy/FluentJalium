@@ -40,7 +40,7 @@
 `BodyStrong`。差别不是风格——挂在 `Body` 下面会连带吃到 `Body` 的 `FontWeight=Normal` 与（旧文件里）`Foreground`，
 `BodyLargeStrong` 一抄就废。
 
-## 2. `FontFamily="XamlAutoFontFamily"` 为什么单独删
+## 2. `FontFamily="XamlAutoFontFamily"` 单独删的依据
 
 上游 :11 那行是本文件里唯一一条"看起来能抄、抄了反而坏"的：`FontFamily` 属性存在、markup 加载不报错、
 setter 也确实落上（`adaptation/13` 的 `setter-FontFamily` 腿读回 `FontFamily=XamlAutoFontFamily`），但
@@ -50,11 +50,11 @@ setter 也确实落上（`adaptation/13` 的 `setter-FontFamily` 腿读回 `Font
 
 ## 3. 七个数值行：能落属性，不能过 markup
 
-三条路的读数（同一 key、同一 `FontSize` 落点，`adaptation/13` 结论三）：字面量 → 18 落上；markup
+三条路的读数（同一 key、同一 `FontSize` 落点，`adaptation/13` 第三节）：字面量 → 18 落上；markup
 `<sys:Double>18</sys:Double>` → 行读回 `Double=0`、属性停在默认 14；同一个 key 由 C# 放 `18d` → 18 落上。
 `x:Double` 元素直接解析失败（`Cannot resolve type 'Double' in namespace '…/xaml'`），`sys:Int32` 一样归零，
 `sys:String` 保住 `"18"` 这个文本但过不到 Double 属性。所以"C# 种这七行 + 样式改吃 `{ThemeResource}`"
-是可行方案而不是唯一方案，本批**明确不做**，三条理由与反悔入口都写在 `adaptation/13` 结论四。
+是可行方案而不是唯一方案，本批**明确不做**，三条理由与反悔入口都写在 `adaptation/13` 第四节。
 
 代价按名字结清：一个应用写 `TryFindResource("BodyTextBlockFontSize")` 在本层拿不到东西，而在 WinUI 拿得到。
 

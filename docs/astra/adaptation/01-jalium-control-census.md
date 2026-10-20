@@ -1,10 +1,9 @@
 # Jalium.UI 26.10.9 控件层普查
 
-回答一个前置问题：**做 Fluent 控件库，脚下到底有什么。**
 方法：`spike/ControlCensus`（反射 + 真实窗口 + dump 框架自带主题），
 `01-census-raw-output.txt` 是原始输出。只记录测到的东西。
 
-## 结论 1：框架**没有发布任何 Generic 主题**，163 个控件零默认样式
+## 1 · 框架没有发布 Generic 主题，163 个控件零默认样式
 
 ```
 GenericThemeResourceName = Jalium.UI.Controls.Themes.Generic.jalxaml
@@ -59,7 +58,7 @@ Template != null      （且 Template 上没有本地值，是代码赋的）
 `outOfScope=106` 降到 105，并让 `AutoCompleteBox` 进入"已样式但 ModernWpf 名单没有"这份人工核对差集。
 
 
-## 结论 2：应用级隐式样式确实落到原生控件上
+## 2 · 应用级隐式样式落到原生控件上
 
 没有 Generic 主题不等于没有隐式样式查找。实测（代码构造 `Style` 塞进
 `Application.Resources[typeof(T)]`，窗口 `Show()` 后读数）：
@@ -76,7 +75,7 @@ after ThemeMode.Dark, 上述隐式 Button bg 仍为 #FF123456
 `00-jalium-theme-capabilities.md` 的 S0-a 一致，也说明
 「样式里用 `{ThemeResource}`」不是风格偏好，而是主题跟随的**唯一机制**。
 
-## 结论 3：163 个类型按绘制方式分两类
+## 3 · 163 个类型按绘制方式分两类
 
 | 类别 | 数量 | 判据 | 对还原 WinUI 的影响 |
 |---|---|---|---|
@@ -110,7 +109,7 @@ Thumb  TimePicker  ToastNotificationItem  ToggleMenuFlyoutItem  Window
 `Menu/MenuFlyout` 全家族、`CommandBar`、`NumberBox`、`DatePicker/TimePicker`、`InfoBar`、
 `ItemsControl`、`HyperlinkButton`、`ScrollViewer`。
 
-## 结论 4：天花板的来源是 `ThemeColors` 这张静态表
+## 4 · 天花板的来源是 `ThemeColors` 静态表
 
 `Jalium.UI.Controls.Themes.ThemeColors` = **71 个 public 静态 `Color`，零 setter**，
 且类型文档自陈 "for the **dark** theme"。实测四种公开写入口**全部无效**，读数一字不变：
@@ -139,7 +138,7 @@ native Slider   Light bg=#37000000 -> Dark bg=#28FFFFFF                         
 `#1D1D1F`/`#F5F5F7`/半透明叠加层是 Win11 味道，说明框架作者另有一套主题化默认值来源；
 `ThemeColors` 是其中**没被接进去**的那部分。这条差异只能逐控件验，不能靠推断。
 
-## 结论 5：Fluent Design 其他支柱在 Jalium 上对应什么
+## 5 · Fluent Design 其他支柱在 Jalium 上的对应
 
 | Fluent 支柱 | Jalium 26.10.9 实测 | 判定 |
 |---|---|---|

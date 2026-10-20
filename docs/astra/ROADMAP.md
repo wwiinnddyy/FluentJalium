@@ -1020,7 +1020,7 @@ InfoBar / TeachingTip / MenuBarItem 五条 gap 文案同步。
   反射启发式，NumberBox 批实测证伪——`Style == null` 不等于没有默认外观，框架给模板控件
   **在代码里构建了 `ControlTemplate`**（`Template != null`，部件名齐全，且 `Style` 的 `Template`
   setter 能整个换掉）。该表已加免责声明并按新判据重算（`done 11→13`、`HARDGAPS 43→41`）；
-  结论 1 的更正见 `adaptation/01`，三条框架契约见 `adaptation/00` S0-h。
+  第 1 节的更正见 `adaptation/01`，三条框架契约见 `adaptation/00` S0-h。
 - 不声称"空串判据永不匹配"是语法级结论：AutoSuggestBox 批在同一写法上量到**相反**结果
   （`AutoCompleteBox.Text` 静息真的是 `""`，格子触发、输入一个字符后失效）。两次读数差在哪
   （属性静息值还是控件类型）没取证，能下的结论只有"判据必须逐属性读回"（`adaptation/00` S0-g 已按此降级）。
@@ -2326,7 +2326,7 @@ disabled 的表格单元与菜单项**没有**单独断言（框架在无头主�
   与 7 对别名的 `Assert.Same` 理论都写测过（`0 个警告 / 0 个错误`，三表类 107/107 绿），随撤回一起回到工作树外，
   下一批照这段重写即可；`keys.md` 那 6–7 行是**框架的名字**、不是 WinUI token，进清单只为让漂移闸看得住这一层。
 - `CaptionFontSize` 是 `Double`，本运行时标记带不了**字面**数值行（`<x:Double>` 让整份字典解析失败、`<sys:Double>`
-  读回 0：§S0-b、§S1-r、`adaptation/13` 结论三。这一句先前引的是"S1-n：`x:Double` 元素名不可解析"——**引错节**，
+  读回 0：§S0-b、§S1-r、`adaptation/13` 第三节。这一句先前引的是"S1-n：`x:Double` 元素名不可解析"——**引错节**，
   S1-n 讲的是 `ContentControl` 派生的自有类型不展开模板），无论这批收不收都不发行。
   **【第八轮更正】**这句现在只剩一半是对的：本层出货的全部形状是 `<StaticResource>` **转发**行，
   转发不需要字面量，实测能把数字带到挂载 `FontSize` 上。所以这一行不发的真理由不是"没载体"，
@@ -2677,7 +2677,7 @@ host 484x364 box=260 open=True containers=5 itemsHosts=11
 试过并把这条路走死的一件事：在 `Dispose` 里调 `PixelHarness.ReleaseHost()` 关掉宿主重建一台。它确实解掉那三条
 （覆盖层随窗口一起没了），但把**更糟**的带回来——同一批三类合跑变成 **20 红**（TeachingTip 一族 7 条整片红），
 正是记忆里"在同一条 UI 线程上 Show/Close 窗口会毁掉后续弹层断言"的那族：关掉持有激活的窗口把 Win32 激活句柄留在 0。
-结论：**这条闸不能住在共享宿主的进程里**，不是阈值问题，也不是尺寸问题。
+**这条闸不能住在共享宿主的进程里**，不是阈值问题，也不是尺寸问题。
 
 ### 落地：一次性进程，拍"整窗"与"页槽"两张，再拿空槽当底板
 
@@ -3143,7 +3143,7 @@ build `0 警告 / 0 错误` → 整套 **1503/1503**（0 失败 0 跳过、7 m 9
 - **七个数字仍然发不出去，而且理由换了一个更准的**：不是"数值令牌没用"，是**这份 reader 把 markup 里的数字读成 0**
   （`x:Double` 直接加载失败、`sys:Double`/`sys:Int32` 归零、`sys:String` 保住文本却过不到 Double 属性），
   而 `{ThemeResource}` → setter → DP 这段路是活的——**同一个 key 由 C# 放 `18d` 就落到 `FontSize=18`**。
-  所以"C# 种这七行"是可做的，本批**明确不做**并把三条理由写进 `adaptation/13` 结论四（代码侧目前只有
+  所以"C# 种这七行"是可做的，本批**明确不做**并把三条理由写进 `adaptation/13` 第四节（代码侧目前只有
   `MergedDictionaries.Add` 整份并入这一条路，种单行会开新机制；`keys.md` 从 `.jalxaml` 生成，代码种的行会漏账；
   这七个数不随主题变，字面量与行承载的值相同）。代价照实记：按名字查 `BodyTextBlockFontSize` 的消费方查不到东西。
 
@@ -3419,7 +3419,7 @@ gap 表里最后一个名字。目标给它写的预判是"无 `Double` 载体 �
 - **载体不是障碍（这一条推翻第三轮那句的字面意思）**：`carrier` 腿在应用作用域并进一行 `CaptionFontSize → SmallFontSize`，
   一个把 setter 写成 `FontSize={ThemeResource CaptionFontSize}` 的样式挂上窗口后读回 **10 → 8**，撤掉那行又回 **10**；
   并且行在 `XamlReader.Parse` 那一刻就已经是 `Double 8`（解析期就地转发，不是延迟引用）。死掉的仍然只有两种字面行：
-  `<x:Double>` 让整份字典解析失败、`<sys:Double>` 解析通过但值归零（§S0-b、§S1-r、`adaptation/13` 结论三）。
+  `<x:Double>` 让整份字典解析失败、`<sys:Double>` 解析通过但值归零（§S0-b、§S1-r、`adaptation/13` 第三节）。
 - **形一（代码按名查）**：`ldstr "CaptionFontSize"` 在出货程序集里 **13 处**。1 处是投影发布者
   `ThemeManager.BuildTypographyDictionary`（body **12** / caption **10** / small **8**），2 处在 `Jalium.UI.SystemFonts` 里
   （`get_CaptionFontSizeKey`、`TryGetResource`），其余 10 处在七个编译字典的 Build 方法里：Containers、DataGrid、
@@ -3454,7 +3454,7 @@ gap 表里最后一个名字。目标给它写的预判是"无 `Double` 载体 �
   与 `SmallFontSize` 不同、上游名 `CaptionTextBlockFontSize` 解析为空、`ThemeColors` 无该成员、
   以及 `SystemFonts.CaptionFontSize` ≠ 投影值（"针不动的第三个数字"这一条的证据）。
 - `FrameworkRetints.jalxaml` 末尾补一段"量过、故意不发行"，把上面三条理由与 13 处站点写进去，
-  并就地更正第三轮那句"无载体"；`adaptation/13` 结论三补一句边界（死的是字面行，转发行能带、但需要表里已有数字）。
+  并就地更正第三轮那句"无载体"；`adaptation/13` 第三节补一句边界（死的是字面行，转发行能带、但需要表里已有数字）。
 
 **新开一笔账 #72（用户可见面）**：框架投影出来的排印数字是 body **12** / caption **10** / small **8**，
 而 WinUI 的 type scale 是 Body **14** / Caption **12**（`audits/textblock-typography.md` 逐键抄过，
@@ -4719,7 +4719,7 @@ All Astra gates passed.   GATE-EXIT=0
 `#E4000000` / `#FFFFFFFF` / `#E4000000`，`spike/NavIconRecolor/probe-ink.log`），坏在**没人让图标重绘**——
 框架只在图标自己的 `Foreground` 变化时 `InvalidateVisual()`，而换档改的是条目的属性。
 
-### 为什么修法不是补一次 `InvalidateVisual()`
+### 修法不是补一次 `InvalidateVisual()`
 
 这条运行时里"值变了"是唯一既换值又标脏的路；只标脏的话屏幕上或许对了，但没有任何可回归读到的值——
 一个断言如果只能靠抓屏证伪，它守不住任何东西。所以 `FluentNavigationItem.OnIconChanged` 把条目的 `Foreground`

@@ -1,14 +1,14 @@
 # Jalium.UI 26.10.9 主题与模板能力实测
 
-阶段 0 闸口结论。来源是 `spike/AstraSpike`（一次性探针工程，不在 `FluentJalium.slnx` 内），
-每条结论后面是实际测到的值，不是从文档推断的。**这些结果修正了计划书 B 节的三处机制判断**，
+阶段 0 闸口记录。来源是 `spike/AstraSpike`（一次性探针工程，不在 `FluentJalium.slnx` 内），
+每条读数后面是实际测到的值，不是从文档推断的。**这些结果修正了计划书 B 节的三处机制判断**，
 后续所有控件工作以此文为准。
 
 运行时：NuGet `Jalium.UI` 26.10.9，`net10.0-windows`，Impeller 后端，真实已显示窗口。
 
-## 结论一览
+## 闸口读数
 
-| 闸口 | 结论 | 对计划的影响 |
+| 闸口 | 读数 | 对计划的影响 |
 |---|---|---|
 | S0-a `{ThemeResource}` 能否重解析 | **能**，但只有 `Application.ThemeMode` 是驱动 | 决策 3 成立，机制换掉 |
 | S0-b 非刷子令牌能否进 `ThemeDictionaries` | **`Color`/`CornerRadius`/`Thickness`/`Duration` 能；`x:Double` 不能** | 数值令牌继续内联字面量 |
@@ -104,7 +104,7 @@ VsmWinUiSettersStyle:  同上
 ```
 
 `VisualStateManager.VisualStateGroups` 的附加属性类型是 `IList`，而标记解析器交来的是
-单个 `VisualStateGroup`。**结论**：不能把 WinUI 模板里的 VSM 块直接复制过来。
+单个 `VisualStateGroup`。不能把 WinUI 模板里的 VSM 块直接复制过来。
 
 处置：状态视觉一律用 `ControlTemplate.Triggers` + `MultiTrigger`（inkcanvas 已验证可行），
 状态名与部件名仍照抄 WinUI 以便审计对照，但在审计文档的 `Host Substitutions` 里必须记为
@@ -195,7 +195,7 @@ Jalium.UI.Window.ThemeMode      [property]  Experimental(WPF0001)
   `ResourceDictionary.InvalidateMergedLookupCaches`/`NotifyKeysChanged` 同样 **不是 public**。
 
 所以单独调用 public 的 `ThemeManager.ApplyTheme` 不动已解析的订阅，而 `ThemeMode` 会——
-它内部调 `ApplyTheme` 再补上那次广播。**结论：没有非实验性的替代路径。**
+它内部调 `ApplyTheme` 再补上那次广播。**没有非实验性的替代路径。**
 `Application.NotifyThemeResourcesChanged` 的文档文本还顺带确认了混合模型是对的：
 「主题字典跨变体保持同一批 `Style`/`ControlTemplate` 实例，控件需要刷的是
 `ResourcesChanged` 钩子里手动缓存的刷子和保留的绘制命令」。
@@ -323,7 +323,7 @@ Popup 'PART_Popup' (Placement=Bottom)      ← 框架写本地 Width，等于控
 - 连拍两轮永不同 → `Sample.Stable` 在此裁剪下不可断言；
 - 裁剪里会出现非调色板的颜色 → "品牌绿 `#207245` 不出现"这条闸口在弹层裁剪上也不成立。
 
-结论：**弹层像素只断"某色存在且够大"，不断"画面干净"**。要断后者得先把条目容器排除在裁剪之外，
+**弹层像素只断"某色存在且够大"，不断"画面干净"**。要断后者得先把条目容器排除在裁剪之外，
 而条目底色本身是框架占有的（S0-i），本运行时做不到。
 
 ## S0-k：不动模板怎么驱动交互，样式格子排在谁下面（ToggleButton 批，2026-09-18）
@@ -465,9 +465,9 @@ Invoke 主半区 → 控件 raise 一次 `Click`；把它们改名成 `…Z` 后
 `MenuItem` 存下 `Template` 却**永不实例化**——它自绘（`OnRender` + `ResolveBackgroundBrush` /
 `ResolveMenuBrush` + `DrawCheckMark` + `DrawSubmenuArrow`）。所以 `MenuItem` 只能拿一条只上色的样式，
 高亮/勾选/箭头三处仍是框架色。`MenuBar` 无模板可装（它的项由框架自己宿主），同样只上色。
-> 结论用法：**不要按"基类"外推能否重模板**，`MenuItem` 与 `MenuFlyoutItem` 是同一族里的两个世界。
+> **不要按"基类"外推能否重模板**，`MenuItem` 与 `MenuFlyoutItem` 是同一族里的两个世界。
 
-**2 · pass 4 的一条结论被 pass 6 更正。**
+**2 · pass 6 更正了 pass 4 的一条判断。**
 pass 4 在只装哨兵的窗口里看到"点击后框架把 `Background` 写成本地值 `#FF3A3A3C`"；装上出厂主题后复测，
 合成 MouseDown 使 `IsPressed=True` 而 `Background` **仍是我们的行实例、无本地值**。
 即：自绘控件在样式到位时不会被本地值盖掉，先前那条"框架本地值危险"不成立于本批配置。
@@ -508,7 +508,7 @@ pass 4 在只装哨兵的窗口里看到"点击后框架把 `Background` 写成�
 按 `ReferenceEquals`）：我们后合并的同名行**赢下遮蔽**（只对合并之后建造的控件），我们的同 `TargetType`
 隐式样式**直接替掉**框架那份。所以这一族的颜色不依赖重模板，模板只为把几何从宿主的 44 宽/10px 标签/20 盒
 拿回上游的 68/12/16。
-> 结论用法：宿主已经用行名上色时，先量遮蔽，再决定要不要出模板——反过来说，只有行名不够（宿主几何不对）。
+> 宿主已经用行名上色时，先量遮蔽，再决定要不要出模板——反过来说，只有行名不够（宿主几何不对）。
 
 **2 · `XamlReader.Parse` 出来的临时模板，`ControlTemplate.Triggers` 一律不生效。**
 pass 4 用探针模板量格子，四种写法（字面值部件 / `TemplateBinding` 部件 / 单条件 / `MultiTrigger`）
@@ -517,14 +517,14 @@ pass 4 用探针模板量格子，四种写法（字面值部件 / `TemplateBind
 ② `LabelPosition` 的"接受 Right/Hidden 但无事发生"——真枚举只有 `Default`/`Collapsed`（见 5）。
 **同一件事也使 pass 4 的 `MultiTrigger` 读数不可用**：本批不发布 9 条 checked 变体行，理由换成属性面证据
 （一格一个条件、无 overflow 标志），不再引用那条。
-> 结论用法：探针模板可以量**结构、类型面、像素**；量**状态**必须用编译字典，否则会得到"格子全灭"的假阴性。
+> 探针模板可以量**结构、类型面、像素**；量**状态**必须用编译字典，否则会得到"格子全灭"的假阴性。
 
 **3 · S0-d 的 VisualStateManager 结论补强成两条独立证据。**
 `Jalium.UI.Controls.VisualStateManager` 类型**在全部已加载程序集里不存在**；带
 `VisualStateManager.VisualStateGroups` 的模板装进已上屏窗口实例化时抛
 `XamlParseException: Property 'VisualStateGroups' not found on type 'Grid'`——而**同一份 markup 单独
 `XamlReader.Parse` 返回 ok**（模板惰性解析，pass 5 段 E）。
-> 结论用法："解析没抛"永远不等于"能用"；能力判据只能来自实例化上屏之后的读数。
+> "解析没抛"永远不等于"能用"；能力判据只能来自实例化上屏之后的读数。
 
 **4 · `IsMouseOver` 写不进去，但路由按下会自己把它置真，于是 hover 行能落到像素。**
 `UIElement.IsMouseOverPropertyKey` 既非 public 也不存在（pass 4/5 都是 `MissingFieldException`）。
@@ -549,7 +549,7 @@ S0-n/菜单批那条"hover 只能断行名不同"因此**不适用于本族**：
 因为宿主窗口在类之间共享，别的类留开的 acrylic 弹层自己就把画面染绿。可用形态只有两种：
 ① **同一覆盖下的两帧做差**（别的读者对两帧贡献相同，差值只剩被测主体的贡献）；② 读控件自己的状态对象
 （本例里是 `Popup.IsOpen`，它证明的是"那一面根本没显示"，比"显示了但不跟令牌"更窄也更硬）。
-> 结论用法：任何"没有像素动"的主张都必须自带差分或状态读数；单帧绝对计数在共享窗口里既不能证真也不能证伪。
+> 任何"没有像素动"的主张都必须自带差分或状态读数；单帧绝对计数在共享窗口里既不能证真也不能证伪。
 >
 > 边界（视觉缺陷批补）：这条只对**整窗捕获**（`PixelHarness.Host` / `Chrome`）成立。
 > `PixelHarness.Render` 走的是控件自己的裁剪，别的类留在宿主里的弹层进不了那帧——
@@ -635,7 +635,7 @@ hover/disabled 变色不必放弃：从模板格子搬到 `Style.Triggers` 写 `
 
 **4 · 但画者不读我们发布的行。** 覆盖 `TextFillColorSecondaryBrush` 之后，加速键文案、勾选标记、子项箭头、
 分隔线的颜色纹丝不动（控件自绘的灰 `#6E6E73` 仍在原位）——与 S0-n 那条"33 个哨兵键装入后菜单像素不动"
-同构。结论：那 11 条上游行（加速键 3×2、chevron 3、`MenuFlyoutItemChevronMargin`、
+同构。那 11 条上游行（加速键 3×2、chevron 3、`MenuFlyoutItemChevronMargin`、
 `MenuFlyoutSeparatorBackground`）**撤回发布**而不是留着当装饰，并把"这几处颜色拿不到"写进审计的 Known Gaps。
 
 **5 · 撤内容这一步先在探针里试，别改产品。** 本地 `Template` 值胜过样式 setter，所以 `stripped`（只留表面
@@ -767,7 +767,7 @@ presenter 上——所以弹层里"线还在不在"这种问题只能出进程�
 **3 · 两条通道可以给出相反的答案，这次是采集范围不同、不是其中一条在撒谎。** 属性侧（harness 里
 `The_suggestions_surface_spans_the_box_instead_of_its_longest_row`）`ElementName` 版本读到 260；像素侧
 （真窗口的 PrintWindow）仍然是 148。合理解释是：harness 的弹层走 overlay 那条路，绑定解析得了；真窗口的
-独立弹窗顶层解析不了。**结论按控件分开记，不许合并成"已修"**——见 `audits/right-gap.md` 的 Known Gaps。
+独立弹窗顶层解析不了。**按控件分开记，不许合并成"已修"**——见 `audits/right-gap.md` 的 Known Gaps。
 
 **4 · `ContentPresenter.TextWrapping` 是个死属性，而生成的 `TextBlock` 默认是 `Wrap`。** 先按直觉给
 `PART_Label` 写 `TextWrapping="NoWrap"`，用例照旧失败：`Expected NoWrap, Actual Wrap`，行高从 36 涨到
@@ -1751,7 +1751,7 @@ Gallery 的表格另加 `HeadersVisibility='Column'`。回归：`The_row_header_
    的反查只能由控件自己记账（`FluentRadioButtons`/`FluentPipsPager`/`FluentBreadcrumbBar` 三处同一条），
    测试与自动化也只能走这个清单。这条是"面板 vs 宿主"分工的实际边界：面板能决定可见集合，宿主才能知道集合是谁。
 
-## S1-o：一条"能换模板"的结论里，几何归宿主、尺寸归包裹层——进度条量出的六条账（阶段 6 第一段，2026-09-21）
+## S1-o：能换模板的边界——几何归宿主、尺寸归包裹层，进度条量出的六条账（阶段 6 第一段，2026-09-21）
 
 `spike/ProgressProbe`（mode `census`/`mount`/`retemplate`/`anim`/`later`/`alias`/`axis`，读数转录在 `s1o-progress-raw.txt`）。
 这一段是 ProgressBar 选型的输入，但六条性质都是跨控件的。

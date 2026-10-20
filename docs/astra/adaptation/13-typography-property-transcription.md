@@ -11,7 +11,7 @@
 `Styles/TextStyles.xaml`（blob `202e5161adf223f5554e301cb7e8173b265485a4` @`23555a6c`）`:7-48`——
 它把 `OpticalMarginAlignment` 注释掉、把 `XamlAutoFontFamily` 和 `TextLineBounds` 整个删掉、保留
 `sys:Double` 行，正是"宿主表达不了的删掉、表达得了的逐键抄"这条路；最后一项差别（WPF 带得住数字、
-本运行时带不住）就是结论三的内容。
+本运行时带不住）就是第三节的内容。
 
 ## 原始读数
 
@@ -46,12 +46,12 @@ route-coderow-string: resolves=String=18     -> FontSize=14
 本运行时实际只做了一件事：把默认 `NoWrap` 翻成 `Wrap`。`mounted.ink` 里三个 `True` 是同义反复：
 别名层发货之后 `TextPrimary` 这个名字解析出的就是 `TextFillColorPrimaryBrush` 那一个实例。
 
-## 结论一：八个属性里六个能落，两个宿主没有成员
+## 一 · 八个属性里六个能落，两个宿主没有成员
 
 | 上游 setter | 成员存在 | 宿主默认 | setter 落得上 | 处理 |
 | --- | --- | --- | --- | --- |
 | `FontFamily="XamlAutoFontFamily"` | 是（属性） | `Microsoft YaHei UI` | 值按字面存成族名 `XamlAutoFontFamily` | **删**：本运行时没有这个标记值，抄过去等于把系统 UI 字体换成一个不存在的族名，落到 fallback |
-| `FontSize="{StaticResource *TextBlockFontSize}"` | 是 | 14 | 字面量落得上（18→18） | **留**，数值用字面量，理由见结论三 |
+| `FontSize="{StaticResource *TextBlockFontSize}"` | 是 | 14 | 字面量落得上（18→18） | **留**，数值用字面量，理由见第三节 |
 | `FontWeight="SemiBold"`（Base） | 是 | Normal | 落得上 | **留**（逐风格继承，见下表） |
 | `TextTrimming="CharacterEllipsis"` | 是 | None | 落得上 | **留** |
 | `TextWrapping="Wrap"` | 是 | NoWrap | 落得上 | **留** |
@@ -74,7 +74,7 @@ route-coderow-string: resolves=String=18     -> FontSize=14
 
 改回来后 `AstraTypographyTests` 31/31。复现读数：`dotnet run --project spike/DoubleRowProbe -- typography`。
 
-## 结论二：删掉我们自造的 `Foreground` 行之后，墨还是我们的
+## 二 · 删掉我们自造的 `Foreground` 行之后，墨还是我们的
 
 旧文件在 `Body` 上钉 `TextFillColorPrimaryBrush`、在 `Caption` 上钉 `TextFillColorSecondaryBrush`；
 上游这两个样式**一条墨都不写**（`TextBlock_themeresources.xaml:10-51` 里没有 `Foreground`）。
@@ -95,7 +95,7 @@ route-coderow-string: resolves=String=18     -> FontSize=14
 `:302` 写 `Style=…CaptionTextBlockStyle … Foreground={ThemeResource CommandBarFlyoutAppBarButtonKeyboardTextLabelForeground}`
 ——同一个样式在两处配两种墨，正是共享样式**不写**墨才可能有的形状。
 
-## 结论三：数值行是 reader 的洞，不是管线的洞
+## 三 · 数值行是 reader 的洞，不是管线的洞
 
 三条路都量了，落点都是 `FontSize`：
 
@@ -121,10 +121,10 @@ route-coderow-string: resolves=String=18     -> FontSize=14
 （`<StaticResource x:Key="A" ResourceKey="B"/>`，也就是别名层出货的全部形状）不在这一形里——实测能带住数字并
 落到挂载 `FontSize` 上，代价是它带的是解析期那一份快照，源改了别名不跟。产品侧读数与测试名见
 `ROADMAP.md` 的"#12 A2 别名层第八轮"与 `AstraFrameworkNameResolutionTests
-.A_redirect_row_carries_a_number_to_a_live_font_size_and_freezes_it_there`。也就是说：结论三封住的是
+.A_redirect_row_carries_a_number_to_a_live_font_size_and_freezes_it_there`。也就是说：第三节封住的是
 "标记里造一个数字"，没有封住"下面那条路（代码种数字）一旦开了，标记里能不能按名字转发它"。
 
-## 结论四：一个想清楚再做的选择，没做
+## 四 · 代码种数字的方案未采用
 
 C# 能放 Double，那么让 `FluentThemeManager` 在 `Apply` 时把这七个数字当资源行种进
 `Application.Resources`，样式就能改成 `{ThemeResource BodyTextBlockFontSize}`，键名与形状同时到位。

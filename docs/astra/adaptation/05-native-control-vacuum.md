@@ -102,7 +102,7 @@
 - **§D 里至少三条是假阴性**：`MenuFlyout`（`MenuFlyout : FlyoutBase`，菜单批就是用它 `ShowAt` 开的弹层）、
   `MenuFlyoutPresenter`（`: Control`，唯一公开构造器 `MenuFlyoutPresenter(MenuFlyout)` → 无参构造不存在，
   `Activator.CreateInstance` 抛 `MissingMethodException`）、`FlyoutBase`（在 `Jalium.UI.Controls.Primitives`，
-  §D 只查了 `Jalium.UI.Controls` 的名字）。**结论改法**：以后"缺什么类型"只按 `Type.Name` 全程序集量，
+  §D 只查了 `Jalium.UI.Controls` 的名字）。**改法**：以后"缺什么类型"只按 `Type.Name` 全程序集量，
   并把"存在但构造器不友好"单独记一档。
 - **确认为真缺（这些才允许起自有类型）**：`TeachingTip`、`Card`、`CardAction`、`CardGroup`、`CardElement`、
   `Divider`、`InfoBadge`、`RatingControl`、`ProgressRing`、`TabView`、`BreadcrumbBar`、`RadioButtons`、
