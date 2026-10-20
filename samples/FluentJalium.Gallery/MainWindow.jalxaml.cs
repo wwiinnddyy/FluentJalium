@@ -318,17 +318,17 @@ public partial class MainWindow : Window
                 : UiText.T("Compact the buttons");
         });
 
-        save.Click += (_, _) => ((TextBlock)CommandBarReadout!).Text = "Save invoked - the fill under the label is AppBarButtonBackground, and the press that lights it is the IsPressed cell.";
-        share.Click += (_, _) => ((TextBlock)CommandBarReadout!).Text = "Share invoked through the same routed handler a click reaches.";
+        save.Click += (_, _) => ((TextBlock)CommandBarReadout!).Text = "Save invoked.";
+        share.Click += (_, _) => ((TextBlock)CommandBarReadout!).Text = "Share invoked.";
         bold.IsChecked = true;
-        bold.Checked += (_, _) => ((TextBlock)CommandBarReadout!).Text = $"Bold checked: the accent fill is AppBarToggleButtonBackgroundChecked, which is the whole mark - upstream shows no glyph in a bar.";
-        bold.Unchecked += (_, _) => ((TextBlock)CommandBarReadout!).Text = "Bold unchecked: the resting row is transparent, so the button reads as the bar again.";
+        bold.Checked += (_, _) => ((TextBlock)CommandBarReadout!).Text = "Bold checked.";
+        bold.Unchecked += (_, _) => ((TextBlock)CommandBarReadout!).Text = "Bold unchecked.";
         disabled.Click += (_, _) => ((TextBlock)CommandBarReadout!).Text = "A disabled bar button answered a click.";
 
         ((Button)CommandBarOpenButton!).Click += (_, _) =>
         {
             bar.IsOpen = !bar.IsOpen;
-            ((TextBlock)CommandBarReadout!).Text = $"IsOpen={bar.IsOpen} - the overflow list is a popup the bar builds for itself, and its colour is the one row this batch had to withhold.";
+            ((TextBlock)CommandBarReadout!).Text = $"IsOpen={bar.IsOpen}.";
         };
 
         var compact = false;
@@ -345,14 +345,14 @@ public partial class MainWindow : Window
                 ? UiText.T("Show the labels")
                 : UiText.T("Compact the buttons");
             ((TextBlock)CommandBarReadout!).Text = compact
-                ? UiText.T("IsCompact dropped every label - the one application-view state this runtime exposes as a property a cell can watch.")
-                : UiText.T("Labels back: the side-by-side layout upstream has is picked by the bar's DefaultLabelPosition, and the bar never builds a template of ours, so no label position but this one is reachable.");
+                ? UiText.T("Labels hidden.")
+                : UiText.T("Labels shown.");
         };
 
         ((Button)CommandBarClearButton!).Click += (_, _) =>
         {
             bold.IsChecked = false;
-            ((TextBlock)CommandBarReadout!).Text = "Check cleared: the accent fill left with it.";
+            ((TextBlock)CommandBarReadout!).Text = "Check cleared.";
         };
     }
 
@@ -391,13 +391,13 @@ public partial class MainWindow : Window
 
     private void ReportProgress(ProgressBar bar) =>
         ((TextBlock)ProgressReadout!).Text = bar.IsIndeterminate
-            ? "Indeterminate: a third of the row, and it stays put."
+            ? "Indeterminate."
             : $"{bar.Value:0} of {bar.Maximum:0}.";
 
     private void ReportRing(FluentProgressRing ring) =>
         ((TextBlock)RingReadout!).Text = ring.IsIndeterminate
-            ? "Ring: indeterminate, a half circle carried round by a frame loop."
-            : $"Ring: {ring.Value:0} of {ring.Maximum:0}, an arc of {ring.CurrentSweepAngle:0} degrees.";
+            ? "Ring: indeterminate."
+            : $"Ring: {ring.Value:0} of {ring.Maximum:0}, {ring.CurrentSweepAngle:0}°.";
 
     private void WireMenus()
     {
@@ -409,7 +409,7 @@ public partial class MainWindow : Window
         var menu = (Menu)SampleMenu!;
         menu.AddHandler(MenuItem.ClickEvent, new RoutedEventHandler((sender, arguments) =>
             ((TextBlock)MenuBarReadout!).Text =
-            $"{((MenuItem)arguments.OriginalSource!).Header} clicked - the label and the disabled colour are ours; the highlight and the check mark are the control's own drawing."));
+            $"{((MenuItem)arguments.OriginalSource!).Header} clicked."));
 
         var flyout = new MenuFlyout();
         flyout.Items.Add(new MenuFlyoutItem
@@ -441,15 +441,13 @@ public partial class MainWindow : Window
     private void WireSurfaces()
     {
         var expander = (Expander)SampleExpander!;
-        expander.Expanded += (_, _) => ((TextBlock)ExpanderReadout!).Text =
-            "Expanded. The control wrote the content part's visibility and rotated its chevron; this page drives neither.";
+        expander.Expanded += (_, _) => ((TextBlock)ExpanderReadout!).Text = "Expanded.";
         expander.Collapsed += (_, _) => ((TextBlock)ExpanderReadout!).Text = "Collapsed.";
 
         var bar = (FluentInfoBar)SampleInfoBar!;
         bar.CloseButtonClick += (_, _) =>
         {
-            ((TextBlock)InfoBarReadout!).Text =
-                "CloseButtonClick came from the base class, which also set IsOpen=false; the style collapses the bar.";
+            ((TextBlock)InfoBarReadout!).Text = "Closed.";
             Report("Info bar closed.");
         };
 
@@ -465,7 +463,7 @@ public partial class MainWindow : Window
             {
                 bar.Severity = severity;
                 bar.IsOpen = true;
-                ((TextBlock)InfoBarReadout!).Text = $"Severity {severity}: the fill is upstream's severity row.";
+                ((TextBlock)InfoBarReadout!).Text = $"Severity {severity}.";
             };
         }
 
@@ -520,7 +518,7 @@ public partial class MainWindow : Window
             }
 
             pagerReadout.Text = $"Page {pager.SelectedPageIndex + 1} of {pager.NumberOfPages}; " +
-                $"{pips} pips generated, {pager.MaxVisiblePips} of them in the window.";
+                $"{pips} pips, {pager.MaxVisiblePips} visible.";
         }
 
         pager.SelectedIndexChanged += (_, _) => ReportPager();
@@ -634,7 +632,7 @@ public partial class MainWindow : Window
             target = target is null ? anchor : null!;
             tip.Target = target;
             reason = target is null
-                ? "No target: the tail is gone and Auto falls to Bottom."
+                ? "No target."
                 : "Targeted again.";
             if (tip.IsOpen)
             {
@@ -659,23 +657,23 @@ public partial class MainWindow : Window
             var both = ((ToggleButton)TipButtonsToggle!).IsChecked == true;
             tip.ActionButtonContent = both ? "Got it" : null;
             tip.CloseButtonContent = both ? "Dismiss" : null;
-            reason = both ? "Both buttons are back." : "No button content: the row collapses.";
+            reason = both ? "Both buttons." : "No buttons.";
             if (tip.IsOpen)
             {
                 readout.Text = reason;
             }
         };
 
-        tip.Opened += (_, _) => readout.Text = reason + $" Card on {tip.EffectivePlacement}, " +
+        tip.Opened += (_, _) => readout.Text = reason + $" {tip.EffectivePlacement}, " +
             $"{(tip.Target is null ? "no target" : "target " + tip.Target.GetType().Name)}.";
         tip.Closed += (_, _) => readout.Text = UiText.T("Closed.") + " " + reason;
         tip.ActionButtonClick += (_, _) =>
         {
             // Upstream's action button announces itself and leaves the card open; closing here is this page's choice.
-            reason = "ActionButtonClick fired and the page closed the tip.";
+            reason = "ActionButtonClick; the page closed the tip.";
             tip.IsOpen = false;
         };
-        tip.CloseButtonClick += (_, _) => reason = "CloseButtonClick fired; the control set IsOpen=false.";
+        tip.CloseButtonClick += (_, _) => reason = "CloseButtonClick; IsOpen=false.";
     }
 
     /// <summary>
@@ -700,7 +698,7 @@ public partial class MainWindow : Window
         }
 
         var result = await dialog.ShowAsync();
-        ((TextBlock)DialogReadout!).Text = $"ShowAsync completed with {result}; the click that ended it came from the template's own part.";
+        ((TextBlock)DialogReadout!).Text = $"ShowAsync completed with {result}.";
         Report($"Dialog closed: {result}.");
     }
 
@@ -877,8 +875,8 @@ public partial class MainWindow : Window
         if (_syncControls) return;
         FluentThemeManager.ReduceMotion = MotionPreference.IsChecked == true;
         Report(FluentThemeManager.ReduceMotion
-            ? "Reduced motion enabled for Astra's own animations. Template transitions still use their designed durations."
-            : "App animations enabled; Windows preferences still apply.");
+            ? "Reduce motion on."
+            : "Reduce motion off.");
     }
 
     private void WireToggle(ToggleButton control, string label)
