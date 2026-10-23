@@ -249,6 +249,8 @@ internal static class Program
             "Flyout", "FlyoutBase", "FlyoutPresenter", "MenuScroller", "MenuScrollViewer",
             "RadioMenuFlyoutItem", "SplitMenuFlyoutItem", "ToggleMenuFlyoutItem", "MenuFlyoutSubItem",
             "InfoBar", "CardElement",
+            // The PersonPicture batch's own question: whether the runtime has anything to retemplate.
+            "PersonPicture",
             "Separator", "GridSplitter", "ToolBar", "Status",
             "SymbolIcon", "FontIcon", "BitmapIcon", "PathIcon", "ImageIcon", "AnimatedIcon",
             "IconSource", "FontIconSource", "BitmapIconSource", "PathIconSource", "Symbol",

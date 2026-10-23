@@ -1,0 +1,6 @@
+PersonPicture batch surface readings, 2026-10-23. Runtime authority NuGet Jalium.UI 26.11.0.
+FontIcon public members on Jalium.UI.Managed 26.11.0 (reflection, DeclaredOnly):
+  type=Jalium.UI.Controls.FontIcon
+  base=Jalium.UI.Controls.IconElement
+  members=Glyph,FontFamily,FontSize
+Why it matters: upstream PersonPicture.xaml:73 writes FontWeight on BadgeGlyphIcon; this type has no such member.

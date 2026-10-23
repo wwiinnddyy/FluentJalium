@@ -27,8 +27,9 @@ namespace FluentJalium.Tests;
 /// <para>
 /// Two shapes carry a foreground here, and only one of them had ever been counted: 15 attribute rows
 /// (<c>Foreground="{ThemeResource …}"</c>) against 228 <c>Setter Property="Foreground"</c> rows in styles and
-/// template triggers. An unknown key inside either shape is silent - the build stays green and the text falls back
-/// to inherited ink - so the resolution gate walks both, in Light and in Dark.
+/// template triggers when the walk was first written on 2026-09-21 (19 and 239 on 2026-10-23). An unknown key inside
+/// either shape is silent - the build stays green and the text falls back to inherited ink - so the resolution gate
+/// walks both, in Light and in Dark.
 /// </para>
 /// <para>
 /// What the same measurement pinned as correct, so a later edit that breaks it is a regression and not a surprise:
@@ -47,7 +48,7 @@ namespace FluentJalium.Tests;
 [Collection(AstraThemeRuntimeCollection.Name)]
 public sealed class AstraForegroundAuditTests : IDisposable
 {
-    /// <summary>The nine keys the attribute shape names, as measured on 2026-09-21.</summary>
+    /// <summary>The ten keys the attribute shape names: nine measured on 2026-09-21, plus the person picture's badge ink.</summary>
     private static readonly string[] AttributeKeys =
     [
         "BreadcrumbBarNormalForegroundBrush",
@@ -55,6 +56,7 @@ public sealed class AstraForegroundAuditTests : IDisposable
         "InfoBarInformationalSeverityIconForeground",
         "InfoBarMessageForeground",
         "InfoBarTitleForeground",
+        "PersonPictureEllipseBadgeForegroundThemeBrush",
         "RatingControlUnselectedForeground",
         "TabViewItemIconForeground",
         "TeachingTipSubtitleForegroundBrush",
@@ -101,8 +103,9 @@ public sealed class AstraForegroundAuditTests : IDisposable
         var attributes = ForegroundClaims().Where(claim => claim.Shape == "attribute").ToList();
 
         // The third shape is a control's own ink carried into its template; it names no key, so it is counted here
-        // rather than dropped. Six rows is what the library wrote on 2026-09-21.
-        Assert.Equal(6, attributes.Count(claim => claim.Key is null && claim.Raw.Contains("TemplateBinding", StringComparison.Ordinal)));
+        // rather than dropped. Seven rows: the six the library wrote on 2026-09-21, plus the person picture's
+        // initials binding.
+        Assert.Equal(7, attributes.Count(claim => claim.Key is null && claim.Raw.Contains("TemplateBinding", StringComparison.Ordinal)));
         Assert.Equal(AttributeKeys, attributes.Where(claim => claim.Key is not null)
             .Select(claim => claim.Key)
             .Distinct(StringComparer.Ordinal)

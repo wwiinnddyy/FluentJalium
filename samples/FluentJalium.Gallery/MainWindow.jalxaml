@@ -708,6 +708,21 @@
                 </StackPanel>
               </Border>
 
+              <TextBlock Text="Person picture" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <StackPanel Orientation="Horizontal">
+                    <fluent:FluentPersonPicture DisplayName="Ada Lovelace" />
+                    <fluent:FluentPersonPicture x:Name="PhotoPersonPicture" DisplayName="Grace Hopper" Margin="12,0,0,0" />
+                    <fluent:FluentPersonPicture IsGroup="True" Margin="12,0,0,0" />
+                    <fluent:FluentPersonPicture DisplayName="Alan Turing" BadgeNumber="7" Margin="12,0,0,0" />
+                    <fluent:FluentPersonPicture DisplayName="Katherine Johnson" BadgeGlyph="&#xE73E;" Margin="12,0,0,0" />
+                    <fluent:FluentPersonPicture Margin="12,0,0,0" />
+                  </StackPanel>
+                  <TextBlock Text="Initials, a photograph, a group, a number badge, a glyph badge, and a name with no letters to shorten." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
+
               <TextBlock Text="Icons" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">

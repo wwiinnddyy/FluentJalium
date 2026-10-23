@@ -5134,3 +5134,101 @@ pixels left)` 与 `printed nothing its empty slot does not already print (41 col
 
 
 
+
+## 阶段 6 第七段：PersonPicture 落地——上游四个状态靠优先级，这台运行时没有 VisualStateManager（2026-10-23）
+
+出口：把上游 `PersonPicture` 作为本层自有控件补齐（26.11.0 的普查读到 163 个具体 `Control` 派生类型，
+没有同名类型），11 个上游键按既有发布规则落 7 个，状态与徽标全部由优先级算出来；审计 `audits/person-picture.md`，
+Gallery 状态页六例，Catalog 一条（自有类型、10 条差距标记）。
+
+### 落地形状
+
+- 类型：`Controls/Status/FluentPersonPicture.cs`（模板部件身份、DP 元数据回调、按优先级刷 `TemplateSettings`）、
+  `FluentPersonPictureTemplateSettings.cs`（`ActualInitials` / `ActualImageBrush` 两个载体）、`PersonPictureInitials.cs`
+  （显示名路径：分类、拆分、括号剥离、首全字符、25 词上限）。上游 `.cpp` 625 行里联系人专用那两段
+  （`LoadImageAsync` / `UpdateControlForContact`）与自动化 peer 不抄，逐段对照见审计 §1、§6。
+- 状态：没有 VisualStateManager，客户端发布一个 `DisplayState` DP（`NoPhotoOrInitials` / `Initials` /
+  `ProfilePicture` / `Group`），模板用两条字体触发器消费两个字形态。优先级是上游的四层：`IsGroup` >
+  `ProfilePicture` > 首字母 > 占位符；徽标是三层：图片 > 数字 > 字形 > 无，且旧数字文本不清的那条上游怪癖照抄。
+- 尺寸：`OnSizeChanged` 里方形化（`PersonPicture.cpp:563-617`），首字母字号 `max(1, Width*0.42)`，
+  徽标盘 `min(W,H)*0.5`，徽标字号 `max(1, plate*0.6)`；`BorderThickness` 只支持四边相等，单笔画圆环时取 `Left`
+  （模板里是字面量 + 元数据回调，`Thickness`→`double` 的 TemplateBinding 在这台运行时静默失败）。
+- 资源：`ThemeResources/PersonPicture.jalxaml` 发布 6 个别名键，`Styles/PersonPicture.jalxaml` 的隐式行发布
+  `PersonPictureBadgeGridMargin`（Thickness），共 7 行；上游另 4 个 `x:Double` 行不发布，按 `adaptation/00`
+  第 6 条保留为模板字面量（字号是算出来的，静态行表达不了）。清单两条按序插入：ThemeResources 行在
+  RatingControl 之后、Styles 行在末尾。
+- 高对比：5 个别名里 3 个落点与上游不同（审计 §2 逐键表），沿用调色板既有形态，不单独改 `HighContrast.map`。
+
+### 四类证据
+
+- **构建**：`astra-gate2.log` 里解决方案与页面闸两次构建都是 `0 个警告 / 0 个错误`。
+- **行为**：`AstraPersonPictureTests` 单跑 `失败: 0，通过: 56，总计: 56`（38 s）——17 个 `[Fact]` + 5 个 `[Theory]`
+  39 行 `InlineData`；`AstraForegroundAuditTests` 单跑 `失败: 0，通过: 14，总计: 14`（2 s）。
+- **视觉**：照片层测试直接数像素（6956 / 9216 绿，证伪腿 0），其余字形墨不可测（§5、§6 第 7 条）。
+  Gallery 状态页（六例所在页）三条腿的空底板都是 `over 1 colours 0px`：
+  `status Light ... slot 733 colours 1064464px over 1 colours 0px`、
+  `status Dark ... slot 564 colours 1064464px over 1 colours 0px`、
+  `status HighContrast ... slot 497 colours 1073132px over 1 colours 0px`。
+  Light/Dark 的槽位稳定位是 `stable=True/False`（整帧稳定、槽位未稳），判据只要求整帧，故未判红。
+- **硬件输入**：零（上游没有事件，样式 `IsTabStop=False`；这不等于输入路径已验）。
+
+### 闸口读数：两轮都红，红集不同，且这次没有打印 `All Astra gates passed.`
+
+1. **第一轮**（`astra-gate.log`）：套件
+   `失败!  - 失败:    10，通过:  1676，已跳过:     0，总计:  1686，持续时间: 9 m 10 s`。
+   10 条 = 9 条 `AstraTeachingTipTests` + 1 条
+   `AstraForegroundAuditTests.The_attribute_shape_names_exactly_the_keys_the_layer_publishes`（expected 6 / actual 7）。
+   后一条是本批造成的真红：新模板多了一行 `Foreground="{TemplateBinding Foreground}"`；修的是清单而不是断言——
+   `AttributeKeys` 补上 `PersonPictureEllipseBadgeForegroundThemeBrush`，TemplateBinding 计数 6→7，
+   类注释里两个历史数字改成当天重新量的 19 / 239。修后该类 `14/14`。9 条 TeachingTip 在第二轮整套里一条不复现，
+   与 #47/#90 那一族"要真窗口、要排版完成"的形状一致（不把它们记成本批的账，也不宣称已归因）。
+2. **第二轮**（`astra-gate2.log`）：套件
+   `已通过! - 失败:     0，通过:  1686，已跳过:     0，总计:  1686，持续时间: 9 m 49 s`；
+   页面闸在下一步红了，管道退出 1：
+
+   ```
+   overview Light: the slot was not actually emptied (287598 lit pixels left)
+   overview Light: the page printed nothing its empty slot does not already print (66 colours against 76)
+   tokens Light: the slot was not actually emptied (161522 lit pixels left)
+   tokens Light: the page printed nothing its empty slot does not already print (29 colours against 29)
+   materials Light: the slot was not actually emptied (1531072 lit pixels left)
+   materials Dark: the page slot holds 22 colours, a plate not a page
+   FAIL 13 pages x 3 variants, 6 offender(s)
+   ```
+
+   进程外单跑复现 3 条（`pixels-run2.log`）：
+   `overview Light: the slot was not actually emptied (1157912 lit pixels left)`、
+   `overview Light: the page printed nothing its empty slot does not already print (275 colours against 275)`、
+   `materials Dark: the page slot holds 22 colours, a plate not a page`，`PIXELS_EXIT=1`。
+3. **归属**：三条出问题的页面都不含 PersonPicture——容器分别在 `MainWindow.jalxaml:136`（overview）、
+   `:125`（tokens）、`:106`（materials），本批六例在 `:715-720`，属于 `StatusPage`（`:657-756`），
+   而 status 的三条腿在两轮里都不在失败名单。"空底板没清干净"的签名是 `plate children 1 [StackPanel]`：
+   闸口 `Remove` 之后页面又被挂回去了，Gallery 的 `OnNavigationChanged` 正是"清空 `ContentHost` 再添加当前页"
+   （`MainWindow.jalxaml.cs:984-996`）——这条时序不在本批的改动面上，机制尚未定案。
+   `materials Dark` 的 22 色对着的是树上**未提交**的门槛 23（并发会话从 40 调下来的，其文档记录的读数是 26），
+   而 materials 页不含本批任何元素。这条读数不是本批新出现的：上一批提交 `c8cba25` 的记录里已经写着
+   "39 腿中 38 腿通过，materials Dark 槽色数 22 低于按清洗前文案标定的 23 下限"。**结论只到"本批不在失败页面上"
+   这一层，门禁在这棵树上仍未过。**
+4. **被页面闸挡掉的四个库存步单独跑**（只引用打印行）：调色板
+   `Light : 83 source colors, 101 resolved brushes; checked=True` /
+   `Dark : 83 source colors, 101 resolved brushes; checked=True` /
+   `HighContrast : 101 mapped keys; ... checked=True`；`keys.md is current: 1321 canonical lines.`；
+   `known-gaps.md is current: 1034 canonical lines.`；
+   `control-vacuum.md is current: 69 generated lines, 21 hand lines.`。
+   调色板这一步有个环境前提要说清：`../microsoft-ui-xaml` 的工作树 HEAD 现在是 `a71c42bd`（2026-10-21），
+   不是脚本记录的 pin `19e3bdc3`，脚本因此直接抛 `WinUI checkout does not match the recorded Astra source pin.`。
+   参考仓按规矩只读、没有动它；这项检查是对着临时稀疏克隆里 pin 那棵树跑的（`git init` + fetch pin +
+   只检出 `controls/dev/CommonStyles/Common_themeresources_any.xaml`），三条读数与平时相同。
+   顺带修了库存工具的一个真不确定：`Report-Control-Vacuum.ps1` 里 `$types.Keys` 是哈希表枚举，桶序逐进程变——
+   修前三跑三个不同的文档哈希，`-Check` 永远不可能连过两次；改成 Ordinal SortedSet 后三跑逐字节相同，
+   重新生成了 `adaptation/05-native-control-vacuum.md`（计数未变：native=163 scope=84 canStyle=56 done=30
+   HARDGAPS=23 substituted=3 needsOwnType=28 outOfScope=92 generated=69 hand=21）。
+
+### 不声称
+
+- 首字母、群组、占位符、徽标数字/字形的字形墨两条捕获通路都数不到，没有像素证据；圆环与徽标的填充只有刷子身份。
+- `BorderThickness` 四边不等时只取 `Left`，不是一个完整的 Thickness→单笔画转换。
+- `DisplayState` 是本层新增的公开面（上游没有），不当作上游 API。
+- 高对比 5 个别名里 3 个落点与上游不同（§2 逐键），没有逐键对齐上游。
+- 输入通路未验（零事件、非 Tab 停靠不等于指针/键盘已验）。
+- 这一批没有一行 `All Astra gates passed.`：页面闸在两轮里都红，红集按上面逐条记录，未归因完。

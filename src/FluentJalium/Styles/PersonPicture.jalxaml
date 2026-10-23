@@ -1,0 +1,117 @@
+<!-- WinUI 3 PersonPicture.xaml @19e3bdc3ccf3361393d623d3a5d2667cb8f33229 (MIT), blob
+     1bd0a1c6f84ab4565c2b2c8fd10ba092e4ebb98c - the implicit row (:3) and DefaultPersonPictureStyle (:4-79). The
+     control is FluentJalium's own type: 26.11.0 ships no PersonPicture (spike/ControlCensus), and no combination of
+     its natives draws a circular avatar with initials and a badge. Differences from upstream, all of them measured
+     or forced, none of them cosmetic:
+
+       - the two VisualStateGroups become code plus two template triggers. PersonPicture.cpp:136-183 decides which of
+         the four pictures is showing; it now publishes FluentPersonPicture.DisplayState and the template reads it,
+         because 26.11.0 has no VisualStateManager. Only two of the seven states move anything a binding cannot:
+         Group and NoPhotoOrInitials swap InitialsTextBlock to the symbol font (:31, :39). Photo, Initials, NoBadge
+         and BadgeWithoutImageSource are reached by writing the parts from code, which is also how the number and the
+         glyph get their text. The font swap stays a trigger on purpose: a targeted template trigger outranks the
+         TemplateBinding on FontFamily and the binding resumes when the state leaves, whereas a code write would have
+         to ClearValue and destroy that binding;
+       - FontFamily (:11) is not written: upstream points it at ContentControlThemeFontFamily, a key this layer does
+         not publish, and Typography.jalxaml already decided that the UI font is the host's rather than a literal.
+         The initials and the badge number keep upstream's TemplateBinding, so the control's FontFamily still reaches
+         them;
+       - AutomationProperties.AccessibilityView (:14, and on the three text parts at :66, :71, :73) is not written:
+         this runtime declares no such attached property, and a setter naming one fails the whole dictionary at load;
+       - BorderThickness (:8) is the literal 1 from the x:Double row PersonPictureEllipseStrokeThickness. The style
+         still writes the control's BorderThickness, and the control copies it onto the ring's single number in a
+         metadata callback, so a host that sets BorderThickness is not ignored;
+       - x:DeferLoadStrategy="Lazy" (:67, :69, :70, :71, :73) is dropped. Deferral would leave the parts unbuilt
+         until something asks for them, and the control asks in OnApplyTemplate - the states upstream drives through
+         the loaded lazily-built parts would never find one;
+       - TextLineBounds="Tight" and IsTextScaleFactorEnabled="False" (:66, :71) are dropped: neither member exists on
+         this runtime's TextBlock. FontWeight is kept everywhere upstream writes it except on the badge FontIcon
+         (:73), which declares no FontWeight at all;
+       - SymbolThemeFontFamily does not exist here, so the two symbol-font sites spell "Segoe Fluent Icons", which is
+         this repo's convention for the glyph font;
+       - the initials TextBlock's Text is written by the control rather than bound to TemplateSettings.ActualInitials
+         (:66). The property is still published - it is the value the control computed, readable by a host and by
+         tests - but the template is driven from code because the same code has to decide the state around it;
+       - the badge's ImageBrush is created by the control instead of a VisualState setter (:56-60), and the background
+         ellipse carries a Name (:65) upstream never uses, because a Thickness-to-double TemplateBinding fails in
+         silence here and the control has to reach the part to write StrokeThickness.
+
+     Full mapping, the four x:Double literals and the High Contrast comparison: docs/astra/audits/person-picture.md. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:FluentJalium.Controls;assembly=FluentJalium">
+  <!-- ============ DefaultPersonPictureStyle (upstream :4-79) ============ -->
+  <Style x:Key="DefaultPersonPictureStyle" TargetType="controls:FluentPersonPicture">
+    <Setter Property="Foreground" Value="{ThemeResource PersonPictureForegroundThemeBrush}" />
+    <Setter Property="Background" Value="{ThemeResource PersonPictureEllipseFillThemeBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource PersonPictureEllipseFillStrokeBrush}" />
+    <!-- PersonPictureEllipseStrokeThickness (:8). 96 is upstream's starting square (:9-10); the control enforces a
+         square on every SizeChanged, exactly as PersonPicture.cpp:563-591 does, so these two are the size before the
+         first measure and after a host lays the control out at something else. -->
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Width" Value="96" />
+    <Setter Property="Height" Value="96" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:FluentPersonPicture">
+          <Grid Name="RootGrid">
+            <!-- :65. The name is ours; every binding is upstream's. StrokeThickness is the literal 1 because the
+                 Thickness-to-double TemplateBinding upstream writes here fails in silence on this runtime (see
+                 FluentPersonPicture.ApplyBorderThickness). -->
+            <Ellipse Name="BackgroundEllipse" Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}"
+                     StrokeThickness="1" Width="{TemplateBinding Width}" Height="{TemplateBinding Height}" />
+            <!-- :66. FontSize 40 is upstream's authored number and lasts only until the first SizeChanged, where the
+                 control writes 42% of the square, as PersonPicture.cpp:593-602 does. The two triggers below are the
+                 only state that changes this part. -->
+            <TextBlock Name="InitialsTextBlock" FontSize="40" FontFamily="{TemplateBinding FontFamily}"
+                       Foreground="{TemplateBinding Foreground}" FontWeight="{TemplateBinding FontWeight}"
+                       VerticalAlignment="Center" HorizontalAlignment="Center" />
+            <!-- :67. Filled from code with the brush built out of ProfilePicture; FlowDirection is upstream's own
+                 guard against RTL mirroring of the picture. -->
+            <Ellipse Name="PersonPictureEllipse" Width="{TemplateBinding Width}" Height="{TemplateBinding Height}"
+                     FlowDirection="LeftToRight" />
+            <!-- :68. Collapsed until a badge exists; the negative margin is what makes the badge overhang the circle
+                 (PersonPictureBadgeGridMargin, published in ThemeResources/PersonPicture.jalxaml). -->
+            <Grid Name="BadgeGrid" Visibility="Collapsed" VerticalAlignment="Top" HorizontalAlignment="Right"
+                  Margin="{ThemeResource PersonPictureBadgeGridMargin}">
+              <!-- :69. Opacity is the x:Double PersonPictureEllipseBadgeStrokeOpacity, which is 1 in all three
+                   upstream dictionaries; the stroke is the x:Double PersonPictureEllipseBadgeStrokeThickness (2). -->
+              <Ellipse Name="BadgingBackgroundEllipse" Opacity="1"
+                       Fill="{ThemeResource PersonPictureEllipseBadgeFillThemeBrush}"
+                       Stroke="{ThemeResource PersonPictureEllipseBadgeStrokeThemeBrush}" StrokeThickness="2" />
+              <!-- :70. The image layer: upstream reaches Opacity 1 and a Fill only in BadgeWithImageSource; the
+                   control does both and puts them back on every other badge path. -->
+              <Ellipse Name="BadgingEllipse" Opacity="0" FlowDirection="LeftToRight" />
+              <!-- :71. Text is written by the control ("nn" or "99+"). -->
+              <TextBlock Name="BadgeNumberTextBlock"
+                         Foreground="{ThemeResource PersonPictureEllipseBadgeForegroundThemeBrush}"
+                         FontFamily="{TemplateBinding FontFamily}" FontWeight="{TemplateBinding FontWeight}"
+                         VerticalAlignment="Center" HorizontalAlignment="Center" />
+              <!-- :73, minus FontWeight (no such member on FontIcon) and minus the collapsed-template
+                   AccessibilityView. The control writes Glyph. -->
+              <FontIcon Name="BadgeGlyphIcon"
+                        Foreground="{ThemeResource PersonPictureEllipseBadgeForegroundThemeBrush}"
+                        FontFamily="Segoe Fluent Icons" VerticalAlignment="Center" HorizontalAlignment="Center" />
+            </Grid>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <!-- CommonStates Group (:37-43) -->
+            <Trigger Property="DisplayState" Value="Group">
+              <Setter TargetName="InitialsTextBlock" Property="FontFamily" Value="Segoe Fluent Icons" />
+            </Trigger>
+            <!-- CommonStates NoPhotoOrInitials (:29-35). Upstream also writes the glyph text here; the control
+                 writes it, so it survives a template that has no trigger at all. -->
+            <Trigger Property="DisplayState" Value="NoPhotoOrInitials">
+              <Setter TargetName="InitialsTextBlock" Property="FontFamily" Value="Segoe Fluent Icons" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- PersonPicture.xaml:3, the implicit style. Own types reach their look through the named key the constructor
+       applies, so this row covers the case where one is placed in markup and the implicit route does resolve. -->
+  <Style TargetType="controls:FluentPersonPicture" BasedOn="{StaticResource DefaultPersonPictureStyle}" />
+</ResourceDictionary>

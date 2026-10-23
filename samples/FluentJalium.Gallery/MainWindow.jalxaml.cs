@@ -6,6 +6,7 @@ using Jalium.UI.Automation;
 using Jalium.UI.Controls;
 using Jalium.UI.Controls.Primitives;
 using Jalium.UI.Media;
+using Jalium.UI.Media.Imaging;
 
 namespace FluentJalium.Gallery;
 
@@ -387,6 +388,31 @@ public partial class MainWindow : Window
         indeterminate.Unchecked += Changed;
         ReportProgress(bar);
         ReportRing(ring);
+
+        // The Gallery ships no image files, so the one photograph sample is painted here. The control falls through
+        // to initials whenever ProfilePicture is null, which is why this sample's state is owned by code.
+        ((FluentPersonPicture)PhotoPersonPicture!).ProfilePicture = GalleryPhoto();
+    }
+
+    private static BitmapImage GalleryPhoto()
+    {
+        const int size = 32;
+        var pixels = new byte[size * size * 4];
+        for (var y = 0; y < size; y++)
+        {
+            for (var x = 0; x < size; x++)
+            {
+                // Two tones in 8-pixel squares, in BGR order: a circle carrying a picture rather than a flat fill.
+                var index = (y * size + x) * 4;
+                var light = (x / 8 + y / 8) % 2 == 0;
+                pixels[index] = (byte)(light ? 0xE8 : 0x6B);
+                pixels[index + 1] = (byte)(light ? 0xC8 : 0x3B);
+                pixels[index + 2] = (byte)(light ? 0x4F : 0x1F);
+                pixels[index + 3] = 0xFF;
+            }
+        }
+
+        return BitmapImage.FromPixels(pixels, size, size);
     }
 
     private void ReportProgress(ProgressBar bar) =>

@@ -76,7 +76,13 @@ $native = @($scope | Where-Object { $types.ContainsKey($_) })
 $gaps = @($native | Where-Object { -not $implicit.Contains($_) })
 $done = @($native | Where-Object { $implicit.Contains($_) })
 $needsType = @($scope | Where-Object { -not $types.ContainsKey($_) })
-$extra = @($types.Keys | Where-Object { -not $scope.Contains($_) -and -not $implicit.Contains($_) })
+# $types is a hashtable, and its Keys enumerate in bucket order - which differs between processes, so the
+# section-E line and the document hash changed on every run and -Check could never pass twice. Every other
+# list here is an Ordinal SortedSet; this one now is too (three runs, three different lines, measured).
+$extra = [System.Collections.Generic.SortedSet[string]]::new([System.StringComparer]::Ordinal)
+foreach ($name in $types.Keys) {
+    if (-not $scope.Contains($name) -and -not $implicit.Contains($name)) { [void]$extra.Add($name) }
+}
 $styledOffScope = @($implicit | Where-Object { $types.ContainsKey($_) -and -not $scope.Contains($_) })
 # A gap is only real if nothing of ours stands in for it. Our own types are named Fluent<Control>,
 # so a suffixed name means the native control was replaced rather than styled.

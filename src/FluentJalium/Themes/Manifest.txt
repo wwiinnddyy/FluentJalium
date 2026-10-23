@@ -48,6 +48,9 @@ ThemeResources/InfoBadge.jalxaml
 # keys. Its three metric rows are x:Double too, so they became literals and constants the same way (spike/RatingProbe
 # measured the clip route the control then has to use instead of upstream's RectangleGeometry).
 ThemeResources/RatingControl.jalxaml
+# The person picture: six brush aliases and the one Thickness row of upstream's eleven keys. Its four x:Double rows are
+# literals in the style, the same split as every family above.
+ThemeResources/PersonPicture.jalxaml
 # Last of the token block on purpose: it aliases rows the dictionaries above publish, and it is the only file here
 # whose readers are the framework's own templates rather than ours (see its header comment).
 ThemeResources/FrameworkRetints.jalxaml
@@ -99,3 +102,7 @@ Styles/InfoBadge.jalxaml
 # the same foreground presenter upstream writes, and each reached through a state property this control publishes
 # because this runtime has no visual-state manager.
 Styles/RatingControl.jalxaml
+# The person picture's look: one style, the implicit row, and two triggers for the two states upstream expresses
+# through the symbol font. The other five states are written into the parts by the control - this runtime has no
+# visual-state manager, and a state that moves no binding has nothing to trigger on.
+Styles/PersonPicture.jalxaml

@@ -345,6 +345,9 @@ internal static class GalleryText
         Add("Blocked", "已阻塞");
         Add("Ready to ship", "可以发布");
         Add("Rating control", "评分控件");
+        Add("Person picture", "个人头像");
+        Add("Initials, a photograph, a group, a number badge, a glyph badge, and a name with no letters to shorten.",
+            "首字母、照片、群组、数字徽标、字形徽标，以及一个没有字母可缩写的名字。");
         Add("Retro", "复古");
         Add("Relaxed", "放松");
         Add("Progress, badges, rating and icons.", "进度、徽章、评分与图标。");

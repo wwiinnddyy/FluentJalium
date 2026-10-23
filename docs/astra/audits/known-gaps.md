@@ -17,7 +17,7 @@ What this CANNOT see is a limitation stated without the marker anywhere - "we do
 words is invisible here, so the count is a floor on candour, not a proof of completeness.
 Categorised summaries live in `ROADMAP.md`.
 
-1023 lines collected from 56 sections across 47 documents.
+1034 lines collected from 57 sections across 48 documents.
 
 ## adaptation/00-jalium-theme-capabilities.md - 6 lines
 
@@ -657,6 +657,22 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/numberbox.md:169` - parity 与 gap 文案走到了屏幕（§4），但 NumberBox 卡本身没入镜，也没有逐控件的裁剪断言——
 - `audits/numberbox.md:170` - 这属于 E4（每页/每卡渲染到像素），仍欠。
 
+## audits/person-picture.md - 11 lines
+
+### 6 Known Gaps
+
+- `audits/person-picture.md:196` - 1. **没有 `Contact`，也没有异步图片路径。** `PersonPicture.idl:17` 声明 `Contact`，`PersonPicture.cpp:409-503` 从联系人读显示名与四种图片，`LoadImageAsync`（:26-85）与 `OnUnloaded` 的取消（:619-625）都随之缺失。本层只认 `ProfilePicture` + `DisplayN...
+- `audits/person-picture.md:197` - 2. **`PreferSmallImage` 是惰性的。** 它只在 `PersonPicture.cpp:436` 被读，用来在联系人的四档图片里选；没有联系人就没有可选的集合。属性保留（API 形状），行为没有。
+- `audits/person-picture.md:198` - 3. **没有 AutomationPeer。** 上游 `PersonPictureAutomationPeer` 报 `ControlType.Text` 与类名；本层只写 `AutomationProperties.Name`。名称字符串是 en-US 字面量（`Person` / `Group` / `item` / `items` / `icon` / `BadgeText` 左右两式）...
+- `audits/person-picture.md:199` - 4. **四行 `x:Double` 发不出去。** 1 / 1 / 1 / 2 写成字面量；四个数三套上游字典里相同，所以没有丢主题差，但宿主改不了这四个值（除非重模板）。
+- `audits/person-picture.md:200` - 5. **`FontFamily` setter 不写。** 上游默认字体来自 `ContentControlThemeFontFamily`，这一层不发布这个键；宿主设的 `FontFamily` 仍通过 `TemplateBinding` 到达首字母与徽标数字（徽标字形固定字体）。
+- `audits/person-picture.md:201` - 6. **高对比下 5 个别名里 3 个落点与上游不同**（逐键对照见 §2）：徽标前景是窗口文字而不是按钮文字、徽标底是窗口色而不是按钮面、圆环底是按钮面而不是高亮文字、徽标描边是 `Transparent` 而不是按钮文字；只有圆环描边同键同槽。这是调色板层的既有形态（InfoBadge / ProgressRing / PipsPager 同样把 HC 重指压在别名下面），不是这一层的静默等...
+- `audits/person-picture.md:202` - 7. **字形墨不可测。** §5 的退让；首字母、群组、占位符、徽标数字/字形都没有像素证据。
+- `audits/person-picture.md:203` - 8. **圆环与徽标的填充没有像素断言。** 只有照片层做了直接捕获；`Background` / `BorderBrush` / 徽标盘的证据是刷子身份。
+- `audits/person-picture.md:204` - 9. **`BorderThickness` 只支持四边相等。** 单笔画一个数，四边不等时取 `Left`；上游的 `Thickness`→`double` 绑定由框架做转换，本层没有转换。
+- `audits/person-picture.md:205` - 10. **输入列为零。** 上游没有事件，样式设 `IsTabStop=False`；本层同样。这不等于指针通路已验。
+- `audits/person-picture.md:206` - 11. **`DisplayState` 是本层新增的公开面。** 它不是上游 API；移除它会同时拆掉两个模板触发器。
+
 ## audits/pips-pager.md - 14 lines
 
 ### 5 · Known Gaps（不许用相邻证据替代）
@@ -1287,4 +1303,4 @@ Categorised summaries live in `ROADMAP.md`.
 - `ROADMAP.md:5010` - 两条通路要分开记。
 - `ROADMAP.md:5016` - 在这之前 Known Gap 第 2 条那句"哪套字形"还悬着——把它量掉，才谈得上逐宿主换形状。
 
-<!-- canonical-lines=1023 sha256=d4de91af537215d6c7cd4b9f0ac21863c7f48366c7a06262169d4db65ff20cef -->
+<!-- canonical-lines=1034 sha256=29751e8e8e69dea9023bde73b00436b9f50cf0ab47506eb18d1f6cb2eb14a6bd -->

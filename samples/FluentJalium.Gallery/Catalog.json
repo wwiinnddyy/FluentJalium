@@ -669,6 +669,31 @@
         "the magnifier is evaluated per state change in code: upstream runs one expression animation per item on a composition visual, which this runtime does not give an item, so the lift is exact at the centre and on the floor and unmeasured between them",
         "no AccessibilityView=Raw on the item runs and no RatingControlAutomationPeer: the runtime has no such property and no peer base was copied, so a screen reader gets the control and not the star count"
       ]
+    },
+    {
+      "markup": "FluentJalium.Controls.FluentPersonPicture",
+      "source": "Styles/PersonPicture.jalxaml",
+      "page": "status",
+      "parity": "own-type",
+      "evidence": [
+        "docs/astra/audits/person-picture.md",
+        "docs/astra/adaptation/s6t-person-picture-census.txt",
+        "docs/astra/adaptation/s6t-person-picture-surface.txt",
+        "tests/FluentJalium.Tests/AstraPersonPictureTests.cs",
+        "spike/ControlCensus/Program.cs"
+      ],
+      "gaps": [
+        "own type, because the runtime exports no PersonPicture across the 163 concrete Control-derived types and no native combination draws a circular avatar with initials and a badge; the eight carried setters, every template part and the two upstream state groups are transcribed",
+        "no Contact property and no asynchronous contact image path: the runtime has no Windows.ApplicationModel.Contacts.Contact and this library also targets net10.0; PreferSmallImage stays declared but is inert because upstream reads it only to choose among a contact's four picture sizes",
+        "no AutomationPeer (upstream reports ControlType.Text) and the automation name is built from en-US literals with no resource table, so the seven upstream plural buckets collapse to item and items - faithful for English, not for languages with other plural rules",
+        "four x:Double rows are not published because this reader rejects the element or carries it as zero, so 1/1/1/2 are literals; all four are identical in the three upstream dictionaries, so no theme's value is lost",
+        "the FontFamily setter is not written because ContentControlThemeFontFamily is not published here; a host's FontFamily still reaches the initials and the badge number through TemplateBinding, while the badge glyph font is the literal Segoe Fluent Icons",
+        "AccessibilityView, TextLineBounds, IsTextScaleFactorEnabled, DeferLoadStrategy and FontWeight on the badge FontIcon do not exist here; the built-in Thickness to double binding fails in silence, so the template writes the ring's stroke literal and a BorderThickness metadata callback reaches the part, with four-sided values collapsing to Left",
+        "five of the six High Contrast re-pointings land on different slots than upstream (badge foreground, badge fill, badge stroke and ring fill differ - the badge stroke is Transparent rather than button text); those re-pointings live in the palette layer, not in this file",
+        "glyph ink reaches neither capture path, so initials, group, placeholder and badge text are proven by Text or Glyph, FontFamily, FontSize, Visibility and measured boxes rather than pixels; only the photograph has a pixel reading (6956 of 9216 green, zero on the no-photo falsifier)",
+        "two upstream quirks are reproduced on purpose: an image badge does not clear an older number or glyph, and a template applied to an already measured control gets one extra metrics call because no SizeChanged follows",
+        "no pointer or touch evidence: upstream declares no events and sets IsTabStop=False, so there is no interaction arm to prove"
+      ]
     }
   ]
 }

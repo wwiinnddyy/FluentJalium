@@ -1,0 +1,35 @@
+<!-- WinUI 3 PersonPicture_themeresources.xaml @19e3bdc3ccf3361393d623d3a5d2667cb8f33229 (MIT), blob
+     228efb45b2e22ae1d482304ecf9b2a6af1496011. Eleven distinct keys declared in three theme dictionaries (:4-16
+     Default, :17-29 Light, :30-42 HighContrast): six brush aliases and four x:Double metrics at :5-14 / :18-27 /
+     :31-40, plus the single Thickness row at :15 / :28 / :41. Seven of the eleven are published here - the six
+     aliases and the Thickness row; the four x:Double rows are literals in Styles/PersonPicture.jalxaml for the
+     reason recorded there. Evidence and the
+     adaptation notes: docs/astra/audits/person-picture.md. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- The six aliases read identically in Default and Light; HighContrast (:30-42) re-points five of them - all but
+       PersonPictureEllipseFillStrokeBrush. Those re-pointings stay underneath the palette aliases in
+       ThemeResources/HighContrast.map, as they do for InfoBadge, ProgressRing and PipsPager; what that mapping
+       actually produces is compared against upstream in the audit's High Contrast section, because for this control
+       it is not the same list: upstream's HighContrast PersonPictureEllipseBadgeStrokeThemeBrush is the button text
+       colour while ControlFillColorTransparentBrush maps to Transparent. That difference is a Known Gap, not a
+       silent equivalence. -->
+  <StaticResource x:Key="PersonPictureForegroundThemeBrush" ResourceKey="TextFillColorPrimaryBrush" />
+  <StaticResource x:Key="PersonPictureEllipseBadgeForegroundThemeBrush" ResourceKey="TextOnAccentFillColorPrimaryBrush" />
+  <StaticResource x:Key="PersonPictureEllipseBadgeFillThemeBrush" ResourceKey="AccentFillColorDefaultBrush" />
+  <StaticResource x:Key="PersonPictureEllipseBadgeStrokeThemeBrush" ResourceKey="ControlFillColorTransparentBrush" />
+  <!-- Upstream points this row at ControlAltFillColorQuarternary, which in this palette is a Color, not a brush; a
+       Shape.Fill cannot take a Color, and the alias would then be present but unusable. The palette publishes the
+       matching brush under the same name with the Brush suffix, so the row points there. ModernWpf's transcription
+       makes the same substitution for the same reason. -->
+  <StaticResource x:Key="PersonPictureEllipseFillThemeBrush" ResourceKey="ControlAltFillColorQuarternaryBrush" />
+  <StaticResource x:Key="PersonPictureEllipseFillStrokeBrush" ResourceKey="CardStrokeColorDefaultBrush" />
+  <!-- The one Thickness row of the eleven keys, and the only one whose values are not a font size or a stroke
+       weight: a Thickness parses and keeps its numbers (spike/DoubleRowProbe measured a Light 8 / Dark 9 pair
+       switching per theme), so the badge's overhang is published rather than written into the template. -->
+  <Thickness x:Key="PersonPictureBadgeGridMargin">0,-4,-4,0</Thickness>
+  <!-- PersonPictureEllipseBadgeStrokeOpacity(1), PersonPictureEllipseBadgeImageSourceStrokeOpacity(1),
+       PersonPictureEllipseStrokeThickness(1) and PersonPictureEllipseBadgeStrokeThickness(2) are x:Double rows: the
+       first spelling of such a row is rejected by this reader and the second parses but reads back as zero. All four
+       numbers are identical in Light, Default and HighContrast, so their literals in the style lose no theme's
+       value. -->
+</ResourceDictionary>
