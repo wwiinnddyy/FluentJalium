@@ -63,9 +63,12 @@ try {
     }
     if (-not $SkipPalette) {
         Write-Host '==> palette drift'
-        $paletteArguments = @('-Check')
-        if ($WinUISourceRoot) { $paletteArguments += @('-SourceRoot', $WinUISourceRoot) }
-        & (Join-Path $PSScriptRoot 'Sync-AstraPalette.ps1') @paletteArguments
+        if ($WinUISourceRoot) {
+            & (Join-Path $PSScriptRoot 'Sync-AstraPalette.ps1') -Check -SourceRoot $WinUISourceRoot
+        }
+        else {
+            & (Join-Path $PSScriptRoot 'Sync-AstraPalette.ps1') -Check
+        }
         if ($LASTEXITCODE -ne 0) { Write-Error 'Palette drift gate failed.' }
 
         # The inventory document is generated, so staleness is the failure mode and -Check is the assertion.
