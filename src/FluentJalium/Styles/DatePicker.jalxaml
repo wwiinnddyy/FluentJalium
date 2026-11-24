@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style x:Key="DefaultDatePickerStyle" TargetType="DatePicker">
+    <Setter Property="TransitionDuration" Value="0:0:0" />
+    <Setter Property="TransitionProperty" Value="None" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Background" Value="{ThemeResource DatePickerButtonBackground}" />
+    <Setter Property="Foreground" Value="{ThemeResource DatePickerButtonForeground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource DatePickerButtonBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{ThemeResource DatePickerBorderThemeThickness}" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Width" Value="296" />
+    <Setter Property="MinWidth" Value="296" />
+    <Setter Property="MaxWidth" Value="456" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{ThemeResource DatePickerButtonBackgroundPointerOver}" />
+        <Setter Property="Foreground" Value="{ThemeResource DatePickerButtonForegroundPointerOver}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DatePickerButtonBorderBrushPointerOver}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{ThemeResource DatePickerButtonBackgroundDisabled}" />
+        <Setter Property="Foreground" Value="{ThemeResource DatePickerButtonForegroundDisabled}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource DatePickerButtonBorderBrushDisabled}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="DatePicker" BasedOn="{StaticResource DefaultDatePickerStyle}" />
+</ResourceDictionary>

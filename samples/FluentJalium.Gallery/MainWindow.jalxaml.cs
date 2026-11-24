@@ -1,10 +1,12 @@
 using FluentJalium.Controls;
+using FluentJalium.Controls.Navigation;
 using FluentJalium.Localization;
 using FluentJalium.Themes;
 using Jalium.UI;
 using Jalium.UI.Automation;
 using Jalium.UI.Controls;
 using Jalium.UI.Controls.Primitives;
+using Jalium.UI.Documents;
 using Jalium.UI.Media;
 using Jalium.UI.Media.Imaging;
 
@@ -18,8 +20,9 @@ public partial class MainWindow : Window
     private readonly TextSweeper _sweeper = new();
 
     // Content the tree walk cannot reach: a MenuFlyout's and a ContextMenu's items live on objects rather than in
-    // the visual tree, and the command bar's buttons are generated. Held here so a language change can rewrite
-    // them without rebuilding the collections and duplicating every row.
+    // the tree, the command bar's buttons are generated, and SelectorBar item Text / FlowDocument Run text are not
+    // FrameworkElement string slots the sweeper can reach.
+    // Held here so a language change can rewrite them without rebuilding the collections and duplicating every row.
     private readonly List<Action> _dynamicTextWriters = [];
     private List<string> _unresolvedTokens = [];
     private bool _compactCommandBar;
@@ -33,9 +36,15 @@ public partial class MainWindow : Window
     private string? _startPageId;
 
     private FluentNavigationView Navigation => (FluentNavigationView)NavigationRoot!;
+    private FluentSelectorBar SampleSelector => (FluentSelectorBar)SampleSelectorBar!;
     private Grid ContentHost => (Grid)PageHost!;
     private TextBox NameInput => (TextBox)DisplayNameBox!;
     private PasswordBox PasswordInput => (PasswordBox)SamplePasswordBox!;
+    private RichTextBox RichTextInput => (RichTextBox)RichTextSample!;
+    private DatePicker DateInput => (DatePicker)DateSample!;
+    private TimePicker TimeInput => (TimePicker)TimeSample!;
+    private Calendar CalendarInput => (Calendar)CalendarSample!;
+    private ColorPicker ColorInput => (ColorPicker)ColorSample!;
     private ComboBox ProfileChoice => (ComboBox)ProfileComboBox!;
     private ComboBox ThemeChoice => (ComboBox)ThemeComboBox!;
     private ComboBox AccentChoice => (ComboBox)AccentComboBox!;
@@ -82,11 +91,15 @@ public partial class MainWindow : Window
         Navigation.SelectionChanged += OnNavigationChanged;
         WireButtons();
         WireInputs();
+        WirePickers();
+        WireCalendarColorPickers();
+        WireRichText();
         WireSelection();
         WireSurfaces();
         WireStatus();
         WireMenus();
         WireCommandBar();
+        WireSelectorBar();
         WireAppearance();
         WireTokens();
         WireMotion();
@@ -99,6 +112,7 @@ public partial class MainWindow : Window
         ProfileChoice.SelectedItem = ProfileChoice.Items[0];
         ThemeChoice.SelectedItem = ThemeChoice.Items[2];
         AccentChoice.SelectedItem = AccentChoice.Items[0];
+        SampleTabControl.SelectedIndex = 1;
         MotionPreference.IsChecked = FluentThemeManager.ReduceMotion;
         Navigation.SelectedItem = (FluentNavigationItem)OverviewItem!;
         _syncControls = false;
@@ -134,8 +148,7 @@ public partial class MainWindow : Window
     /// </summary>
     private void ApplyLanguage()
     {
-        _sweeper.Apply(this);
-        _sweeper.Apply(_pages.Values);
+        _sweeper.Apply(_pages.Values.Prepend(this));
         foreach (var write in _dynamicTextWriters)
         {
             write();
@@ -144,11 +157,25 @@ public partial class MainWindow : Window
         ApplyRuntimeReadouts();
     }
 
+    private void WireSelectorBar()
+    {
+        var authored = SampleSelector.Items.ToDictionary(static item => item, static item => item.Text);
+        _dynamicTextWriters.Add(() =>
+        {
+            foreach (var item in SampleSelector.Items)
+            {
+                item.Text = UiText.T(authored[item]);
+            }
+        });
+    }
+
     private void ApplyRuntimeReadouts()
     {
         WriteThemeStatus();
         WriteMotionReadout();
         WriteTokenReadout();
+        WriteDateTimeReadout();
+        WriteCalendarColorReadouts();
         WriteParityStatus();
     }
 
@@ -763,10 +790,88 @@ public partial class MainWindow : Window
                 ProfileChoice.SelectedItem = ProfileChoice.Items[0];
                 Volume.Value = 45;
                 Notifications.IsChecked = true;
+                DateInput.SelectedDate = new DateTime(2030, 4, 5);
+                TimeInput.SelectedTime = new TimeSpan(14, 30, 0);
+                CalendarInput.SelectedDate = new DateTime(2030, 4, 5);
+                ColorInput.Color = Color.FromRgb(0x00, 0x78, 0xD4);
             }
             finally { _syncControls = false; }
             Report("Input values reset.");
         };
+    }
+
+    private void WirePickers()
+    {
+        _dynamicTextWriters.Add(() =>
+        {
+            DateInput.Header = UiText.T("Date");
+            DateInput.PlaceholderText = UiText.T("Select date");
+            TimeInput.Header = UiText.T("Time");
+            TimeInput.PlaceholderText = UiText.T("Select time");
+            ((DatePicker)DisabledDateSample!).Header = UiText.T("Disabled date");
+            ((DatePicker)DisabledDateSample!).PlaceholderText = UiText.T("Select date");
+            ((TimePicker)DisabledTimeSample!).Header = UiText.T("Disabled time");
+            ((TimePicker)DisabledTimeSample!).PlaceholderText = UiText.T("Select time");
+        });
+
+        DateInput.SelectedDate = new DateTime(2030, 4, 5);
+        TimeInput.ClockIdentifier = "24HourClock";
+        TimeInput.SelectedTime = new TimeSpan(14, 30, 0);
+        DateInput.SelectedDateChanged += (_, _) => WriteDateTimeReadout();
+        TimeInput.SelectedTimeChanged += (_, _) => WriteDateTimeReadout();
+        WriteDateTimeReadout();
+    }
+
+    private void WriteDateTimeReadout()
+    {
+        var date = DateInput.SelectedDate?.ToString("yyyy-MM-dd") ?? UiText.T("Not selected");
+        var time = TimeInput.SelectedTime?.ToString(@"hh\:mm") ?? UiText.T("Not selected");
+        ((TextBlock)DateTimeReadout!).Text = UiText.T("Date: {0} · Time: {1}", date, time);
+    }
+
+    private void WireCalendarColorPickers()
+    {
+        _dynamicTextWriters.Add(WriteCalendarColorReadouts);
+
+        var selectedDate = new DateTime(2030, 4, 5);
+        CalendarInput.DisplayDate = selectedDate;
+        CalendarInput.SelectedDate = selectedDate;
+        var disabledCalendar = (Calendar)DisabledCalendarSample!;
+        disabledCalendar.DisplayDate = selectedDate;
+        disabledCalendar.SelectedDate = selectedDate;
+
+        var selectedColor = Color.FromRgb(0x00, 0x78, 0xD4);
+        ColorInput.Color = selectedColor;
+        ((ColorPicker)DisabledColorSample!).Color = selectedColor;
+
+        CalendarInput.SelectedDateChanged += (_, _) => WriteCalendarColorReadouts();
+        ColorInput.ColorChanged += (_, _) => WriteCalendarColorReadouts();
+        WriteCalendarColorReadouts();
+    }
+
+    private void WriteCalendarColorReadouts()
+    {
+        var date = CalendarInput.SelectedDate?.ToString("yyyy-MM-dd") ?? UiText.T("Not selected");
+        var color = ColorInput.Color;
+        var hex = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+        ((TextBlock)CalendarReadout!).Text = UiText.T("Selected day: {0}", date);
+        ((TextBlock)ColorReadout!).Text = UiText.T("Color: {0}", hex);
+    }
+
+    private void WireRichText()
+    {
+        var heading = new Run("Astra notes") { FontWeight = FontWeights.SemiBold };
+        var body = new Run("Rich text keeps character formatting while you edit and undo.");
+        RichTextInput.Document = new FlowDocument(new Paragraph(heading))
+        {
+            Blocks = { new Paragraph(body) },
+        };
+        _dynamicTextWriters.Add(() =>
+        {
+            heading.Text = UiText.T("Astra notes");
+            body.Text = UiText.T("Rich text keeps character formatting while you edit and undo.");
+        });
+        RichTextInput.TextChanged += (_, _) => Report($"Rich text changed: {RichTextInput.Document.GetText().Length} characters.");
     }
 
     private void WireSelection()

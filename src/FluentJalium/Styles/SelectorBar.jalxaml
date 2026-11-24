@@ -1,0 +1,143 @@
+<!-- WinUI SelectorBar.xaml @19e3bdc3ccf3361393d623d3a5d2667cb8f33229 and ModernWpf's adaptation
+     @23555a6c00623b2f80e67f20d7f1df49a1d28ad8 (MIT). The runtime has no SelectorBar family or VSM;
+     these are Astra types and ordered triggers, with mouse, touch and keyboard owned by the item. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:FluentJalium.Controls.Navigation;assembly=FluentJalium">
+  <Style x:Key="DefaultSelectorBarStyle" TargetType="local:FluentSelectorBar">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Padding" Value="{ThemeResource SelectorBarPadding}" />
+    <Setter Property="Background" Value="{ThemeResource SelectorBarBackground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource SelectorBarItemBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{ThemeResource SelectorBarBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="local:FluentSelectorBar">
+        <Border Name="PART_Root" Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+            <local:FluentSelectorBarItemsControl x:Name="PART_ItemsView"
+                                                MaxWidth="{TemplateBinding MaxWidth}"
+                                                MaxHeight="{TemplateBinding MaxHeight}"
+                                                Padding="{TemplateBinding Padding}">
+              <local:FluentSelectorBarItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <local:FluentSelectorBarPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </local:FluentSelectorBarItemsControl.ItemsPanel>
+            </local:FluentSelectorBarItemsControl>
+          </ScrollViewer>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style TargetType="local:FluentSelectorBar" BasedOn="{StaticResource DefaultSelectorBarStyle}" />
+
+  <Style x:Key="DefaultSelectorBarItemStyle" TargetType="local:FluentSelectorBarItem">
+    <Setter Property="FocusVisualStyle" Value="{ThemeResource FocusVisualRingStyle}" />
+    <Setter Property="Foreground" Value="{ThemeResource SelectorBarItemForeground}" />
+    <Setter Property="Background" Value="{ThemeResource SelectorBarItemBackground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource SelectorBarItemBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{ThemeResource SelectorBarItemBorderThickness}" />
+    <Setter Property="Padding" Value="{ThemeResource SelectorBarItemPadding}" />
+    <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="local:FluentSelectorBarItem">
+        <Grid Name="PART_ContainerRoot" Background="{TemplateBinding Background}">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <Rectangle Name="PART_CommonVisual" Grid.RowSpan="2" Fill="{TemplateBinding Background}"
+                     Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1"
+                     IsHitTestVisible="False" RadiusX="4" RadiusY="4" />
+          <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="{TemplateBinding Padding}"
+                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+            <ContentControl Name="PART_IconVisual" Content="{TemplateBinding Icon}"
+                            Foreground="{TemplateBinding Foreground}" Width="16" Height="16"
+                            Margin="{ThemeResource SelectorBarItemIconVisualMargin}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+              <ContentControl.RenderTransform>
+                <ScaleTransform ScaleX="0.8" ScaleY="0.8" />
+              </ContentControl.RenderTransform>
+            </ContentControl>
+            <TextBlock Name="PART_TextVisual" Text="{TemplateBinding Text}"
+                       Foreground="{TemplateBinding Foreground}" FontFamily="{TemplateBinding FontFamily}"
+                       FontWeight="{TemplateBinding FontWeight}" FontSize="{TemplateBinding FontSize}"
+                       Margin="{ThemeResource SelectorBarItemTextVisualMargin}" TextWrapping="Wrap"
+                       VerticalAlignment="Center" />
+            <ContentPresenter Name="PART_ChildVisual" Content="{TemplateBinding Child}" Margin="8,0,0,0"
+                              VerticalAlignment="Center" />
+          </StackPanel>
+          <Rectangle Name="PART_SelectionVisual" Grid.Row="1" Width="4" Height="3"
+                     Fill="{ThemeResource SelectorBarItemPillFill}" RadiusX="1.5" RadiusY="1.5"
+                     Margin="{ThemeResource SelectorBarItemSelectionVisualMargin}"
+                     HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                     IsHitTestVisible="False" Opacity="0" />
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="HasIcon" Value="False">
+            <Setter TargetName="PART_IconVisual" Property="Visibility" Value="Collapsed" />
+          </Trigger>
+          <Trigger Property="HasText" Value="False">
+            <Setter TargetName="PART_TextVisual" Property="Visibility" Value="Collapsed" />
+          </Trigger>
+          <Trigger Property="HasIcon" Value="True">
+            <Setter TargetName="PART_TextVisual" Property="Margin" Value="8,0,0,0" />
+          </Trigger>
+          <Trigger Property="HasChild" Value="False">
+            <Setter TargetName="PART_ChildVisual" Property="Visibility" Value="Collapsed" />
+          </Trigger>
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="HasIcon" Value="False" />
+              <Condition Property="HasText" Value="False" />
+            </MultiTrigger.Conditions>
+            <Setter TargetName="PART_ChildVisual" Property="Margin" Value="0" />
+          </MultiTrigger>
+          <Trigger Property="IsSelected" Value="True">
+            <Setter TargetName="PART_ContainerRoot" Property="Background" Value="{ThemeResource SelectorBarItemBackgroundSelected}" />
+            <Setter TargetName="PART_CommonVisual" Property="Stroke" Value="{ThemeResource SelectorBarItemBorderBrushSelected}" />
+            <Setter Property="Foreground" Value="{ThemeResource SelectorBarItemForegroundSelected}" />
+            <Setter TargetName="PART_SelectionVisual" Property="Opacity" Value="1" />
+          </Trigger>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter TargetName="PART_ContainerRoot" Property="Background" Value="{ThemeResource SelectorBarItemBackgroundPointerOver}" />
+            <Setter TargetName="PART_CommonVisual" Property="Stroke" Value="{ThemeResource SelectorBarItemBorderBrushPointerOver}" />
+            <Setter Property="Foreground" Value="{ThemeResource SelectorBarItemForegroundPointerOver}" />
+          </Trigger>
+          <Trigger Property="IsPointerPressed" Value="True">
+            <Setter TargetName="PART_ContainerRoot" Property="Background" Value="{ThemeResource SelectorBarItemBackgroundPressed}" />
+            <Setter TargetName="PART_CommonVisual" Property="Stroke" Value="{ThemeResource SelectorBarItemBorderBrushPressed}" />
+            <Setter Property="Foreground" Value="{ThemeResource SelectorBarItemForegroundPressed}" />
+          </Trigger>
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="IsSelected" Value="True" />
+              <Condition Property="IsPointerPressed" Value="True" />
+            </MultiTrigger.Conditions>
+            <Setter Property="Foreground" Value="{ThemeResource SelectorBarItemForegroundPointerOver}" />
+          </MultiTrigger>
+          <Trigger Property="IsEnabled" Value="False">
+            <Setter TargetName="PART_ContainerRoot" Property="Background" Value="{ThemeResource SelectorBarItemBackgroundDisabled}" />
+            <Setter TargetName="PART_CommonVisual" Property="Stroke" Value="{ThemeResource SelectorBarItemBorderBrushDisabled}" />
+            <Setter Property="Foreground" Value="{ThemeResource SelectorBarItemForegroundDisabled}" />
+            <Setter TargetName="PART_SelectionVisual" Property="Fill" Value="{ThemeResource SelectorBarItemDisabledPillFill}" />
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style TargetType="local:FluentSelectorBarItem" BasedOn="{StaticResource DefaultSelectorBarItemStyle}" />
+</ResourceDictionary>

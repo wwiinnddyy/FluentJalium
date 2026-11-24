@@ -374,6 +374,52 @@ internal static class PixelHarness
     /// </summary>
     internal static Window HostWindow() => EnsureHost(420, 300);
 
+    internal static void ActivateHost()
+    {
+        if (_host is null) throw new InvalidOperationException("The pixel host has not been created.");
+        if (!_host.IsActive)
+        {
+            _host.Activate();
+            Pump(4);
+        }
+
+        if (!_host.IsActive)
+        {
+            ForceForeground(_host.Handle);
+            _host.Activate();
+            Pump(8);
+        }
+
+        if (!_host.IsActive)
+        {
+            var foreground = GetForegroundWindow();
+            var thread = GetWindowThreadProcessId(foreground, out _);
+            throw new InvalidOperationException($"The pixel host 0x{_host.Handle:X} could not be activated; foreground=0x{foreground:X}, thread={thread}.");
+        }
+    }
+
+    // Windows may refuse a normal Activate when the runner is not the foreground process. Attaching the two
+    // input queues lets the test-owned host take foreground without synthesizing user input.
+    private static void ForceForeground(nint window)
+    {
+        var foreground = GetForegroundWindow();
+        var foregroundThread = foreground == 0 ? 0 : GetWindowThreadProcessId(foreground, out _);
+        var currentThread = GetCurrentThreadId();
+        var attached = foregroundThread != 0 && foregroundThread != currentThread
+            && AttachThreadInput(foregroundThread, currentThread, true);
+        try
+        {
+            ShowWindow(window, 9);
+            SetForegroundWindow(window);
+            SetActiveWindow(window);
+            BringWindowToTop(window);
+        }
+        finally
+        {
+            if (attached) AttachThreadInput(foregroundThread, currentThread, false);
+        }
+    }
+
     /// <summary>Closes the host. The fixture that owns the UI thread must call this before it exits.</summary>
     internal static void ReleaseHost()
     {
@@ -396,6 +442,10 @@ internal static class PixelHarness
                 _host.Show();
                 Pump(8);
             }
+
+            // Deactivation releases native mouse capture and clears pressed chains. A later synthetic press on an
+            // inactive host is therefore cancelled by input teardown, and its compositor can keep serving the old frame.
+            ActivateHost();
 
             if (_host.Width < width + 64) _host.Width = width + 64;
             if (_host.Height < height + 64) _host.Height = height + 64;
@@ -422,6 +472,7 @@ internal static class PixelHarness
         }
 
         _host = window;
+        ActivateHost();
         return window;
     }
 
@@ -650,6 +701,30 @@ internal static class PixelHarness
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool GetCursorPos(out NativePoint point);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(nint window, out uint processId);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AttachThreadInput(uint threadId, uint attachTo, bool attach);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(nint window);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ShowWindow(nint window, int command);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern nint SetActiveWindow(nint window);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool BringWindowToTop(nint window);
 
     private struct NativePoint
     {

@@ -265,6 +265,9 @@ public class AstraResourceKeyTests
     [InlineData("ThemeResources/ListView.jalxaml")]
     [InlineData("ThemeResources/TreeView.jalxaml")]
     [InlineData("ThemeResources/AutoSuggestBox.jalxaml")]
+    [InlineData("ThemeResources/DatePicker.jalxaml")]
+    [InlineData("ThemeResources/TimePicker.jalxaml")]
+    [InlineData("ThemeResources/Calendar.jalxaml")]
     [InlineData("ThemeResources/HyperlinkButton.jalxaml")]
     [InlineData("ThemeResources/RadioButton.jalxaml")]
     [InlineData("ThemeResources/RepeatButton.jalxaml")]
@@ -290,6 +293,7 @@ public class AstraResourceKeyTests
     [InlineData("ThemeResources/RadioButtons.jalxaml")]
     [InlineData("ThemeResources/PipsPager.jalxaml")]
     [InlineData("ThemeResources/BreadcrumbBar.jalxaml")]
+    [InlineData("ThemeResources/SelectorBar.jalxaml")]
     [InlineData("ThemeResources/ProgressBar.jalxaml")]
     [InlineData("ThemeResources/ProgressRing.jalxaml")]
     public void Transcribed_control_rows_are_read_by_a_template(string file)

@@ -3,6 +3,7 @@ using FluentJalium.Themes;
 using FluentJalium.Tests.Pixel;
 using Jalium.UI;
 using Jalium.UI.Controls;
+using Jalium.UI.Controls.Primitives;
 using Jalium.UI.Markup;
 using Jalium.UI.Media;
 using Xunit;
@@ -79,8 +80,8 @@ public sealed class AstraAutoSuggestBoxTests
             // The ceiling is upstream's number on upstream's element: the list, not the card. On the card it
             // also ate the card's own 4 DIP of padding and 2 of border, which is why the surface used to stop
             // at 374 instead of the 380 upstream paints.
-            Assert.Equal(374d, ((ScrollViewer)PopupPart("PART_DropDownScrollViewer")).MaxHeight);
-            Assert.Equal(double.PositiveInfinity, (PopupPart("SuggestionsContainer") as Border)!.MaxHeight);
+            Assert.Equal(374d, ((ScrollViewer)PopupPart(box, "PART_DropDownScrollViewer")).MaxHeight);
+            Assert.Equal(double.PositiveInfinity, (PopupPart(box, "SuggestionsContainer") as Border)!.MaxHeight);
         });
     }
 
@@ -93,9 +94,9 @@ public sealed class AstraAutoSuggestBoxTests
     /// paints. What was wrong is where our 374 literal sat: on the card, so the card's own
     /// 4 DIP of padding and 2 of border came off the ceiling instead of outside it, and a long result set
     /// stopped 6 DIP short of the surface upstream paints.
-    /// The harness cannot show the 380 itself: in the shared host the drop-down realizes exactly one
-    /// container however many frames settle (measured, eight rounds), so the ceiling is asserted as the
-    /// property that binds it and the 380 reading lives in the probe log.
+    /// The shared host can realize every row. Its items host then reports the full scroll-content extent,
+    /// not the visible viewport, so the surface is compared with the ScrollViewer rather than with that
+    /// extent. The 374 DIP ceiling remains a maximum; available host space may paint the surface lower.
     /// </summary>
     [Fact]
     public void A_long_result_set_is_capped_by_the_list_and_not_by_the_card()
@@ -113,17 +114,19 @@ public sealed class AstraAutoSuggestBoxTests
             Assert.True(box.IsDropDownOpen, "the dropdown did not open on a filtering edit");
             PixelHarness.Settle();
 
-            var container = (Border)PopupPart("SuggestionsContainer");
-            var scroller = (ScrollViewer)PopupPart("PART_DropDownScrollViewer");
-            var host = PopupPart("PART_DropDownItemsHost");
+            var container = (Border)PopupPart(box, "SuggestionsContainer");
+            var scroller = (ScrollViewer)PopupPart(box, "PART_DropDownScrollViewer");
+            var host = PopupPart(box, "PART_DropDownItemsHost");
             Assert.Multiple(
                 () => Assert.Equal(220d, box.MaxDropDownHeight),
                 // The ceiling is on the list, and the card carries none of its own: with 374 on the card the
                 // list could never fill it.
                 () => Assert.Equal(374d, scroller.MaxHeight),
                 () => Assert.Equal(double.PositiveInfinity, container.MaxHeight),
-                // Surface = what the realized rows ask for, plus the card's 4 of padding and 2 of border.
-                () => Assert.Equal(host.ActualHeight + 6, container.ActualHeight),
+                // Surface = the visible list viewport, plus the card's 4 of padding and 2 of border.
+                () => Assert.Equal(scroller.ActualHeight + 6, container.ActualHeight),
+                () => Assert.True(host.ActualHeight >= scroller.ActualHeight),
+                () => Assert.True(scroller.ActualHeight <= 374),
                 () => Assert.True(container.ActualHeight <= 380,
                     $"the surface passed the ceiling upstream paints: {container.ActualHeight:0.#}"),
                 () => Assert.Equal(box.ActualWidth, container.ActualWidth));
@@ -278,9 +281,9 @@ public sealed class AstraAutoSuggestBoxTests
             Assert.NotNull(Part(box, "PART_ContentHost"));
             Assert.NotNull(Part(box, "PART_Popup"));
             Open(box);
-            Assert.NotNull(PopupPart("PART_DropDownItemsHost"));
+            Assert.NotNull(PopupPart(box, "PART_DropDownItemsHost"));
             Assert.IsType<Grid>(Part(box, "PART_ContentHost"));
-            Assert.IsType<StackPanel>(PopupPart("PART_DropDownItemsHost"));
+            Assert.IsType<StackPanel>(PopupPart(box, "PART_DropDownItemsHost"));
         });
     }
 
@@ -305,14 +308,14 @@ public sealed class AstraAutoSuggestBoxTests
         {
             var box = Mounted();
             Open(box);
-            var container = (Border)PopupPart("SuggestionsContainer");
+            var container = (Border)PopupPart(box, "SuggestionsContainer");
             Assert.Same(Res("AutoSuggestBoxSuggestionsListBackground"), container.Background);
             Assert.Same(Res("AutoSuggestBoxSuggestionsListBorderBrush"), container.BorderBrush);
             Assert.Equal(new Thickness(1), container.BorderThickness);
             Assert.Equal(new Thickness(0, 2, 0, 2), container.Padding);
             Assert.Equal(new CornerRadius(8), container.CornerRadius);
             Assert.Equal(new Thickness(-1, 0, -1, 0),
-                ((FrameworkElement)PopupPart("PART_DropDownScrollViewer")).Margin);
+                ((FrameworkElement)PopupPart(box, "PART_DropDownScrollViewer")).Margin);
         });
     }
 
@@ -329,8 +332,8 @@ public sealed class AstraAutoSuggestBoxTests
         {
             var box = Mounted();
             Open(box);
-            var container = (Border)PopupPart("SuggestionsContainer");
-            var scroller = (ScrollViewer)PopupPart("PART_DropDownScrollViewer");
+            var container = (Border)PopupPart(box, "SuggestionsContainer");
+            var scroller = (ScrollViewer)PopupPart(box, "PART_DropDownScrollViewer");
             Assert.Multiple(
                 () => Assert.Equal(box.ActualWidth, container.MinWidth),
                 () => Assert.Equal(box.ActualWidth, container.ActualWidth),
@@ -339,6 +342,38 @@ public sealed class AstraAutoSuggestBoxTests
                 () => Assert.Equal(ScrollBarVisibility.Hidden, scroller.VerticalScrollBarVisibility),
                 () => Assert.True(scroller.ActualWidth > container.ActualWidth - 10,
                     $"the bar took {container.ActualWidth - scroller.ActualWidth:0.#} DIP out of one side"));
+        });
+    }
+
+    [Fact]
+    public void Popup_parts_are_scoped_to_the_box_that_opened_them()
+    {
+        _fixture.Run(() =>
+        {
+            var first = Mounted();
+            Open(first);
+            var second = Mounted();
+            Open(second);
+            try
+            {
+                var firstPopup = Assert.IsType<Popup>(PixelHarness.Named(first, "PART_Popup"));
+                var secondPopup = Assert.IsType<Popup>(PixelHarness.Named(second, "PART_Popup"));
+                var firstContainer = (Border)PopupPart(first, "SuggestionsContainer");
+                var secondContainer = (Border)PopupPart(second, "SuggestionsContainer");
+
+                Assert.NotNull(firstPopup.Child);
+                Assert.NotNull(secondPopup.Child);
+                Assert.Same(firstPopup.Child, firstContainer);
+                Assert.Same(secondPopup.Child, secondContainer);
+                Assert.NotSame(firstContainer, secondContainer);
+                Assert.Equal(first.ActualWidth, firstContainer.MinWidth);
+                Assert.Equal(second.ActualWidth, secondContainer.MinWidth);
+            }
+            finally
+            {
+                first.IsDropDownOpen = false;
+                second.IsDropDownOpen = false;
+            }
         });
     }
 
@@ -358,7 +393,7 @@ public sealed class AstraAutoSuggestBoxTests
             Assert.True(box.IsDropDownOpen, "the dropdown did not open on a filtering edit");
             Assert.Equal("Banana", Assert.Single(box.FilteredItems));
 
-            var host = PopupPart("PART_DropDownItemsHost");
+            var host = PopupPart(box, "PART_DropDownItemsHost");
             Assert.True(VisualTreeHelper.GetChildrenCount(host) >= 1,
                 $"the framework generated no container under PART_DropDownItemsHost ({host.GetType().Name})");
             Assert.Equal("ComboBoxItem", FirstChild(host).GetType().Name);
@@ -397,7 +432,7 @@ public sealed class AstraAutoSuggestBoxTests
             var box = Mounted();
             box.ItemsSource = new[] { "Apple", "Banana", "Cherry" };
             box.Text = "a";
-            var host = PopupPart("PART_DropDownItemsHost");
+            var host = PopupPart(box, "PART_DropDownItemsHost");
             var item = (Control)FirstChild(host);
 
             Assert.Same(Res("TextFillColorPrimaryBrush"), item.Foreground);
@@ -497,7 +532,7 @@ public sealed class AstraAutoSuggestBoxTests
         {
             var box = Mounted();
             Open(box);
-            var container = PopupPart("SuggestionsContainer");
+            var container = PopupPart(box, "SuggestionsContainer");
             // The alias layer forwards instances, so the sentinel has to go on the palette row the chain
             // ends at (AutoSuggestBoxSuggestionsListBackground -> FlyoutPresenterBackground -> this).
             FluentThemeManager.OverrideBrush("AcrylicInAppFillColorDefaultBrush", SurfaceSentinel);
@@ -577,12 +612,18 @@ public sealed class AstraAutoSuggestBoxTests
     }
 
     /// <summary>
-    /// Popup parts are only reachable from the host window: the framework re-parents the popup child into
-    /// the window's overlay layer when it opens, the same way the ComboBox batch had to read its dropdown
-    /// off the host.
+    /// The framework re-parents an opened popup into the host overlay, where several controls can leave equally
+    /// named parts behind. Start from this box's own Popup child so a Gallery surface cannot answer for it.
     /// </summary>
-    private static FrameworkElement PopupPart(string name) =>
-        Part(PixelHarness.HostWindow(), name);
+    private static FrameworkElement PopupPart(AutoCompleteBox box, string name)
+    {
+        if (PixelHarness.Named(box, "PART_Popup") is not Popup { Child: { } child })
+        {
+            throw new InvalidOperationException("The opened box hosts no suggestions surface.");
+        }
+
+        return child is FrameworkElement root && root.Name == name ? root : Part(child, name);
+    }
 
     private static Style Style() => FluentThemeManager.GetStyle("DefaultAutoCompleteBoxStyle");
 

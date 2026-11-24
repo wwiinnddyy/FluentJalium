@@ -1,9 +1,9 @@
 <!-- WinUI TextBox/PasswordBox styles @19e3bdc3c, painted from the transcribed TextControl* alias rows in
-     ThemeResources/TextBox.jalxaml. Upstream's CommonStates group is Normal / Disabled / PointerOver / Focused
-     and every state change is a discrete ObjectAnimationUsingKeyFrames, so these are plain triggers with no
-     TransitionProperty: a transition would interpolate the brush and hand back an instance that is in no palette.
-     Upstream has no Pressed state for either control - the only Pressed cell in the file belongs to the delete
-     button, which this runtime has no part for (audits/textbox-passwordbox.md). -->
+     ThemeResources/TextBox.jalxaml. CommonStates are Normal / Disabled / PointerOver / Focused; the single-line
+     controls use plain triggers so brush interpolation cannot leave the palette. RichTextBox is a native
+     self-painted TextBoxBase, not RichEditBox, and explicitly disables its native brush transition before setters.
+     Upstream has no Pressed state for the single-line controls; its delete button has no runtime part
+     (audits/textbox-passwordbox.md, audits/richtextbox.md). -->
 <ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Style x:Key="DefaultTextBoxStyle" TargetType="TextBox">
     <Setter Property="Foreground" Value="{ThemeResource TextControlForeground}" />
@@ -92,6 +92,42 @@
     </Style.Triggers>
   </Style>
   <Style TargetType="PasswordBox" BasedOn="{StaticResource DefaultPasswordBoxStyle}" />
+  <!-- RichTextBox is native WPF-shaped rather than a WinUI control. It paints its own document and chrome,
+       so it takes the shared TextControl setters and state cells without a template or editing-host part. -->
+  <Style x:Key="DefaultRichTextBoxStyle" TargetType="RichTextBox">
+    <Setter Property="TransitionDuration" Value="0:0:0" />
+    <Setter Property="TransitionProperty" Value="None" />
+    <Setter Property="Foreground" Value="{ThemeResource TextControlForeground}" />
+    <Setter Property="Background" Value="{ThemeResource TextControlBackground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource TextControlBorderBrush}" />
+    <Setter Property="SelectionBrush" Value="{ThemeResource TextControlSelectionHighlightColor}" />
+    <Setter Property="CaretBrush" Value="{ThemeResource TextControlForeground}" />
+    <Setter Property="BorderThickness" Value="{ThemeResource TextControlBorderThemeThickness}" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="Padding" Value="{ThemeResource TextControlThemePadding}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinWidth" Value="64" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{ThemeResource TextControlBackgroundPointerOver}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource TextControlBorderBrushPointerOver}" />
+        <Setter Property="Foreground" Value="{ThemeResource TextControlForegroundPointerOver}" />
+      </Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter Property="Background" Value="{ThemeResource TextControlBackgroundFocused}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource TextControlBorderBrushFocused}" />
+        <Setter Property="Foreground" Value="{ThemeResource TextControlForegroundFocused}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{ThemeResource TextControlBackgroundDisabled}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource TextControlBorderBrushDisabled}" />
+        <Setter Property="Foreground" Value="{ThemeResource TextControlForegroundDisabled}" />
+        <Setter Property="CaretBrush" Value="{ThemeResource TextControlForegroundDisabled}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="RichTextBox" BasedOn="{StaticResource DefaultRichTextBoxStyle}" />
   <!-- NumberBox. Jalium ships a native NumberBox (TextBoxBase, with Header, PlaceholderText, DecimalPlaces,
        AcceptsExpression, NumberFormatter and StepUp/StepDown in code), and it already carries a default
        template built in code - so this is a retemplating, not an own type, which is what AGENTS.md asks for

@@ -1,4 +1,6 @@
+using FluentJalium.Controls.Navigation;
 using FluentJalium.Localization;
+using Jalium.UI;
 using Jalium.UI.Controls;
 
 namespace FluentJalium.Tests.Localization;
@@ -147,6 +149,92 @@ public class UiTextTests : IDisposable
         sweeper.Apply(host);
 
         Assert.Single(sweeper.AuthoredStrings);
+    }
+
+    [Fact]
+    public void Multiple_roots_keep_their_authored_text_for_a_second_language_switch()
+    {
+        UiText.Add("First page", "第一页");
+        UiText.Add("Second page", "第二页");
+        var first = new TextBlock { Text = "First page" };
+        var second = new TextBlock { Text = "Second page" };
+        var sweeper = new TextSweeper();
+
+        UiText.SetLanguage(UiLanguage.ZhHans);
+        sweeper.Apply([first, second]);
+        Assert.Equal("第一页", first.Text);
+        Assert.Equal("第二页", second.Text);
+
+        UiText.SetLanguage(UiLanguage.English);
+        sweeper.Apply([first, second]);
+        Assert.Equal("First page", first.Text);
+        Assert.Equal("Second page", second.Text);
+    }
+
+    [Fact]
+    public void A_logical_back_edge_is_enumerated_once_instead_of_cycling()
+    {
+        var bar = new FluentSelectorBar();
+        var item = new FluentSelectorBarItem { Content = bar };
+        bar.Items.Add(item);
+
+        var nodes = LogicalTreeWalker.DescendantsAndSelf(bar).Take(8).ToArray();
+
+        Assert.Equal([bar, item], nodes);
+    }
+
+    [Fact]
+    public void Overlapping_roots_do_not_repeat_a_shared_descendant()
+    {
+        var label = new TextBlock { Text = "Shared" };
+        var host = new StackPanel();
+        host.Children.Add(label);
+
+        var nodes = LogicalTreeWalker.DescendantsAndSelf(new DependencyObject[] { host, label }).ToArray();
+
+        Assert.Equal([host, label], nodes);
+    }
+
+    [Fact]
+    public void A_selector_bar_sweeps_the_child_content_of_its_typed_items()
+    {
+        UiText.Add("Child label", "子内容");
+        var child = new TextBlock { Text = "Child label" };
+        var item = new FluentSelectorBarItem { Child = child };
+        var bar = new FluentSelectorBar();
+        bar.Items.Add(item);
+        var sweeper = new TextSweeper();
+
+        UiText.SetLanguage(UiLanguage.ZhHans);
+        sweeper.Apply(bar);
+        Assert.Equal("子内容", child.Text);
+
+        UiText.SetLanguage(UiLanguage.English);
+        sweeper.Apply(bar);
+        Assert.Equal("Child label", child.Text);
+    }
+
+    [Fact]
+    public void Dependency_object_content_does_not_hide_a_selector_items_separate_child()
+    {
+        UiText.Add("Content label", "内容标签");
+        UiText.Add("Child label", "子内容");
+        var content = new TextBlock { Text = "Content label" };
+        var child = new TextBlock { Text = "Child label" };
+        var item = new FluentSelectorBarItem { Content = content, Child = child };
+        var bar = new FluentSelectorBar();
+        bar.Items.Add(item);
+        var sweeper = new TextSweeper();
+
+        UiText.SetLanguage(UiLanguage.ZhHans);
+        sweeper.Apply(bar);
+        Assert.Equal("内容标签", content.Text);
+        Assert.Equal("子内容", child.Text);
+
+        UiText.SetLanguage(UiLanguage.English);
+        sweeper.Apply(bar);
+        Assert.Equal("Content label", content.Text);
+        Assert.Equal("Child label", child.Text);
     }
 
     [Fact]

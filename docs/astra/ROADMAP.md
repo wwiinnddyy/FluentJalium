@@ -5241,10 +5241,11 @@ NuGet Jalium.UI **26.11.0**；WinUI 参考钉在 `19e3bdc3ccf3361393d623d3a5d266
 
 ### Catalog 与公开面
 
-- `Catalog.json` 现有 **63** 条：**48 audited / 12 own-type / 3 no-upstream-control / 0 ported**。
+- `Catalog.json` 现有 **78** 条：**52 audited / 14 own-type / 4 no-upstream-control / 8 native-adaptation / 0 ported**。
   TextBox / PasswordBox 已按 26.11 的 `PlaceholderText` 与占位符绘制路径更新；InfoBadge 仍保留
   `IconElement`，不把它冒充成上游的 `IconSource` 面。原生 `GroupBox` 与 `GridSplitter` 已补隐式样式；
   pinned WinUI 没有这两个类型，目录按 ModernWpf 外观依据登记为 `no-upstream-control`，不声称 WinUI 控件 parity。
+  `FluentSelectorBar` 与 `FluentSelectorBarItem` 作为 own-type 登记；没有 ItemsRepeater/ItemsView 虚拟化或任意数据项支持。
 - 新增 `FluentMaterial` 公开门面：两个应用内 Acrylic 预设（30/20 **像素**模糊）、`Border` 扩展方法
   与三个窗口级 Mica / MicaAlt / Acrylic 映射。三条测试覆盖主题 tint、效果参数与 fallback 背景、Show 前的
   透明准备和窗口枚举映射；**没有外部宿主集成证据，也不证明 Windows DWM 或 macOS 原生材质已合成**。
@@ -5367,10 +5368,183 @@ pinned WinUI 没有 GridSplitter，ModernWpf 的 WPF Fluent 模板是外观依�
   67 生成行 + 21 手写行。
 - **第二轮完整 Release**：同一串行命令 **exit 0**，套件 1720/1720，页面闸 0 offender，四项库存均 current，
   末行为 `All Astra gates passed.`。
-- 控件真空现为 `native=163 scope=84 canStyle=56 done=32 HARDGAPS=21 substituted=3 needsOwnType=28 outOfScope=92`。
+- 控件真空现为 `native=163 scope=84 canStyle=56 done=42 HARDGAPS=11 substituted=3 needsOwnType=28 outOfScope=90`；SelectorBar 属于 own-type/substituted，RichTextBox、DatePicker、TimePicker、Calendar、ColorPicker 与 BaseControls 叶族进入隐式样式 done。
 
 ### 不声称
 
 - pinned WinUI 无此控件，本批不是 WinUI 控件 parity。
 - 不采用 ModernWpf 的 HighContrast 系统色分支；五个数字资源也未作为可发布资源行落地。
 - 模板不提供 preview surface；真实指针、触摸、硬件输入与混合 DPI 均未证明。
+
+## SelectorBar 落地：typed item 选择、直接容器与三输入路径（2026-11-25）
+
+出口：26.11.0 缺少整个 SelectorBar 家族，新增 `FluentSelectorBar` / `FluentSelectorBarItem` 两个自有类型；
+不把抽象原生 `Selector` 包装成同名控件。上游 API、资源与状态证据在 `audits/selector-bar.md`。
+
+### 落地形状
+
+- `FluentSelectorBar : Control` 发布 get-only typed `ObservableCollection<FluentSelectorBarItem>`、nullable
+  `SelectedItem` 与无 payload `SelectionChanged`；Remove/Replace/Clear/Reset 同步 owner 与 selection。
+- `FluentSelectorBarItem : ContentControl` 使用 `UseTemplateContentManagement()`，提供 Text/Icon/Child、
+  IsSelected 与 read-only Has* / IsPointerPressed；鼠标、per-touch capture、Escape、Enter/Space 与 Left/Right 由 item 持有。
+- 内部 `FluentSelectorBarItemsControl : ItemsControl` 直接消费 typed collection；横向 ScrollViewer/StackPanel
+  提供滚动但不虚拟化。Selection/SelectionItem automation peers 与名称优先级已落地。
+- 18 个 brush、7 个 Thickness 进资源字典与 Manifest；selected pill 按 pinned WinUI 保持 **4×3**。
+  `SelectorBarSelectedInnerThickness`、focus margin 与 4 个 `x:Double` 不发布；VSM/animation 用 ordered triggers 替代。
+- Gallery Navigation 页与 `GalleryText` 提供 Home/Documents/Settings/disabled Archive 示例。
+
+### 四类证据
+
+- **构建**：聚焦 Debug 重新构建产品、Localization、Gallery、Launcher 与测试程序集，**0 警告 0 错误**；当前 SelectorBar **50/50**，AutoSuggestBox/SelectorBar/RichTextBox/Localization 合并 **238/238、0 skip（1m42s）**。此前完整 Debug 快照 **1770/1770、0 skip（8m13s）** 早于本批，不作为当前快照的完整闸口结论。
+- **行为**：`AstraSelectorBarTests` 覆盖资源、模板/direct containers、Style/null、三内容槽、
+  programmatic/item-originated selection、Remove/Replace/Clear/Reset 集合清理与 preselection、foreign item、焦点自动选择、Enter/Space、
+  Left/Right 跳过 disabled、Escape、鼠标/触摸 capture 与内外释放、disabled/collapsed selection、automation patterns；
+  DP 成员校验、模板重入解绑、typed item 逻辑树、多根原文保留与 Gallery 语言往返均有先红后绿回归。
+  复审补齐逻辑环、重叠根去重、foreign Child/Icon 换主失败、正常清空、模板后指标同步、鼠标 PointerCancel 与 Child automation name。
+  Content/Child/Icon 发布改为事务期望值对账，覆盖 Loaded/Unloaded 同步重入、clear-restore 去重与跨槽转移，避免逐事件重放死循环或外层覆盖 handler 终态。
+  自有呈现器收窄为 ContentPresenter/ContentControl；Loaded/Unloaded 抛错时回滚逻辑树与 DP。独立挂载项双异常无法可靠卸下时保留一份一致的内容发布；owner 辅助回滚先卸载 item，且不覆盖重入 remove/remove-readd 的集合决定；三类边界回归先红后绿。
+- **视觉**：4×3 pill 几何读回正确；白底离屏捕获包含至少 2 个 `SelectorBarItemPillFill` 精确像素。
+  这只是静止选中表面归因，不是字形、全部状态或 WinUI 截图 parity。
+- **硬件输入**：**0 条**。所有鼠标、触摸、键盘均为合成路由事件；pen、真实硬件输入、HighContrast 与屏幕阅读器未证明。
+
+### 闸口与库存
+
+- 聚焦 Debug：SelectorBar **50/50**、四类合并 **238/238**。完整串行 Release 与生成库存读数在批次验证后补记。
+
+### 不声称
+
+- 没有 ItemsRepeater/ItemsView 虚拟化、布局切换、任意数据项、公开 ItemsSource/ItemTemplate/SelectedIndex 或多选。
+- 没有 PillTransform/IconTransform 动画、pressed scale 或 focus visual margin；不声称上游 resource key 全集。
+- automation fallback name 仍为英文；Selection patterns 不是屏幕阅读器证据。
+- 合成输入不是真实鼠标、触摸、pen 或硬件键盘证据；HighContrast 像素未单独闸口化。
+
+## RichTextBox 落地：原生自绘表面样式、Run 本地化与过渡稳定（2026-11-25）
+
+出口：26.11.0 是 WPF 形状的 `RichTextBox : TextBoxBase`，不是 WinUI `RichEditBox`；只补样式与状态格，
+不重模板、不造 editing host，也不声称 API 平价。原生契约与像素边界见 `audits/richtextbox.md`。
+
+### 落地形状
+
+- `Styles/TextInput.jalxaml` 新增 keyed `DefaultRichTextBoxStyle` 与隐式样式，复用 TextControl 画刷、边框和 padding 度量。
+- 样式先设 `TransitionProperty=None` 与零时长，避免原生 setter/trigger-only 默认样式先启动一次画刷插值。
+- 不设 `Template`，不发布新资源或 Manifest 行；hover/focus/disabled 写控件自身，focus 为整圈强调色边框。
+- Gallery Inputs 接入真实 FlowDocument，两个 Run 通过既有 `UiText` 与动态文本写入器切换中英文；不扩展 TextSweeper 去遍历文档。
+
+### 四类证据
+
+- **构建**：产品、Localization、Gallery、Launcher 与 tests 聚焦 Debug 编译通过；`AstraTextInputTests` **29/29**，
+  与 SelectorBar/AutoSuggestBox/Localization 合并 **238/238、0 skip（1m42s）**。
+- **行为 / 读回**：无模板契约、隐式样式、共享度量、精确画刷实例、编辑+undo 保留原 Run 画刷与 Bold、
+  focus/disabled 读回与真实 MainWindow Run 文案往返。native probe 验证静息表面 320×120。
+- **像素**：静息与聚焦表面 token 归因通过；原生居中 1px rectangle pen 的聚焦边框实测为 444 个 `#8080C0`
+  半覆盖像素，不是纯强调色边。离屏证据不覆盖字形、全部状态或 WinUI 截图 parity。
+- **硬件输入**：**0 条**。没有真实键盘、鼠标、触摸或 IME 输入证据；Focus 与程序化选区编辑只是行为证据。
+
+### 闸口与不声称
+
+- Inputs 窗口 smoke 实测 19.7 秒关闭、退出码 0、无遗留进程；它不是页面像素验收。最终完整串行 Release 在批次验证后补记。
+- 本快照生成库存：`keys.md` 1422 canonical lines、`known-gaps.md` 1094 canonical lines / 64 sections / 57 documents。
+- 没有 RichEditBox API 平价、工具栏、格式化入口、placeholder/header/delete button 或 WinUI 非对称聚焦底边。
+- 不声称样式证明字形墨，也不声称 Gallery Inputs 页面已经完成像素验收；真实键盘/IME/无障碍仍欠证据。
+
+## DatePicker / TimePicker 落地：自绘面属性适配与共享占位符（2026-11-25）
+
+出口：26.11.0 的两个类型都直接继承 `Control` 并由 `OnRender` 自绘；没有有效模板、部件或
+TemplateSettings 实例化路径。本批不重模板，只发布有原生消费者的属性样式、有序状态格和共享资源名。
+上游键名、值替换与原生缺口见 `audits/date-time-picker.md`。
+
+### 落地形状
+
+- 新增 `ThemeResources/DatePicker.jalxaml` 与 `ThemeResources/TimePicker.jalxaml`：合计 16 个画刷别名和
+  1 个 Thickness；共享 `FrameworkRetints.jalxaml` 增加 `TextPlaceholder -> TextFillColorTertiaryBrush`。
+- 新增 `Styles/DatePicker.jalxaml` 与 `Styles/TimePicker.jalxaml`：keyed + implicit、无 Template、零过渡；
+  hover 先写、disabled 最后写，焦点继续走原生 `ControlBorderFocused`。
+- DatePicker 宽度 296、TimePicker 宽度 242，最大宽度 456；尺寸以字面量落地，不发布不能可靠 round-trip 的
+  `x:Double` 行。elevation border 以实底语义 token 替代，不声称渐变平价。
+- Gallery Inputs 增加启用/禁用示例与 readout；Header、PlaceholderText 和 readout 通过既有动态文本写入器
+  与 `UiText` 切换，不新增第二套本地化遍历。
+
+### 四类证据
+
+- **构建**：聚焦 Debug 覆盖产品、Localization、Gallery、Launcher 与 tests；`AstraPickerTests` **50/50、0 skip**。
+- **行为 / 读回**：别名实例、未发布行、无模板、尺寸、状态优先级、焦点释放、placeholder resolver、选择事件、
+  格式/范围/blackout、合成鼠标与键盘开合、TimePicker 步进与午夜环绕、Gallery 中英往返。
+- **像素**：常态/悬停/禁用面使用不透明背板预测合成色并要求稳定捕获；聚焦面要求强调色边框达到最小面积，
+  同时排除调用者哨兵 `BorderBrush`。不证明字形、placeholder、光标或 WinUI 弹层。
+- **硬件输入**：**0 条**。所有开合与步进均为合成 routed mouse/keyboard 或属性调用。
+
+### 闸口与不声称
+
+- Inputs 窗口 smoke 11.6 秒关闭、退出码 0、无残留进程；不是卡片视觉验收。完整串行 Release 尚未运行。
+- 不声称 pressed/focused 上游资源行、可编辑文本面、弹层 selector/highlight/AM-PM 本地化或触控完整。
+- 原生 DatePicker 程序化 `SelectedDate` 不执行 `DisplayDateStart/End` 校验；该缺口已记录，不用产品 guard 掩盖。
+- 不声称高对比逐键一致、字形/placeholder 墨或真实硬件输入证据。
+
+## Calendar / ColorPicker 落地：自绘族资源接线与禁用态取证（2026-11-25）
+
+出口：Calendar 与 ColorPicker 都由 `OnRender` 自绘，没有有效模板。Calendar 只接外层属性和三个 keyed
+内部 style 的直接 setter；ColorPicker 只接属性样式。上游证据、像素归因与原生缺口见
+`audits/calendar-color-picker.md`。
+
+### 落地形状
+
+- 新增 `ThemeResources/Calendar.jalxaml`：7 个画刷别名；focus 行直接接 `AccentFillColorDefaultBrush`，
+  避免 Manifest 顺序把应用级 retint 冻结成框架品牌绿。
+- 新增 `Styles/Calendar.jalxaml` 与 `Styles/ColorPicker.jalxaml`：keyed + implicit、无 Template、零过渡；
+  Calendar 显式赋值 item/button/day-button 三个 keyed style，禁用态最后写外层背景和普通边框。
+- 不发布没有原生消费者的 CalendarItem 背景、selected pressed/disabled、独立 disabled foreground 等行；
+  ColorPicker 不新增无读取路径的 slider/thumb/header 资源字典。
+- Gallery Inputs 增加启用/禁用 Calendar 与 ColorPicker；日期和颜色 readout 使用既有动态文本写入器本地化。
+
+### 四类证据
+
+- **构建**：Calendar/ColorPicker、Gallery Catalog、LocalizationCoverage 与资源聚焦组合 **85/85、0 skip**。
+- **行为 / 读回**：26 项覆盖别名、未发布行、无模板/keyed style、属性与尺寸、颜色事件、compact 收缩、
+  合成禁用鼠标不改色、程序化显示范围缺口及 Gallery 中英往返；既有 Calendar family 证明自绘面与选择状态。
+- **像素**：Calendar/ColorPicker 常态、悬停、禁用面使用预测合成色；Calendar focus 的居中 1px 矩形描边实测
+  992 个 `#80FFC0` 半覆盖像素。禁用 Calendar 普通白面从 88,068 降至 7,980，selected accent 数量不变。
+- **硬件输入**：**0 条**。Calendar 行为来自属性/焦点，ColorPicker 禁用测试来自合成 routed mouse。
+
+### 闸口与不声称
+
+- Inputs 窗口 smoke 11.5 秒关闭、退出码 0、无残留进程；不是新卡片屏幕像素验收。完整串行 Release 尚未运行。
+- pinned WinUI 没有 Calendar 控件；CalendarView 只作资源对照，不把其 API/模板/几何说成 Calendar parity。
+- Calendar pressed、独立 disabled selection/text、英文星期缩写、`SingleRange` 与程序化范围校验仍有原生缺口；
+  禁用 selected day 保持全强调色，继续记在 #76。
+- ColorPicker 忽略 `Ring`、hex 只读、spectrum 仅纵向、输入 mouse-only、内部禁用视觉缺失。
+- 不声称字形墨、高对比逐键一致、触控完整或 Gallery 卡片已完成视觉验收。
+
+## Base Controls 落地：隐式叶族与 direct-content 边界（2026-11-25）
+
+出口：`ContentControl` / `ItemsControl` 保持 keyed opt-in；Label、Frame、Page、ToolBar、StatusBar、
+StatusBarItem、TabControl、TabItem 采用隐式样式。只有 Label 使用原生 `LabelBorder` 模板，其余保持
+property-only。权威契约、WinUI/ModernWpf 文件证据与 no-op 决定见 `audits/base-controls.md`。
+
+### 落地形状
+
+- 新增 `Styles/BaseControls.jalxaml` 并登记 Manifest；keyed ItemsControl 模板为 `Border > ItemsPresenter`，
+  不隐式污染基类或 SelectorBar 内部 items host。
+- Label 保留 `LabelBorder` 与 `ContentPresenter`，默认透明面避免 GroupBox header 双重填充；pointer focus
+  与 mnemonic display 有行为证据，但不声称 AccessKeyManager/Alt+键完整。
+- Frame/Page/ToolBar/StatusBar/TabControl/TabItem 不设 Template，保留原生 direct content、水平面板、
+  overflow、自绘背景、选择内容与 indicator。StatusBarItem 使用透明背景、零边框和 `8,0` padding。
+- HeaderedContentControl、GroupItem、Hyperlink、WrapPanel 不隐式重模板；CommandBarFlyout 继续复用原生
+  CommandBar 与 AppBar 样式，不新增 popup/menu/scroll 机制。
+- Gallery Navigation、Surfaces、Status 三页接入示例；原生 base 文案通过现有统一本地化遍历切换。
+
+### 四类证据
+
+- **构建**：基础控件、Gallery Catalog 与 LocalizationCoverage 组合 **28/28、0 skip**；跨族回归 **506/506、0 skip**。
+- **行为 / 读回**：基类 opt-in、template selector、ItemsPanel、ItemContainerStyle、Label 部件/透明面/pointer focus、
+  Frame 内容、Page 单层背景、ToolBar overflow、StatusBar 水平条目/顶边/条目 padding、Tab 选择/indicator、
+  WrapPanel reflow、CommandBarFlyout 开闭与 Gallery 中英往返。
+- **像素**：Page 无双层模板面；ToolBar token、StatusBar 背景/顶边、Tab selected surface/indicator 到达像素；
+  离屏字形墨不构成证据。
+- **硬件输入**：**0 条**。Label pointer 行为来自 synthetic routed mouse；没有真实鼠标、触摸、pen、键盘或 IME。
+
+### 闸口与不声称
+
+- 不声称 WinUI Label/ToolBar/StatusBar/TabControl parity：pinned WinUI 没有这些控件声明或模板。
+- 不声称 Frame/Page 已移植 WinUI 导航 UI；不声称 StatusBarItem 普通 style foreground 压过原生 `TextSecondary` resolver。
+- 不声称 Tab swipe/drag/reorder/close、ToolBar overflow popup 几何或 Label 真实 Alt+键通路。
+- 完整串行 Release 与屏幕像素验收尚未完成；当前生成库存已同步，合成输入不是硬件输入证据。

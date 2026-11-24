@@ -206,6 +206,29 @@ internal static class GalleryText
         Add("Density choice: Compact.", "密度选择：紧凑。");
         Add("This text box wraps at its width and grows within its line limits.",
             "此文本框按宽度换行，并在行数限制内增高。");
+        Add("Date and time", "日期和时间");
+        Add("Choose a date or time; the readout follows selection.",
+            "选择日期或时间；读数会随选择更新。");
+        Add("Date", "日期");
+        Add("Select date", "选择日期");
+        Add("Time", "时间");
+        Add("Select time", "选择时间");
+        Add("Disabled date", "禁用的日期");
+        Add("Disabled time", "禁用的时间");
+        Add("Not selected", "未选择");
+        Add("Date: {0} · Time: {1}", "日期：{0} · 时间：{1}");
+        Add("Calendar and color", "日历和颜色");
+        Add("Choose a day or adjust a color with the native controls.",
+            "使用原生控件选择日期或调整颜色。");
+        Add("Selected day: {0}", "所选日期：{0}");
+        Add("Color: {0}", "颜色：{0}");
+        Add("Rich text", "富文本");
+        Add("Edit the document, then undo to restore its original formatting.",
+            "编辑文档后撤销，可恢复原有格式。");
+        Add("Astra notes", "Astra 笔记");
+        Add("Rich text keeps character formatting while you edit and undo.",
+            "编辑和撤销时，富文本会保留字符格式。");
+        Add("Rich text changed: {0} characters.", "富文本已更改：{0} 个字符。");
         Add("The four number boxes share the implicit style. The compact spinner opens on keyboard focus.",
             "四个数字框共用隐式样式。紧凑框的微调按钮在键盘聚焦时展开。");
         Add("Type in the first box to open the suggestion list.", "在第一个框中输入即可展开建议列表。");
@@ -227,6 +250,11 @@ internal static class GalleryText
         Add("Go to Overview", "转到概览");
         Add("Go to Settings", "转到设置");
         Add("Toggle pane", "切换窗格");
+        Add("Selector bar", "选择栏");
+        Add("Home", "主页");
+        Add("Documents", "文档");
+        Add("Settings", "设置");
+        Add("Select with a click, touch, Enter, Space, or the arrow keys.", "使用点击、触摸、Enter、空格或方向键进行选择。");
         Add("Navigation pane expanded.", "导航窗格已展开。");
         Add("Navigation pane compact.", "导航窗格已收起。");
         Add("Tab view", "选项卡视图");
@@ -278,6 +306,8 @@ internal static class GalleryText
         Add("Keyboard focus, selection, and the adaptive pane.", "键盘焦点、选择与自适应窗格。");
         Add("Move between menu and footer items to see the indicator settle.", "在菜单项与页脚项之间移动，观察指示器落定。");
         Add("Resize below 800 DIPs or use the pane toggle.", "把窗口缩到 800 DIP 以下，或使用窗格切换按钮。");
+        Add("Native tabs", "原生选项卡");
+        Add("The native strip keeps its selected content and indicator.", "原生选项卡条保留其选中内容与指示器。");
     }
 
     private static void RegisterSurfaces()
@@ -299,6 +329,10 @@ internal static class GalleryText
         Add("Grid splitter", "网格分隔条");
         Add("Details", "详细信息");
         Add("Drag the divider, or focus it and use the arrow keys.", "拖动分隔条，或聚焦后使用方向键。");
+        Add("Native base controls", "原生基础控件");
+        Add("Label, Frame and Page use the implicit styles.", "Label、Frame 和 Page 使用隐式样式。");
+        Add("Frame content", "帧内容");
+        Add("Page content", "页面内容");
         Add("Info bar", "信息栏");
         Add("Weekly digest ready", "每周摘要已就绪");
         Add("Informational", "信息");
@@ -339,6 +373,10 @@ internal static class GalleryText
     private static void RegisterStatus()
     {
         Add("Status", "状态");
+        Add("Command surfaces", "命令表面");
+        Add("Ready", "就绪");
+        Add("Saved", "已保存");
+        Add("Native item panels keep their own layout.", "原生条目面板保留其布局。");
         Add("Progress bar", "进度条");
         Add("Progress ring", "进度环");
         Add("Ring: 40 of 100.", "进度环：100 中的 40。");

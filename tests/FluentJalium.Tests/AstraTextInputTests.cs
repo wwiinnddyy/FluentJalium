@@ -1,9 +1,12 @@
 using System.Reflection;
+using FluentJalium.Gallery;
+using FluentJalium.Localization;
 using FluentJalium.Themes;
 using FluentJalium.Tests.Pixel;
 using Jalium.UI;
 using Jalium.UI.Controls;
 using Jalium.UI.Controls.Primitives;
+using Jalium.UI.Documents;
 using Jalium.UI.Media;
 
 namespace FluentJalium.Tests;
@@ -292,6 +295,221 @@ public sealed class AstraTextInputTests
                 FluentThemeManager.OverrideBrush("AccentFillColorDefaultBrush", null);
                 FluentThemeManager.OverrideBrush("ControlFillColorInputActiveBrush", null);
             }
+        });
+    }
+
+    [Fact]
+    public void The_rich_text_box_style_uses_text_control_cells_without_inventing_an_editing_host()
+    {
+        _fixture.Run(() =>
+        {
+            var style = FluentThemeManager.GetStyle("DefaultRichTextBoxStyle");
+            Assert.Null(style.Setters.Cast<object>().OfType<Setter>().FirstOrDefault(setter => NameOf(setter) == "Template"));
+            Assert.Equal("TextControlForeground", ResourceKeyOf(Setter(style, "Foreground")));
+            Assert.Equal("TextControlBackground", ResourceKeyOf(Setter(style, "Background")));
+            Assert.Equal("TextControlBorderBrush", ResourceKeyOf(Setter(style, "BorderBrush")));
+            Assert.Equal("TextControlSelectionHighlightColor", ResourceKeyOf(Setter(style, "SelectionBrush")));
+            Assert.Equal("TextControlForeground", ResourceKeyOf(Setter(style, "CaretBrush")));
+            Assert.Equal("TextControlThemePadding", ResourceKeyOf(Setter(style, "Padding")));
+            Assert.Equal("TextControlBorderThemeThickness", ResourceKeyOf(Setter(style, "BorderThickness")));
+
+            var cells = StyleTriggers("DefaultRichTextBoxStyle");
+            Assert.Equal(["IsMouseOver", "IsKeyboardFocused", "IsEnabled"], cells.Select(static cell => cell.Property!.Name));
+            AssertCell(cells, "IsMouseOver",
+                (null, "Background", "TextControlBackgroundPointerOver"),
+                (null, "BorderBrush", "TextControlBorderBrushPointerOver"),
+                (null, "Foreground", "TextControlForegroundPointerOver"));
+            AssertCell(cells, "IsKeyboardFocused",
+                (null, "Background", "TextControlBackgroundFocused"),
+                (null, "BorderBrush", "TextControlBorderBrushFocused"),
+                (null, "Foreground", "TextControlForegroundFocused"));
+            AssertCell(cells, "IsEnabled",
+                (null, "Background", "TextControlBackgroundDisabled"),
+                (null, "BorderBrush", "TextControlBorderBrushDisabled"),
+                (null, "Foreground", "TextControlForegroundDisabled"),
+                (null, "CaretBrush", "TextControlForegroundDisabled"));
+        });
+    }
+
+    [Fact]
+    public void A_mounted_rich_text_box_takes_the_shared_metrics_and_keeps_its_native_surface()
+    {
+        _fixture.Run(() =>
+        {
+            var editor = new RichTextBox { Width = 160, Height = 64 };
+            PixelHarness.Build(editor, 160, 64);
+
+            Assert.Null(editor.Template);
+            Assert.True(ReferenceEquals(editor.ReadLocalValue(Control.BackgroundProperty), DependencyProperty.UnsetValue),
+                $"Style={editor.Style?.TargetType?.Name ?? "null"} localBackground={editor.ReadLocalValue(Control.BackgroundProperty)}");
+            Assert.Equal(new Thickness(10, 5, 6, 6), editor.Padding);
+            Assert.Equal(new Thickness(1), editor.BorderThickness);
+            Assert.Equal(32d, editor.MinHeight);
+            Assert.Equal(64d, editor.MinWidth);
+            Assert.True(editor.TransitionProperty.IsNone, editor.TransitionProperty.ToString());
+            Assert.Same(_fixture.Application.TryFindResource("TextControlBackground"), editor.Background);
+            Assert.Same(_fixture.Application.TryFindResource("TextControlForeground"), editor.Foreground);
+            Assert.Same(_fixture.Application.TryFindResource("TextControlSelectionHighlightColor"), editor.SelectionBrush);
+            Assert.Same(_fixture.Application.TryFindResource("TextControlForeground"), editor.CaretBrush);
+        });
+    }
+
+    [Fact]
+    public void Rich_text_editing_and_undo_preserve_the_original_run_formatting()
+    {
+        _fixture.Run(() =>
+        {
+            var ink = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
+            var run = new Run("Original") { Foreground = ink, FontWeight = FontWeights.Bold };
+            var document = new FlowDocument(new Paragraph(run));
+            var editor = new RichTextBox { Document = document, IsReadOnly = true, Width = 240, Height = 80 };
+            PixelHarness.Build(editor, 240, 80);
+
+            editor.IsReadOnly = false;
+            editor.SelectAll();
+            editor.Selection.Text = "Changed";
+
+            Assert.Equal("Changed\r\n", document.GetText());
+            Assert.True(editor.CanUndo);
+            Assert.True(editor.Undo());
+            Assert.Equal("Original\r\n", document.GetText());
+            var restored = Assert.IsType<Run>(((Paragraph)document.Blocks[0]).Inlines[0]);
+            Assert.Equal("Original", restored.Text);
+            Assert.Same(ink, restored.Foreground);
+            Assert.Equal(FontWeights.Bold, restored.FontWeight);
+        });
+    }
+
+    [Fact]
+    public void A_focused_rich_text_box_switches_its_full_border_to_the_accent_row()
+    {
+        _fixture.Run(() =>
+        {
+            var editor = new RichTextBox { Width = 160, Height = 64 };
+            PixelHarness.Build(editor, 160, 64);
+            Assert.Same(_fixture.Application.TryFindResource("TextControlBorderBrush"), editor.BorderBrush);
+
+            Assert.True(editor.Focus());
+            PixelHarness.Settle();
+
+            Assert.True(editor.IsKeyboardFocused);
+            Assert.Same(_fixture.Application.TryFindResource("TextControlBackgroundFocused"), editor.Background);
+            Assert.Same(_fixture.Application.TryFindResource("TextControlBorderBrushFocused"), editor.BorderBrush);
+            Assert.Same(_fixture.Application.TryFindResource("TextControlForegroundFocused"), editor.Foreground);
+        });
+    }
+
+    [Fact]
+    public void A_disabled_rich_text_box_drops_its_surfaces_to_the_disabled_rows()
+    {
+        _fixture.Run(() =>
+        {
+            var editor = new RichTextBox { Width = 160, Height = 64, IsEnabled = false };
+            Assert.True(editor.TransitionProperty.IsNone, editor.TransitionProperty.ToString());
+            PixelHarness.Build(editor, 160, 64);
+            PixelHarness.Settle();
+
+            Assert.True(editor.TransitionProperty.IsNone, editor.TransitionProperty.ToString());
+            Assert.Equal(TimeSpan.Zero, editor.TransitionDuration.TimeSpan);
+            Assert.False(editor.HasAnimatedProperties, "native brush animation is still active");
+            Assert.Same(_fixture.Application.TryFindResource("TextControlBackgroundDisabled"), editor.Background);
+            Assert.Same(_fixture.Application.TryFindResource("TextControlBorderBrushDisabled"), editor.BorderBrush);
+            Assert.Same(_fixture.Application.TryFindResource("TextControlForegroundDisabled"), editor.Foreground);
+            Assert.Same(_fixture.Application.TryFindResource("TextControlForegroundDisabled"), editor.CaretBrush);
+        });
+    }
+
+    [Fact]
+    public void A_resting_rich_text_box_paints_its_surface_token_and_nothing_accented()
+    {
+        _fixture.Run(() =>
+        {
+            FluentThemeManager.OverrideBrush("ControlFillColorDefaultBrush", SurfaceSentinel);
+            FluentThemeManager.OverrideBrush("AccentFillColorDefaultBrush", AccentSentinel);
+            try
+            {
+                var editor = new RichTextBox { Width = 160, Height = 64 };
+                var sample = PixelHarness.Render(editor, 160, 64);
+                Assert.True(sample.Stable, $"capture never settled: {sample.Top(6)}");
+                Assert.True(sample.Count(SurfaceSentinel) > 6000, $"surface token did not reach the pixels; top={sample.Top(6)}");
+                Assert.Equal(0, sample.Count(AccentSentinel));
+            }
+            finally
+            {
+                FluentThemeManager.OverrideBrush("ControlFillColorDefaultBrush", null);
+                FluentThemeManager.OverrideBrush("AccentFillColorDefaultBrush", null);
+            }
+        });
+    }
+
+    [Fact]
+    public void A_focused_rich_text_box_paints_the_accent_border_it_switches_to()
+    {
+        _fixture.Run(() =>
+        {
+            FluentThemeManager.OverrideBrush("AccentFillColorDefaultBrush", AccentSentinel);
+            FluentThemeManager.OverrideBrush("ControlFillColorInputActiveBrush", SurfaceSentinel);
+            try
+            {
+                var editor = new RichTextBox { Width = 160, Height = 64 };
+                PixelHarness.Build(editor, 160, 64);
+                Assert.True(editor.Focus());
+                PixelHarness.Settle();
+                Assert.Same(_fixture.Application.TryFindResource("TextControlBorderBrushFocused"), editor.BorderBrush);
+                var sample = PixelHarness.Render(editor, 160, 64);
+                Assert.True(editor.IsKeyboardFocused);
+                Assert.True(sample.Stable, $"capture never settled: {sample.Top(6)}");
+                var blendedAccent = Color.FromRgb(
+                    (byte)((SurfaceSentinel.R + AccentSentinel.R + 1) / 2),
+                    (byte)((SurfaceSentinel.G + AccentSentinel.G + 1) / 2),
+                    (byte)((SurfaceSentinel.B + AccentSentinel.B + 1) / 2));
+                Assert.True(sample.Count(blendedAccent) > 100, $"the accent border never appeared; top={sample.Top(6)}");
+                Assert.True(sample.Count(SurfaceSentinel) > 6000, $"the focused surface token did not reach the pixels; top={sample.Top(6)}");
+            }
+            finally
+            {
+                FluentThemeManager.OverrideBrush("AccentFillColorDefaultBrush", null);
+                FluentThemeManager.OverrideBrush("ControlFillColorInputActiveBrush", null);
+            }
+        });
+    }
+
+    [Fact]
+    public void Gallery_rich_text_runs_switch_language_and_restore_english()
+    {
+        _fixture.Run(() =>
+        {
+            GalleryText.Register();
+            UiText.SetLanguage(UiLanguage.English);
+            var window = new MainWindow();
+            try
+            {
+                var field = typeof(MainWindow).GetField(
+                    "RichTextSample", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                    ?? throw new InvalidOperationException("The Gallery rich text field was not generated.");
+                var editor = (RichTextBox)field.GetValue(window)!;
+                var heading = Assert.IsType<Run>(((Paragraph)editor.Document.Blocks[0]).Inlines[0]);
+                var body = Assert.IsType<Run>(((Paragraph)editor.Document.Blocks[1]).Inlines[0]);
+                Assert.Equal("Astra notes", heading.Text);
+                Assert.Equal("Rich text keeps character formatting while you edit and undo.", body.Text);
+
+                UiText.SetLanguage(UiLanguage.ZhHans);
+                Assert.Equal("Astra 笔记", heading.Text);
+                Assert.Equal("编辑和撤销时，富文本会保留字符格式。", body.Text);
+
+                UiText.SetLanguage(UiLanguage.English);
+                Assert.Equal("Astra notes", heading.Text);
+                Assert.Equal("Rich text keeps character formatting while you edit and undo.", body.Text);
+            }
+            finally
+            {
+                UiText.SetLanguage(UiLanguage.English);
+                window.Close();
+            }
+
+            var next = new Button { Width = 40, Height = 20 };
+            PixelHarness.Build(next, 40, 20);
+            Assert.Equal(40d, next.ActualWidth);
         });
     }
 

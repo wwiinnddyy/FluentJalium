@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style x:Key="AstraCalendarItemSurfaceStyle" TargetType="CalendarItem">
+    <Setter Property="Foreground" Value="{ThemeResource CalendarViewCalendarItemForeground}" />
+  </Style>
+  <Style x:Key="AstraCalendarButtonSurfaceStyle" TargetType="CalendarButton">
+    <Setter Property="Background" Value="{ThemeResource CalendarViewNavigationButtonBackground}" />
+    <Setter Property="Foreground" Value="{ThemeResource CalendarViewHeaderNavigationButtonForeground}" />
+  </Style>
+  <Style x:Key="AstraCalendarDayButtonSurfaceStyle" TargetType="CalendarDayButton">
+    <Setter Property="Foreground" Value="{ThemeResource CalendarViewCalendarItemForeground}" />
+  </Style>
+
+  <Style x:Key="DefaultCalendarStyle" TargetType="Calendar">
+    <Setter Property="TransitionDuration" Value="0:0:0" />
+    <Setter Property="TransitionProperty" Value="None" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Background" Value="{ThemeResource CalendarViewBackground}" />
+    <Setter Property="Foreground" Value="{ThemeResource CalendarViewForeground}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource CalendarViewBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="CalendarItemStyle" Value="{StaticResource AstraCalendarItemSurfaceStyle}" />
+    <Setter Property="CalendarButtonStyle" Value="{StaticResource AstraCalendarButtonSurfaceStyle}" />
+    <Setter Property="CalendarDayButtonStyle" Value="{StaticResource AstraCalendarDayButtonSurfaceStyle}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Style.Triggers>
+      <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter Property="BorderBrush" Value="{ThemeResource CalendarViewFocusBorderBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{ThemeResource ControlFillColorDisabledBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="Calendar" BasedOn="{StaticResource DefaultCalendarStyle}" />
+</ResourceDictionary>

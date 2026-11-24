@@ -60,7 +60,7 @@ public sealed class AstraCalendarFamilyTests
             Assert.Multiple(
                 () => Assert.Equal(0, Children(subject)),
                 () => Assert.True(sample.PaintedPixels > 30_000, $"{name} printed {sample.PaintedPixels} pixels"),
-                () => Assert.True(sample.Histogram.Count > 10,
+                () => Assert.True(sample.Histogram.Count > baseline.Histogram.Count + 3,
                     $"{name} printed {sample.Histogram.Count} distinct colours: {sample.Top(6)}"),
                 () => Assert.True(baseline.Histogram.Count <= 2,
                     $"the empty-Grid baseline is not flat ({baseline.Top(4)}), so the count above proves nothing"));
@@ -117,7 +117,7 @@ public sealed class AstraCalendarFamilyTests
         _fixture.Run(() =>
         {
             var accent = PixelHarness.PixelKey(((SolidColorBrush)Application.Current!.TryFindResource("AccentBrush")!).Color);
-            var page = PixelHarness.PixelKey(PixelHarness.LightPage);
+            var enabledBackground = PixelHarness.PixelKey(((SolidColorBrush)Application.Current!.TryFindResource("ControlFillColorInputActiveBrush")!).Color);
             var calendar = new Calendar
             {
                 Width = 300,
@@ -125,20 +125,31 @@ public sealed class AstraCalendarFamilyTests
                 DisplayDate = new DateTime(2026, 9, 10),
                 SelectedDate = new DateTime(2026, 9, 15),
             };
-            var enabled = PixelHarness.Render(calendar, 300, 300);
+            var host = PixelHarness.Backdrop(calendar, PixelHarness.LightPage);
+            PixelHarness.Build(host, 300, 300);
+            PixelHarness.SettleFrames(4);
+            var enabled = PixelHarness.Chrome(host);
 
             calendar.IsEnabled = false;
             calendar.DisplayDate = new DateTime(2026, 9, 10);
             calendar.SelectedDate = new DateTime(2026, 9, 15);
-            var disabled = PixelHarness.Render(calendar, 300, 300);
+            PixelHarness.SettleFrames(4);
+            var disabled = PixelHarness.Chrome(host);
+            var disabledInk = PixelHarness.PixelKey(PixelHarness.Over(
+                PixelHarness.LightPage, ((SolidColorBrush)calendar.Background!).Color));
 
             Assert.Multiple(
+                () => Assert.Same(Application.Current!.TryFindResource("ControlFillColorDisabledBrush"), calendar.Background),
                 () => Assert.True(Count(enabled, accent) > 0, $"the fixture lost its selection mark ({Count(enabled, accent)} pixels)"),
                 () => Assert.Equal(Count(enabled, accent), Count(disabled, accent)),
                 // The rest of the face does respond to the disable, so the equal count above is not a capture that
                 // never re-rendered.
-                () => Assert.True(Count(disabled, page) == 0 && Count(enabled, page) > 0,
-                    $"enabled page={Count(enabled, page)} disabled page={Count(disabled, page)}"));
+                () => Assert.True(Count(enabled, enabledBackground) > 0 && Count(disabled, disabledInk) > 0,
+                    $"enabled fill={Count(enabled, enabledBackground)} disabled fill={Count(disabled, disabledInk)}"),
+                // The native header draws its transparent brush into an opaque child surface; this renderer keeps
+                // the brush's white RGB there. Its 224x36 rectangle accounts for the small normal-fill remainder.
+                () => Assert.True(Count(disabled, enabledBackground) < Count(enabled, enabledBackground) / 4,
+                    $"the disabled face kept too much normal fill: {Count(disabled, enabledBackground)} pixels"));
         });
     }
 

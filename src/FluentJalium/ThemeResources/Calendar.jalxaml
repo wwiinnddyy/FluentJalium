@@ -1,0 +1,12 @@
+<!-- WinUI controls/dev/CommonStyles/CalendarView_themeresources.xaml @19e3bdc3ccf3361393d623d3a5d2667cb8f33229.
+     The native Calendar paints itself and only reads direct setters from its three style properties. Rows for
+     WinUI day containers, pressed states and disabled selection have no safe consumer here and stay unpublished. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StaticResource x:Key="CalendarViewBackground" ResourceKey="ControlFillColorInputActiveBrush" />
+  <StaticResource x:Key="CalendarViewBorderBrush" ResourceKey="ControlStrokeColorDefaultBrush" />
+  <StaticResource x:Key="CalendarViewFocusBorderBrush" ResourceKey="AccentFillColorDefaultBrush" />
+  <StaticResource x:Key="CalendarViewForeground" ResourceKey="TextFillColorPrimaryBrush" />
+  <StaticResource x:Key="CalendarViewCalendarItemForeground" ResourceKey="TextFillColorPrimaryBrush" />
+  <StaticResource x:Key="CalendarViewNavigationButtonBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+  <StaticResource x:Key="CalendarViewHeaderNavigationButtonForeground" ResourceKey="TextFillColorPrimaryBrush" />
+</ResourceDictionary>

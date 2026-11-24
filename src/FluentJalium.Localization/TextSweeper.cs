@@ -83,10 +83,7 @@ public sealed class TextSweeper
     public void Apply(IEnumerable<FrameworkElement> roots)
     {
         ArgumentNullException.ThrowIfNull(roots);
-        foreach (var root in roots)
-        {
-            Apply(root);
-        }
+        ApplyTo(LogicalTreeWalker.DescendantsAndSelf(roots));
     }
 
     /// <summary>Forgets the captured text so the next sweep re-reads the tree. Tests only.</summary>
@@ -107,7 +104,7 @@ public sealed class TextSweeper
                 continue;
             }
 
-            _seen.Add(element);
+            if (!_seen.Add(element)) continue;
             var authored = Capture(element);
             for (var index = 0; index < Slots.Length; index++)
             {

@@ -1,6 +1,7 @@
 <Window xmlns="http://schemas.jalium.ui/2024"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:fluent="clr-namespace:FluentJalium.Controls;assembly=FluentJalium"
+        xmlns:nav="clr-namespace:FluentJalium.Controls.Navigation;assembly=FluentJalium"
         x:Class="FluentJalium.Gallery.MainWindow"
         Title="FluentJalium Gallery" Width="1100" Height="820" MinWidth="560" MinHeight="480"
         WindowStartupLocation="CenterScreen" ResizeMode="CanResize" ShowInTaskbar="True"
@@ -265,6 +266,14 @@
                            TextWrapping="Wrap" MinLines="3" MaxLines="6" MaxWidth="440" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
+              <TextBlock Text="Rich text" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8">
+                <StackPanel Margin="16">
+                  <RichTextBox x:Name="RichTextSample" Height="104" MaxWidth="440" HorizontalAlignment="Stretch" />
+                  <TextBlock Text="Edit the document, then undo to restore its original formatting."
+                             Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,12,0,0" />
+                </StackPanel>
+              </Border>
               <TextBlock Text="Number boxes" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8">
                 <StackPanel Margin="16">
@@ -290,6 +299,41 @@
                                    MaxWidth="440" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
                   <TextBlock Text="Type in the first box to open the suggestion list."
                              Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,12,0,0" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Date and time" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8">
+                <StackPanel Margin="16">
+                  <TextBlock Text="Choose a date or time; the readout follows selection."
+                             Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                  <WrapPanel>
+                    <DatePicker x:Name="DateSample" Header="Date" PlaceholderText="Select date"
+                                Margin="0,0,12,12" />
+                    <TimePicker x:Name="TimeSample" Header="Time" PlaceholderText="Select time"
+                                Margin="0,0,12,12" />
+                    <DatePicker x:Name="DisabledDateSample" Header="Disabled date" PlaceholderText="Select date"
+                                IsEnabled="False" Margin="0,0,12,12" />
+                    <TimePicker x:Name="DisabledTimeSample" Header="Disabled time" PlaceholderText="Select time"
+                                IsEnabled="False" Margin="0,0,12,12" />
+                  </WrapPanel>
+                  <TextBlock x:Name="DateTimeReadout" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Calendar and color" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,8">
+                <StackPanel Margin="16">
+                  <TextBlock Text="Choose a day or adjust a color with the native controls."
+                             Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                  <WrapPanel>
+                    <Calendar x:Name="CalendarSample" Width="242" Height="270" Margin="0,0,12,12" />
+                    <Calendar x:Name="DisabledCalendarSample" Width="242" Height="270"
+                              IsEnabled="False" Margin="0,0,12,12" />
+                    <ColorPicker x:Name="ColorSample" Width="224" Height="328" Margin="0,0,12,12" />
+                    <ColorPicker x:Name="DisabledColorSample" Width="224" Height="328"
+                                 IsEnabled="False" Margin="0,0,12,12" />
+                  </WrapPanel>
+                  <TextBlock x:Name="CalendarReadout" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+                  <TextBlock x:Name="ColorReadout" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,4,0,0" />
                 </StackPanel>
               </Border>
               <TextBlock Text="Choices and values" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
@@ -508,6 +552,24 @@
                   <Button x:Name="TogglePaneButton" Content="Toggle pane" Style="{StaticResource DefaultButtonStyle}" VerticalAlignment="Center" />
                 </fluent:FluentSettingsRow>
               </Border>
+              <TextBlock Text="Selector bar" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <nav:FluentSelectorBar x:Name="SampleSelectorBar" HorizontalAlignment="Left">
+                    <nav:FluentSelectorBarItem Text="Home" IsSelected="True">
+                      <nav:FluentSelectorBarItem.Icon><SymbolIcon Symbol="Home" /></nav:FluentSelectorBarItem.Icon>
+                    </nav:FluentSelectorBarItem>
+                    <nav:FluentSelectorBarItem Text="Documents">
+                      <nav:FluentSelectorBarItem.Icon><SymbolIcon Symbol="Document" /></nav:FluentSelectorBarItem.Icon>
+                    </nav:FluentSelectorBarItem>
+                    <nav:FluentSelectorBarItem Text="Settings">
+                      <nav:FluentSelectorBarItem.Icon><SymbolIcon Symbol="Setting" /></nav:FluentSelectorBarItem.Icon>
+                    </nav:FluentSelectorBarItem>
+                    <nav:FluentSelectorBarItem Text="Archive" IsEnabled="False" />
+                  </nav:FluentSelectorBar>
+                  <TextBlock Text="Select with a click, touch, Enter, Space, or the arrow keys." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
               <TextBlock Text="Tab view" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">
@@ -536,6 +598,16 @@
                   </fluent:FluentTabView>
                   <TextBlock x:Name="TabViewReadout" Text="Document selected." Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
                   <TextBlock Text="Click a tab to select it, Ctrl+Tab to move the selection, or the arrow keys to move focus. Closing raises a request; the tab stays until the page removes it." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Native tabs" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <TabControl x:Name="SampleTabControl" Height="150">
+                    <TabItem Header="Overview"><TextBlock Text="Overview" Style="{StaticResource BodyTextBlockStyle}" Margin="12" /></TabItem>
+                    <TabItem Header="Details"><TextBlock Text="Details" Style="{StaticResource BodyTextBlockStyle}" Margin="12" /></TabItem>
+                  </TabControl>
+                  <TextBlock Text="The native strip keeps its selected content and indicator." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
               <TextBlock Text="Pips pager" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
@@ -617,6 +689,19 @@
                   <TextBlock Text="Drag the divider, or focus it and use the arrow keys." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
+              <TextBlock Text="Native base controls" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <TextBlock Text="Label, Frame and Page use the implicit styles." Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+                  <Label x:Name="SampleBaseLabel" Content="Display name" Margin="0,12,0,0" />
+                  <Frame x:Name="SampleFrame" Width="240" Height="56" Margin="0,8,0,0">
+                    <TextBlock Text="Frame content" Style="{StaticResource BodyTextBlockStyle}" Margin="12" />
+                  </Frame>
+                  <Page x:Name="SamplePage" Width="240" Height="72" Margin="0,8,0,0">
+                    <TextBlock Text="Page content" Style="{StaticResource BodyTextBlockStyle}" Margin="12" />
+                  </Page>
+                </StackPanel>
+              </Border>
               <TextBlock Text="Info bar" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">
@@ -690,6 +775,19 @@
             <StackPanel x:Name="StatusPage">
               <TextBlock Text="Status" Style="{StaticResource TitleTextBlockStyle}" />
               <TextBlock Text="Progress, badges, rating and icons." Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+              <TextBlock Text="Command surfaces" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <ToolBar x:Name="SampleToolBar">
+                    <Button Content="Copy" Style="{StaticResource DefaultButtonStyle}" />
+                  </ToolBar>
+                  <StatusBar x:Name="SampleStatusBar" Height="32" Margin="0,12,0,0">
+                    <StatusBarItem Content="Ready" />
+                    <StatusBarItem Content="Saved" />
+                  </StatusBar>
+                  <TextBlock Text="Native item panels keep their own layout." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
               <TextBlock Text="Progress bar" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">

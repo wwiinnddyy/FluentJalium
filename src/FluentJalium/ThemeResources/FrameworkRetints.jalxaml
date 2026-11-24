@@ -115,6 +115,10 @@
        the disabled label colour" flips to ours, which is that row landing, not a regression. -->
   <StaticResource x:Key="TextDisabled" ResourceKey="TextFillColorDisabledBrush" />
 
+  <!-- DatePicker and TimePicker paint their empty value with this framework name. Both are self-drawn and expose no
+       editable text part, so an Astra template cannot supply the placeholder ink. -->
+  <StaticResource x:Key="TextPlaceholder" ResourceKey="TextFillColorTertiaryBrush" />
+
   <!-- Measured and deliberately NOT shipped: the name TextOnAccent. Recorded here so the next reader does not run the
        census twice. On 26.10.9 the lever is real and unusually clean - Calendar.ResolveSelectedTextBrush,
        CalendarDayButton.ResolveSelectedForegroundBrush and DataGridRowHeader.ResolveSelectionIndicatorBrush each return

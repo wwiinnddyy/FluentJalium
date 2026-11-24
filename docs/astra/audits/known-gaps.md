@@ -17,7 +17,7 @@ What this CANNOT see is a limitation stated without the marker anywhere - "we do
 words is invisible here, so the count is a floor on candour, not a proof of completeness.
 Categorised summaries live in `ROADMAP.md`.
 
-1051 lines collected from 59 sections across 52 documents.
+1094 lines collected from 64 sections across 57 documents.
 
 ## adaptation/00-jalium-theme-capabilities.md - 6 lines
 
@@ -100,6 +100,19 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/autosuggestbox.md:267` - 即这一运行时把该内缩自己盖在部件上。行因此永远比卡片内框左右各宽 1 DIP。
 - `audits/autosuggestbox.md:268` - 该行按上游值 `-1,0,-1,0` 保留（改它没有效果，改成别的值只会让断言与屏幕更脱节）。
 
+## audits/base-controls.md - 8 lines
+
+### 7. Known Gaps / 不声称
+
+- `audits/base-controls.md:158` - 1. 不声称完整 WinUI parity：pinned WinUI 没有 Label、ToolBar、StatusBar、TabControl 控件声明或模板。
+- `audits/base-controls.md:159` - 2. 不声称 Frame/Page 已移植 WinUI 导航 UI；Frame 只保留 Jalium direct content，Page 只接属性。
+- `audits/base-controls.md:160` - 3. Label 不声称 AccessKeyManager 注册或真实 Alt+键输入完整；pointer focus 不等于键盘通路。
+- `audits/base-controls.md:161` - 4. ToolBar 不声称通用模板、overflow popup 像素或 WinUI toolbar 几何。
+- `audits/base-controls.md:162` - 5. StatusBarItem 不声称普通 style foreground 压过原生 `TextSecondary` resolver，也不声称自定义 item template。
+- `audits/base-controls.md:163` - 6. TabControl retemplating 无效；不声称 swipe、drag/reorder、close button 或 WinUI TabControl 几何。
+- `audits/base-controls.md:164` - 7. HeaderedContentControl、GroupItem、Hyperlink、WrapPanel 与 CommandBarFlyout 的 no-op/substitution 决定不等于视觉或 API parity。
+- `audits/base-controls.md:165` - 8. 不声称高对比逐键一致、触控完整、真实硬件输入或 Gallery 卡片已完成屏幕像素验收。
+
 ## audits/breadcrumb-bar.md - 17 lines
 
 ### 6. Known Gaps（不声称清单）
@@ -157,6 +170,22 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/button.md:212` - 四个按钮族在目录里的 parity 是 `audited`，各自的欠账逐条写在该文件里。
 - `audits/button.md:213` - 仍然欠的是这一页的**可见结果**：运行时冒烟只目视到 Overview 一页，家族卡没有断言、也没看到，
 - `audits/button.md:214` - 且屏幕坐标点击已被判定不可用（见 `adaptation/10`）→ 逐页证据归 E4 的进程内渲染。
+
+## audits/calendar-color-picker.md - 11 lines
+
+- `audits/calendar-color-picker.md:76` - - 不禁用 selected day，不降低整体透明度；原生“禁用后选择仍保持全强调色”的差异继续作为 Known Gap。
+### 7. Known Gaps / 不声称
+
+- `audits/calendar-color-picker.md:101` - 1. 不声称完整 WinUI Calendar/ColorPicker parity：pinned WinUI 没有 Calendar 控件，CalendarView 只提供资源对照。
+- `audits/calendar-color-picker.md:102` - 2. 不声称能重模板：两个控件都没有有效模板实例化路径，本批没有 `Template`。
+- `audits/calendar-color-picker.md:103` - 3. Calendar pressed 状态、pill/icon transform、独立 disabled selection/text 行与 focus visual margin 未实现。
+- `audits/calendar-color-picker.md:104` - 4. Calendar 禁用后 selected day 仍为全强调色，普通禁用文字也不完整变灰；这是 ROADMAP #76 的既有原生缺口。
+- `audits/calendar-color-picker.md:105` - 5. Calendar 星期缩写硬编码英文；`SingleRange` 在 26.11.0 的行为与 `SingleDate` 相同。
+- `audits/calendar-color-picker.md:106` - 6. Calendar 程序化 `SelectedDate` / `SelectedDates` 不执行指针 hit-test 所用的 display-date-range 校验；本批记录而不隐藏该原生缺口。
+- `audits/calendar-color-picker.md:107` - 7. Calendar selected-day text 依赖 `TextOnAccent`，但字形墨不在当前捕获通路内，不能声称该资源已有像素证据。
+- `audits/calendar-color-picker.md:108` - 8. ColorPicker 忽略 `Ring`，hex 只读，spectrum 仅纵向，输入为 mouse-only，内部禁用视觉缺失。
+- `audits/calendar-color-picker.md:109` - 9. ColorPicker 普通 `CornerRadius` 不圆角背景；上游命名 slider/thumb/header 资源没有本原生消费者。
+- `audits/calendar-color-picker.md:110` - 10. 不声称高对比逐键一致、触控完整、真实硬件输入或 Gallery 卡片已完成屏幕像素验收。
 
 ## audits/checkbox-radiobutton.md - 14 lines
 
@@ -255,6 +284,22 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/datagrid.md:142` - 7. 像素级证据尚未产出（本批只有树与实例读数）。像素批必须包含"选中行不出现品牌绿主导像素"这条硬闸口，
 - `audits/datagrid.md:143` - 并说明裁剪区含框架自己那套条目（S0-j/S0-w 的教训）。
 - `audits/datagrid.md:144` - 8. `PART_SortIndicator` 由代码填文本，我们换模板之后排序指示是否还在，未测。
+
+## audits/date-time-picker.md - 11 lines
+
+### 6. Known Gaps / 不声称
+
+- `audits/date-time-picker.md:92` - 1. 不声称完整 WinUI DatePicker/TimePicker 平价：本机类型、绘制与弹层都是 Jalium 原生形状。
+- `audits/date-time-picker.md:93` - 2. 不声称能重模板：两个控件没有有效模板实例化路径，本批没有 `Template`。
+- `audits/date-time-picker.md:94` - 3. 不声称 pressed/focused 资源行已适配：它们没有可测消费者；焦点边框复用原生 `ControlBorderFocused`。
+- `audits/date-time-picker.md:95` - 4. 不声称 DatePicker 文本编辑面与 WinUI 一致：原生缺少上游的可编辑文本部件。
+- `audits/date-time-picker.md:96` - 5. 不声称弹层几何、selector、highlight、AM/PM 本地化或列度量一致；TimePicker 只有 `"24HourClock"` 选择会切到 24 小时显示。
+- `audits/date-time-picker.md:97` - 6. 不声称触控完整：两个原生控件没有注册 WinUI 触摸处理路径。
+- `audits/date-time-picker.md:98` - 7. 不声称 Alt+方向键行为与 WinUI 对称：本批只测 Enter/Space/Escape 与 TimePicker Up/Down。
+- `audits/date-time-picker.md:99` - 8. **原生 DatePicker 范围校验缺口**：`ValidateSelectedDate` 调用 `Calendar.IsDateSelectableForSelection`，后者只检查 `BlackoutDates`，不检查 `DisplayDateStart/End`；范围检查只在 interaction 路径。因此 26.11.0 会接受程序化设置在显示范围外的 `Selecte...
+- `audits/date-time-picker.md:100` - 9. 不声称 Gallery 新卡片已经视觉验收：当前只有真实窗口构造/关闭与文案往返。
+- `audits/date-time-picker.md:101` - 10. 不声称字形墨、placeholder 墨、光标、IME 或弹层条目像素已证明。
+- `audits/date-time-picker.md:102` - 11. 不声称高对比逐键一致：本批只有调色板级重映射。
 
 ## audits/divider.md - 9 lines
 
@@ -428,18 +473,19 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/foreground.md:200` - 能红，留着就是拿相邻证据冒充到达性）；③ `:38` 那行同键、住在 `TabViewButtonStyle`，载体是滚动按钮，只在标签条
 - `audits/foreground.md:201` - 溢出时才实现，本批**没量到**，不许按前两行外推。日志 `spike/ForegroundArrival/mut-tabdis-*.log`。
 
-## audits/gap-inventory.md - 8 lines
+## audits/gap-inventory.md - 9 lines
 
+- `audits/gap-inventory.md:259` - 5. **把 §4.3 的机制与 Reveal/theme transitions 写成显式 Known Gaps**；NavigationView 顶栏模式要么实现，要么明确不做。
 ### 8. Known Gaps
 
-- `audits/gap-inventory.md:270` - - 本文件是**快照不是台账**：四个数记于 2026-09-25 / `e1f3366`，没有 `-Check` 守着，样式或字典一动就会漂；重算命令写在 §1，引用它们时先重跑。
-- `audits/gap-inventory.md:271` - - 键差集**只按名字比，不比值**：798 个重合名里有多少逐字同值、有多少是本层已标注的形式替换（Color→Brush、渐变改实底），本批未量。
-- `audits/gap-inventory.md:272` - - §2.1/§2.2 的名单继承 `adaptation/05` 的两处已知不可靠：绘制方式列是 `OnRender`/`OnPaint` 启发式（NumberBox 批证伪过），D 段按名字匹配 `Control` 宇宙（§F 判出 `MenuFlyout` 一条假阴性，本批照同一把尺重量又判出五条：`CommandBarFlyout`、`GridView`、`Hyperlink`、`Page...
-- `audits/gap-inventory.md:273` - - §5.1 的运行时缺席靠的是 `s0v-runtime-type-inventory-raw.txt` 那份 2026-09-20 的类型普查，本批**没有对 26.10.9 重跑普查**；若运行时升版，这张表整段要重算。
-- `audits/gap-inventory.md:274` - - §4.3 那份"从未进账"的名单是**一次字符串扫描的结果，不是完备性证明**：换个名字写法（例如上游 C++ 侧的 `FadeInThemeAnimation`）就扫不到，`audits/progress-bar.md:68` 恰好提过它一次。
-- `audits/gap-inventory.md:275` - - "1:1 复刻"的目视那一半仍然没有替身，本批也没做：三档像素闸判的是"我们的令牌上了屏、品牌绿没上屏、上游占位符没上屏"，不判与 WinUI 截图一致（`ROADMAP.md:4308` 同一条）。
-- `audits/gap-inventory.md:276` - - 本批没跑 `dotnet test` 套件、没跑串行闸口与页级像素闸；§6.4 的三条 `-Check` 与那次 Gallery 构建是本批自己的读数，而 `feb45af` 全绿与其后三次红是引来的旧读数，两者不要混着引用。
-- `audits/gap-inventory.md:277` - - Gallery 冒烟在本批**未通过判据**，且已按 A/B 判给仪器：`surfaces`（未动）与 `overview`（动过）在同一步 `WaitForInputIdle(30s)` 上一样红；这句不是“这次改动没问题”的证明，只是“它不是那条红的原因”。
+- `audits/gap-inventory.md:263` - - 本文件是**快照不是台账**：当前四个数记于 2026-11-25 / `6c4da1d` + 未提交工作树，没有 `-Check` 守着，样式或字典一动就会漂；重算命令写在 §1，引用它们时先重跑。
+- `audits/gap-inventory.md:264` - - 键差集**只按名字比，不比值**：798 个重合名里有多少逐字同值、有多少是本层已标注的形式替换（Color→Brush、渐变改实底），本批未量。
+- `audits/gap-inventory.md:265` - - §2.1/§2.2 的名单继承 `adaptation/05` 的两处已知不可靠：绘制方式列是 `OnRender`/`OnPaint` 启发式（NumberBox 批证伪过），D 段按名字匹配 `Control` 宇宙（§F 判出 `MenuFlyout` 一条假阴性，本批照同一把尺重量又判出五条：`CommandBarFlyout`、`GridView`、`Hyperlink`、`Page...
+- `audits/gap-inventory.md:266` - - §5.1 的运行时缺席靠的是 `s0v-runtime-type-inventory-raw.txt` 那份 2026-09-20 的类型普查，本批**没有对 26.10.9 重跑普查**；若运行时升版，这张表整段要重算。
+- `audits/gap-inventory.md:267` - - §4.3 那份"从未进账"的名单是**一次字符串扫描的结果，不是完备性证明**：换个名字写法（例如上游 C++ 侧的 `FadeInThemeAnimation`）就扫不到，`audits/progress-bar.md:68` 恰好提过它一次。
+- `audits/gap-inventory.md:268` - - "1:1 复刻"的目视那一半仍然没有替身，本批也没做：三档像素闸判的是"我们的令牌上了屏、品牌绿没上屏、上游占位符没上屏"，不判与 WinUI 截图一致（`ROADMAP.md:4308` 同一条）。
+- `audits/gap-inventory.md:269` - - 当前工作树**没跑完整 `dotnet test` 套件、串行闸口与页级像素闸**；§6.4 只列聚焦测试、库存检查与 Inputs 冒烟，旧树全绿不得混入当前结论。
+- `audits/gap-inventory.md:270` - - 2026-09-25 的 Gallery 冒烟曾在 `WaitForInputIdle(30s)` 判红，A/B 显示 `surfaces` 与 `overview` 同红；当前 Inputs 冒烟已通过，但这不追溯证明旧判据或其它页面已恢复。
 
 ## audits/grid-splitter.md - 5 lines
 
@@ -783,6 +829,17 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/rating-control.md:155` - 第 9 节留的那条"墨在盒子里是否正好居中，只能按对称假定"已经不再是假定：#98 把它量出来了，而且量出来是错的，
 - `audits/rating-control.md:156` - 见第 13 节。
 
+## audits/richtextbox.md - 6 lines
+
+### 5. Known Gaps / 不声称
+
+- `audits/richtextbox.md:48` - 1. 没有完整 WinUI `RichEditBox` 平价；本机 API、文档模型与自绘路径都是 WPF 形状。
+- `audits/richtextbox.md:49` - 2. 没有工具栏或格式化命令入口，不把原生内部格式化能力算作已交付 UI。
+- `audits/richtextbox.md:50` - 3. 没有 placeholder、header、delete button，也没有 WinUI 的非对称聚焦底边。
+- `audits/richtextbox.md:51` - 4. 没有真实硬件键盘/鼠标/触摸/IME/无障碍证据；选区、光标闪烁与中文组合输入均未实测。
+- `audits/richtextbox.md:52` - 5. 不声称样式 setter 证明字形墨：当前像素证据只覆盖静息/聚焦表面与边框。
+- `audits/richtextbox.md:53` - 6. 不声称 Gallery Inputs 页已经渲染正确；页面证据仍欠。
+
 ## audits/right-gap.md - 28 lines
 
 ### 5 · Known Gaps
@@ -852,6 +909,17 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/scrollviewer.md:127` - 5. 分隔条/`ScrollViewerScrollBarMargin` 两条键无消费点，未声明。
 - `audits/scrollviewer.md:128` - 6. 宿主背景与滚动条的层序关系只测了现象（不透明背景吃掉滚动条），机制未证。
 - `audits/scrollviewer.md:129` - 7. 触摸惯性/`PanningMode` 与真实滚轮行为未测。
+
+## audits/selector-bar.md - 6 lines
+
+### 5. Known Gaps / 不声称
+
+- `audits/selector-bar.md:62` - 1. 没有 ItemsRepeater/ItemsView 虚拟化、布局切换或 viewport 管理；横向 `StackPanel` 是非虚拟化实现。
+- `audits/selector-bar.md:63` - 2. 没有任意数据项、公开 `ItemsSource`、`ItemTemplate`、`SelectedIndex` 或多选；这是 typed-item API 的有意边界。
+- `audits/selector-bar.md:64` - 3. 没有 VSM、pill/icon transform 动画、pressed scale 或 focus visual margin。
+- `audits/selector-bar.md:65` - 4. `SelectorBarSelectedInnerThickness`、4 个 `x:Double` 与 focus margin 行未发布；不声称上游 resource key 全集。
+- `audits/selector-bar.md:66` - 5. 自动化 fallback control name 仍是英文；Selection patterns 只有合成 peer 证据。
+- `audits/selector-bar.md:67` - 6. 没有真实硬件输入、HighContrast 像素或屏幕阅读器证据。
 
 ## audits/slider.md - 14 lines
 
@@ -1332,8 +1400,8 @@ Categorised summaries live in `ROADMAP.md`.
 - `ROADMAP.md:5010` - `U+E7A5` 两档字体都有号走 `FontIcon` 却是空的。因此 s2 那张 cmap 差分量不了"用户看得见几个图标"，
 - `ROADMAP.md:5011` - 两条通路要分开记。
 - `ROADMAP.md:5017` - 在这之前 Known Gap 第 2 条那句"哪套字形"还悬着——把它量掉，才谈得上逐宿主换形状。
-- `ROADMAP.md:5251` - 边界与 Known Gap 在 `materials.md`。
-- `ROADMAP.md:5272` - 内容面约 838.29、页槽 788。**Known Gap：原始 `status Light` 异常帧没有再次捕获，具体窄度量触发仍未证，
-- `ROADMAP.md:5291` - Known Gaps 在 `audits/groupbox.md`，Catalog 登记为 `no-upstream-control`。
+- `ROADMAP.md:5252` - 边界与 Known Gap 在 `materials.md`。
+- `ROADMAP.md:5273` - 内容面约 838.29、页槽 788。**Known Gap：原始 `status Light` 异常帧没有再次捕获，具体窄度量触发仍未证，
+- `ROADMAP.md:5292` - Known Gaps 在 `audits/groupbox.md`，Catalog 登记为 `no-upstream-control`。
 
-<!-- canonical-lines=1051 sha256=013ae4919c33188c1eb0341d56d961a1f3af8a68b827b67b5c67a0de744572b0 -->
+<!-- canonical-lines=1094 sha256=339f59f24bd2e4b117d7ad9a43fb076da017b495139180b66b08882160747e75 -->

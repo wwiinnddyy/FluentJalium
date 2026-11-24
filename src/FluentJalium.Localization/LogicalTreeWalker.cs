@@ -20,6 +20,15 @@ public static class LogicalTreeWalker
     {
         ArgumentNullException.ThrowIfNull(node);
 
+        var children = new List<DependencyObject>();
+        void Add(DependencyObject? child)
+        {
+            if (child is not null && !children.Exists(existing => ReferenceEquals(existing, child)))
+            {
+                children.Add(child);
+            }
+        }
+
         switch (node)
         {
             // Panel first: Border and ScrollViewer are not Panels, but Panel is the widest and most common case.
@@ -27,26 +36,23 @@ public static class LogicalTreeWalker
             case Panel panel:
                 foreach (UIElement child in panel.Children)
                 {
-                    if (child is not null)
-                    {
-                        yield return child;
-                    }
+                    Add(child);
                 }
 
                 break;
 
             case Decorator decorator when decorator.Child is { } decorated:
-                yield return decorated;
+                Add(decorated);
                 break;
 
             case ContentPresenter presenter when presenter.Content is DependencyObject presented:
-                yield return presented;
+                Add(presented);
                 break;
 
             // ContentControl after Decorator and ContentPresenter: Window and ScrollViewer land here, and both
             // expose the content the host actually wants localized.
             case ContentControl host when host.Content is DependencyObject content:
-                yield return content;
+                Add(content);
                 break;
 
             // Items last, and only for containers that are not ContentControls (a ComboBox is a plain ItemsControl,
@@ -56,16 +62,48 @@ public static class LogicalTreeWalker
                 {
                     if (item is DependencyObject element)
                     {
-                        yield return element;
+                        Add(element);
                     }
                 }
 
                 break;
         }
+
+        // Custom logical children are additive to the known container accessors, not an alternative to them:
+        // FluentSelectorBarItem can expose dependency-object Content and an independent Child at the same time.
+        if (node is FrameworkElement frameworkElement)
+        {
+            foreach (var child in LogicalTreeHelper.GetChildren(frameworkElement))
+            {
+                if (child is DependencyObject dependencyChild)
+                {
+                    Add(dependencyChild);
+                }
+            }
+        }
+
+        foreach (var child in children)
+        {
+            yield return child;
+        }
     }
 
     /// <summary>Yields <paramref name="root"/> and every logical descendant, depth first.</summary>
     public static IEnumerable<DependencyObject> DescendantsAndSelf(DependencyObject root)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        return Walk(root, new HashSet<DependencyObject>(ReferenceEqualityComparer.Instance));
+    }
+
+    /// <summary>Yields each root and its descendants once, even when roots overlap or a logical edge cycles.</summary>
+    public static IEnumerable<DependencyObject> DescendantsAndSelf(IEnumerable<DependencyObject> roots)
+    {
+        ArgumentNullException.ThrowIfNull(roots);
+        var seen = new HashSet<DependencyObject>(ReferenceEqualityComparer.Instance);
+        return roots.SelectMany(root => Walk(root, seen));
+    }
+
+    private static IEnumerable<DependencyObject> Walk(DependencyObject root, HashSet<DependencyObject> seen)
     {
         var pending = new Stack<DependencyObject>();
         pending.Push(root);
@@ -73,6 +111,7 @@ public static class LogicalTreeWalker
         while (pending.Count > 0)
         {
             var current = pending.Pop();
+            if (!seen.Add(current)) continue;
             yield return current;
 
             // Reversed so the walk reports siblings in declaration order.

@@ -31,6 +31,9 @@ ThemeResources/NumberBox.jalxaml
 ThemeResources/Slider.jalxaml
 ThemeResources/ComboBox.jalxaml
 ThemeResources/AutoSuggestBox.jalxaml
+ThemeResources/DatePicker.jalxaml
+ThemeResources/TimePicker.jalxaml
+ThemeResources/Calendar.jalxaml
 ThemeResources/ListBox.jalxaml
 ThemeResources/ListView.jalxaml
 ThemeResources/TreeView.jalxaml
@@ -41,6 +44,7 @@ ThemeResources/DataGrid.jalxaml
 ThemeResources/NavigationView.jalxaml
 ThemeResources/PipsPager.jalxaml
 ThemeResources/BreadcrumbBar.jalxaml
+ThemeResources/SelectorBar.jalxaml
 ThemeResources/ProgressBar.jalxaml
 ThemeResources/ProgressRing.jalxaml
 # The badge: two brush aliases and the four Thickness rows of upstream's twelve keys. The six x:Double rows are not
@@ -60,9 +64,14 @@ ThemeResources/FrameworkRetints.jalxaml
 # style dictionaries because every family below reads them through {ThemeResource}.
 Styles/FocusVisuals.jalxaml
 Styles/Common.jalxaml
+Styles/BaseControls.jalxaml
 Styles/Inputs.jalxaml
 Styles/TextInput.jalxaml
 Styles/AutoSuggestBox.jalxaml
+Styles/DatePicker.jalxaml
+Styles/TimePicker.jalxaml
+Styles/Calendar.jalxaml
+Styles/ColorPicker.jalxaml
 Styles/Selection.jalxaml
 Styles/ListBoxes.jalxaml
 Styles/ListViews.jalxaml
@@ -88,6 +97,8 @@ Styles/TreeDataGrid.jalxaml
 # The breadcrumb bar: its crumb row is a panel of its own, so this file carries the item style, the nested button
 # style the item and the ellipsis share, and the bar style that hosts both.
 Styles/BreadcrumbBar.jalxaml
+# SelectorBar has no native family in 26.11.0: the bar and its direct item containers are Astra types.
+Styles/SelectorBar.jalxaml
 # The progress bar: the host's own control keeps the geometry (it sizes PART_Indicator against Value), so this file
 # only carries the band that geometry has to land in - one style, no own type.
 Styles/ProgressBar.jalxaml

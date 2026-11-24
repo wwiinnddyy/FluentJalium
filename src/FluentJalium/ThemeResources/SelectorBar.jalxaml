@@ -1,0 +1,31 @@
+<!-- ModernWpf Controls/SelectorBar/SelectorBar.xaml @23555a6c00623b2f80e67f20d7f1df49a1d28ad8 (MIT).
+     Transparent rows use Astra's published ControlFillColorTransparentBrush. The unsupported
+     FocusVisualMargin, the four x:Double metric rows, and SelectedInnerThickness stay out of this resource
+     surface: the runtime cannot convert the upstream Thickness row to Rectangle.StrokeThickness. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StaticResource x:Key="SelectorBarBackground" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="SelectorBarItemPillFill" ResourceKey="AccentFillColorDefaultBrush" />
+  <StaticResource x:Key="SelectorBarItemDisabledPillFill" ResourceKey="AccentFillColorDisabledBrush" />
+  <StaticResource x:Key="SelectorBarItemBorderBrush" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="SelectorBarItemBorderBrushPointerOver" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="SelectorBarItemBorderBrushSelected" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="SelectorBarItemBorderBrushPressed" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="SelectorBarItemBorderBrushDisabled" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="SelectorBarItemForeground" ResourceKey="TextFillColorPrimaryBrush" />
+  <StaticResource x:Key="SelectorBarItemForegroundPointerOver" ResourceKey="TextFillColorSecondaryBrush" />
+  <StaticResource x:Key="SelectorBarItemForegroundSelected" ResourceKey="TextFillColorPrimaryBrush" />
+  <StaticResource x:Key="SelectorBarItemForegroundPressed" ResourceKey="TextFillColorTertiaryBrush" />
+  <StaticResource x:Key="SelectorBarItemForegroundDisabled" ResourceKey="TextFillColorDisabledBrush" />
+  <StaticResource x:Key="SelectorBarItemBackground" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="SelectorBarItemBackgroundPointerOver" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="SelectorBarItemBackgroundSelected" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="SelectorBarItemBackgroundPressed" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="SelectorBarItemBackgroundDisabled" ResourceKey="ControlFillColorTransparentBrush" />
+  <Thickness x:Key="SelectorBarPadding">0,4</Thickness>
+  <Thickness x:Key="SelectorBarBorderThickness">1</Thickness>
+  <Thickness x:Key="SelectorBarItemBorderThickness">1</Thickness>
+  <Thickness x:Key="SelectorBarItemIconVisualMargin">-2,0</Thickness>
+  <Thickness x:Key="SelectorBarItemTextVisualMargin">0</Thickness>
+  <Thickness x:Key="SelectorBarItemPadding">12,10,12,7</Thickness>
+  <Thickness x:Key="SelectorBarItemSelectionVisualMargin">0</Thickness>
+</ResourceDictionary>

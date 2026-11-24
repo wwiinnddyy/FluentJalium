@@ -1,0 +1,109 @@
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style x:Key="AstraContentControlStyle" TargetType="ContentControl">
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+
+  <Style x:Key="AstraItemsControlStyle" TargetType="ItemsControl">
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ItemsControl">
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <ItemsPresenter />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style x:Key="AstraLabelStyle" TargetType="Label" BasedOn="{StaticResource AstraContentControlStyle}">
+    <Setter Property="FocusVisualStyle" Value="{ThemeResource FocusVisualRingStyle}" />
+    <Setter Property="Background" Value="{ThemeResource ControlFillColorTransparentBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource ControlFillColorTransparentBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="Label">
+        <Border Name="LabelBorder" Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <ContentPresenter ContentSource="Content" RecognizesAccessKey="True"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style TargetType="Label" BasedOn="{StaticResource AstraLabelStyle}" />
+
+  <Style x:Key="AstraFrameStyle" TargetType="Frame" BasedOn="{StaticResource AstraContentControlStyle}" />
+  <Style TargetType="Frame" BasedOn="{StaticResource AstraFrameStyle}" />
+
+  <Style x:Key="AstraPageStyle" TargetType="Page">
+    <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style TargetType="Page" BasedOn="{StaticResource AstraPageStyle}" />
+
+  <Style x:Key="AstraToolBarStyle" TargetType="ToolBar">
+    <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style TargetType="ToolBar" BasedOn="{StaticResource AstraToolBarStyle}" />
+
+  <Style x:Key="AstraStatusBarStyle" TargetType="StatusBar">
+    <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="8,4,8,4" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style TargetType="StatusBar" BasedOn="{StaticResource AstraStatusBarStyle}" />
+
+  <Style x:Key="AstraStatusBarItemStyle" TargetType="StatusBarItem">
+    <Setter Property="Background" Value="{ThemeResource ControlFillColorTransparentBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style TargetType="StatusBarItem" BasedOn="{StaticResource AstraStatusBarItemStyle}" />
+
+  <Style x:Key="AstraTabControlStyle" TargetType="TabControl">
+    <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="TabStripBackground" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
+    <Setter Property="TabStripBorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+    <Setter Property="TabStripHeight" Value="36" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style TargetType="TabControl" BasedOn="{StaticResource AstraTabControlStyle}" />
+
+  <Style x:Key="AstraTabItemStyle" TargetType="TabItem">
+    <Setter Property="FocusVisualStyle" Value="{ThemeResource FocusVisualRingStyle}" />
+    <Setter Property="Background" Value="{ThemeResource ControlFillColorTransparentBrush}" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    <Setter Property="SelectedBackground" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+    <Setter Property="HoverBackground" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
+    <Setter Property="IndicatorBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+    <Setter Property="IndicatorHeight" Value="2" />
+    <Setter Property="Padding" Value="8,0,8,0" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style TargetType="TabItem" BasedOn="{StaticResource AstraTabItemStyle}" />
+</ResourceDictionary>

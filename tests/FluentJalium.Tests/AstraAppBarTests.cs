@@ -408,7 +408,7 @@ public sealed class AstraAppBarTests
             // actually hit was its own throwaway template, whose cells never fire at all (audits/app-bar.md).
             RaiseMouse(button, UIElement.MouseUpEvent);
             button.ReleaseMouseCapture();
-            PixelHarness.Settle(200);
+            SettleBrushTransition(root, Res("AppBarButtonBackgroundPointerOver"));
 
             // Released under a pointer that never moved, which is what the routed pair leaves behind: the press
             // cell lets go and the hover cell takes the surface, exactly upstream's answer for a button the
@@ -421,6 +421,46 @@ public sealed class AstraAppBarTests
             // Upstream's hover foreground is the resting text colour, so this identity is the hover cell's own
             // writing rather than a leftover from the press.
             Assert.Same(Res("TextFillColorPrimaryBrush"), ((TextBlock)Part(button, "LabelText")).Foreground);
+        });
+    }
+
+    [Fact]
+    public void The_shared_host_is_active_before_a_synthetic_press()
+    {
+        _fixture.Run(() =>
+        {
+            var host = PixelHarness.HostWindow();
+            var other = new Window { Width = 120, Height = 80, ShowInTaskbar = false };
+            AppBarButton? button = null;
+            try
+            {
+                PixelHarness.ActivateHost();
+                PixelHarness.SettleFrames(2);
+                Assert.True(host.IsActive);
+
+                other.Show();
+                PixelHarness.SettleFrames(2);
+                Assert.False(host.IsActive, "the second window did not deactivate the shared host.");
+
+                button = Mount(new AppBarButton { Label = "save" }, 68, 64);
+                Assert.True(host.IsActive, "Mount left the shared host inactive, so native input teardown can cancel a synthetic press.");
+                RaiseMouse(button, UIElement.MouseDownEvent);
+                PixelHarness.SettleFrames(2);
+                Assert.True(button.IsPressed, "the active host lost the synthetic press.");
+                Assert.True(button.IsMouseCaptured, "the active host lost the button's capture.");
+            }
+            finally
+            {
+                if (button is not null)
+                {
+                    RaiseMouse(button, UIElement.MouseUpEvent);
+                    button.ReleaseMouseCapture();
+                }
+
+                other.Close();
+                PixelHarness.SettleFrames(2);
+                PixelHarness.ActivateHost();
+            }
         });
     }
 
@@ -549,7 +589,7 @@ public sealed class AstraAppBarTests
             RaiseMouse(button, UIElement.MouseDownEvent);
             RaiseMouse(button, UIElement.MouseUpEvent);
             button.ReleaseMouseCapture();
-            PixelHarness.Settle(200);
+            SettleBrushTransition(root, Res("AppBarButtonBackgroundPointerOver"));
 
             Assert.True(button.IsMouseOver, "the routed pair did not leave the pointer over the button.");
             Assert.Equal(ColorOf(Res("AppBarButtonBackgroundPointerOver")), ColorOf(root.Background));
@@ -986,6 +1026,13 @@ public sealed class AstraAppBarTests
     /// colour is the stable reading; object identity is asserted on rows and on properties that do not animate.
     /// </summary>
     private static Color ColorOf(Brush? brush) => Assert.IsType<SolidColorBrush>(brush).Color;
+
+    private static void SettleBrushTransition(Border target, Brush expected)
+    {
+        var color = ColorOf(expected);
+        for (var round = 0; round < 3 && ColorOf(target.Background) != color; round++)
+            Assert.True(PixelHarness.SettleFrames(10) > 0, "the render pump stalled before the brush transition could land.");
+    }
 
     private static ControlTemplate Template(Style style) =>
         (style.Setters.Cast<object>().OfType<Setter>()
