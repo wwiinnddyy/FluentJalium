@@ -18,7 +18,8 @@
 [CmdletBinding()]
 param(
     [ValidateSet('Debug', 'Release')] [string] $Configuration = 'Debug',
-    [switch] $SkipPalette
+    [switch] $SkipPalette,
+    [string] $WinUISourceRoot
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,7 +46,7 @@ function Invoke-Step([string] $title, [scriptblock] $body) {
 Push-Location $root
 try {
     Invoke-Step 'restore' { dotnet restore FluentJalium.slnx }
-    Invoke-Step "build ($Configuration)" { dotnet build FluentJalium.slnx -c $Configuration --no-restore }
+    Invoke-Step "build ($Configuration)" { dotnet build FluentJalium.slnx -c $Configuration --no-restore --maxcpucount:1 }
     Invoke-Step 'test suite (structure, resource keys, theme runtime)' {
         dotnet test tests/FluentJalium.Tests -c $Configuration --no-build --no-restore
     }
@@ -55,14 +56,16 @@ try {
     # resolves popup parts by name from the same window (docs/astra/ROADMAP.md, "#10 缺口②").
     # Restored on its own because the probe project is deliberately outside FluentJalium.slnx.
     Invoke-Step "build page pixel gate ($Configuration)" {
-        dotnet build tools/AstraPagePixels -c $Configuration
+        dotnet build tools/AstraPagePixels -c $Configuration --maxcpucount:1
     }
     Invoke-Step 'gallery page pixels (13 pages x light, dark, high contrast)' {
         & (Join-Path $root "tools\AstraPagePixels\bin\$Configuration\net10.0-windows\AstraPagePixels.exe")
     }
     if (-not $SkipPalette) {
         Write-Host '==> palette drift'
-        & (Join-Path $PSScriptRoot 'Sync-AstraPalette.ps1') -Check
+        $paletteArguments = @('-Check')
+        if ($WinUISourceRoot) { $paletteArguments += @('-SourceRoot', $WinUISourceRoot) }
+        & (Join-Path $PSScriptRoot 'Sync-AstraPalette.ps1') @paletteArguments
         if ($LASTEXITCODE -ne 0) { Write-Error 'Palette drift gate failed.' }
 
         # The inventory document is generated, so staleness is the failure mode and -Check is the assertion.

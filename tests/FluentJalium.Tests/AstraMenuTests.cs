@@ -239,8 +239,7 @@ public sealed class AstraMenuTests
     /// <summary>
     /// The row heights a flyout is made of, read off a realized stack instead of off a comment. An item is
     /// upstream's 38: the 11,8,11,9 padding around a 17-tall label is 34, and the 4,2,4,2 item margin adds the
-    /// rest - which is why the style carries a 38 floor rather than the 32 row upstream names, because
-    /// 26.10.9 measures the item itself and 32 would squeeze that label to 13 (spike/FlyoutGhostProbe).
+    /// rest. 26.11 measures ItemHeight plus the style padding (49), so the style needs a 38 ceiling as well as its floor.
     /// The separator is upstream's 3, and that one needs the assertion more than the item does: left alone the
     /// runtime measures this type 9 tall, and only a Height reaching the element brings it back to the rule
     /// plus its own 1,1 padding. spike/VisualQA/out/flyout-400x356-168.png is the same flyout's own window

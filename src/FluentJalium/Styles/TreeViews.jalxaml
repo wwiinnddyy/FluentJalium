@@ -26,7 +26,7 @@
              too, at 5 roots and at 50. -->
         <ScrollViewer Name="ScrollViewer" Focusable="False" Padding="{TemplateBinding Padding}"
                       HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
-                      IsOverlayScrollBarEnabled="True">
+                      IsOverlayScrollBarEnabled="True" CanContentScroll="True">
           <ItemsPresenter Name="ItemsPresenter" />
         </ScrollViewer>
       </Border>

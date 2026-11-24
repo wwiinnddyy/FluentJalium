@@ -17,7 +17,7 @@ What this CANNOT see is a limitation stated without the marker anywhere - "we do
 words is invisible here, so the count is a floor on candour, not a proof of completeness.
 Categorised summaries live in `ROADMAP.md`.
 
-1034 lines collected from 57 sections across 48 documents.
+1039 lines collected from 57 sections across 50 documents.
 
 ## adaptation/00-jalium-theme-capabilities.md - 6 lines
 
@@ -1101,7 +1101,16 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/window-shell.md:136` - 6. `TitleBarStyleKey`（按键解析那条路）未测，只测了 `CustomTitleBarStyle`。
 - `audits/window-shell.md:137` - 7. 标题栏与内容区在窗口内的层序/占位关系未审计（`IsShowTitleBar=false` 时内容是否顶上未测）。
 
-## ROADMAP.md - 185 lines
+## jalium-26.11.md - 1 lines
+
+- `jalium-26.11.md:245` - 继续单独检查。**Known Gap：原始 `status Light` 异常帧未捕获，所以历史 #90 不据本次修复宣称完全结清。**
+
+## materials.md - 2 lines
+
+- `materials.md:59` - - **Known Gap：`FluentNavigationView` 当前仍有一层不透明根底。** 模板写死
+- `materials.md:70` - | 视觉 | 未做逐像素材质对照，也不声称卡片或设置窗已达到上游材质外观；实际合成仍是 `ROADMAP.md` C5 的 Known Gap |
+
+## ROADMAP.md - 187 lines
 
 - `ROADMAP.md:103` - 分级决定是否允许纯模板，以及 `Known Gaps` 怎么写。
 - `ROADMAP.md:118` - 静止尺寸（栏 12、拇指 8）已经与上游一致并有断言，箭头静止可见与全部悬停/展开态进 Known Gaps。
@@ -1117,190 +1126,192 @@ Categorised summaries live in `ROADMAP.md`.
 - `ROADMAP.md:1575` - 不用相邻证据结清）；变换支点归属未量（Known Gap 6）。
 - `ROADMAP.md:1590` - 所以本层一个 margin 都不抄——不是忘了抄，是没有任何一个能代表通用分隔线（Known Gap 3）。
 - `ROADMAP.md:1737` - 仍欠（Known Gaps，全量在 `audits/info-badge.md` §6）：`IconSource` 面的公开 API 偏离；
-- `ROADMAP.md:2825` - - **`CaptionFontSize`：Known Gap，无载体**——**这条的理由在第八轮被量翻了，判断留着、理由换掉**，原文保留在这里以免
-- `ROADMAP.md:2828` - 没有可断的活行，写进 Known Gaps，不硬造消费点。**别名层这条杠杆只吃 Brush 形名字；字号/Thickness 等没有框架按名
-- `ROADMAP.md:2882` - "名字撞车不是钩子"，进 Known Gaps。**下一轮做这个判别，本轮不发。**
-- `ROADMAP.md:3101` - ③ `TextDisabled` / `TextOnAccent` 仍无读者、`CaptionFontSize` 仍是 Known Gap，本轮不替它们改判。
-- `ROADMAP.md:3412` - gap 表里最后一个名字。目标给它写的预判是"无 `Double` 载体 → Known Gap"，第三轮那句"别名层这条杠杆只吃 Brush 形名字；
-- `ROADMAP.md:3580` - Known Gaps。
-- `ROADMAP.md:3714` - - **字族偏差没动（Known Gap #75，仍未闭合）**：这台宿主投影的是 `Microsoft YaHei UI`，上游的排印是 Segoe UI Variable 一族。本批刻意把三个
-- `ROADMAP.md:3784` - 说明不是"没重新渲染"；③**选中的那一块在禁用态一点没变暗**——上游的禁用日历会把选中填充压下去（这条按 Known Gap 记，#76 未修）。
-- `ROADMAP.md:3853` - **不声称**：① E 那一类外部焦点变化在真实闸口里既造不出也排不掉（Known Gap #47）——本批只做到"我们这条子菜单测点不再依赖它"。
-- `ROADMAP.md:3984` - **两条留着没删的等待，都是量出来该留的（Known Gap #80）**：箭头的 `Data` 是动画插值，`NotEqual(resting, …)` 是"经过渲染时间"的
+- `ROADMAP.md:2826` - - **`CaptionFontSize`：Known Gap，无载体**——**这条的理由在第八轮被量翻了，判断留着、理由换掉**，原文保留在这里以免
+- `ROADMAP.md:2829` - 没有可断的活行，写进 Known Gaps，不硬造消费点。**别名层这条杠杆只吃 Brush 形名字；字号/Thickness 等没有框架按名
+- `ROADMAP.md:2883` - "名字撞车不是钩子"，进 Known Gaps。**下一轮做这个判别，本轮不发。**
+- `ROADMAP.md:3102` - ③ `TextDisabled` / `TextOnAccent` 仍无读者、`CaptionFontSize` 仍是 Known Gap，本轮不替它们改判。
+- `ROADMAP.md:3413` - gap 表里最后一个名字。目标给它写的预判是"无 `Double` 载体 → Known Gap"，第三轮那句"别名层这条杠杆只吃 Brush 形名字；
+- `ROADMAP.md:3581` - Known Gaps。
+- `ROADMAP.md:3715` - - **字族偏差没动（Known Gap #75，仍未闭合）**：这台宿主投影的是 `Microsoft YaHei UI`，上游的排印是 Segoe UI Variable 一族。本批刻意把三个
+- `ROADMAP.md:3785` - 说明不是"没重新渲染"；③**选中的那一块在禁用态一点没变暗**——上游的禁用日历会把选中填充压下去（这条按 Known Gap 记，#76 未修）。
+- `ROADMAP.md:3854` - **不声称**：① E 那一类外部焦点变化在真实闸口里既造不出也排不掉（Known Gap #47）——本批只做到"我们这条子菜单测点不再依赖它"。
+- `ROADMAP.md:3985` - **两条留着没删的等待，都是量出来该留的（Known Gap #80）**：箭头的 `Data` 是动画插值，`NotEqual(resting, …)` 是"经过渲染时间"的
 ### 非主张与 Known Gap（余账另立 #82）
 
-- `ROADMAP.md:4066` - - **平台那一半仍未落地**：八个 `GetSysColor` 值没有一个等于框架答出来的值（`#A0A0A0` 对 `#F5F5F7`、
-- `ROADMAP.md:4067` - `#0078D4` 对品牌绿 `#1E793F`、`#000000` 对 `#1C1C1E`），也就是这个运行时在这台机器上根本不读平台。
-- `ROADMAP.md:4068` - "高对比最终给用户看什么颜色"依旧不主张。且 Win32 那列里 `COLOR_WINDOW` 与 `COLOR_WINDOWTEXT` 都答 `#000000`，
-- `ROADMAP.md:4069` - 即使换成 P/Invoke 也不是能照抄的答案——这条正是 #82 要判的岔路。
-- `ROADMAP.md:4070` - - 本机 high contrast 是关的：`GetSystemMetrics(SM_HIGCONTRASTMODE) = 0x1E`，bit 0 清。
-- `ROADMAP.md:4071` - `SystemParametersInfo(SPI_GETHIGHCONTRAST)` 必须 `uiParam = 0`，传 `cbSize` 会 `ok=False err=87`——
-- `ROADMAP.md:4072` - 第一次读数就是被这个仪器错误带偏的（三条 SPI 变体一起打，才看清哪个参数是对的）。
-- `ROADMAP.md:4073` - - 高对比一档**没有任何像素证据**：逐页像素闸只跑 Light/Dark 两档。本批四类证据里"视觉"这一格是空的，
-- `ROADMAP.md:4074` - 构建/行为两格有读数（见下）。
+- `ROADMAP.md:4067` - - **平台那一半仍未落地**：八个 `GetSysColor` 值没有一个等于框架答出来的值（`#A0A0A0` 对 `#F5F5F7`、
+- `ROADMAP.md:4068` - `#0078D4` 对品牌绿 `#1E793F`、`#000000` 对 `#1C1C1E`），也就是这个运行时在这台机器上根本不读平台。
+- `ROADMAP.md:4069` - "高对比最终给用户看什么颜色"依旧不主张。且 Win32 那列里 `COLOR_WINDOW` 与 `COLOR_WINDOWTEXT` 都答 `#000000`，
+- `ROADMAP.md:4070` - 即使换成 P/Invoke 也不是能照抄的答案——这条正是 #82 要判的岔路。
+- `ROADMAP.md:4071` - - 本机 high contrast 是关的：`GetSystemMetrics(SM_HIGCONTRASTMODE) = 0x1E`，bit 0 清。
+- `ROADMAP.md:4072` - `SystemParametersInfo(SPI_GETHIGHCONTRAST)` 必须 `uiParam = 0`，传 `cbSize` 会 `ok=False err=87`——
+- `ROADMAP.md:4073` - 第一次读数就是被这个仪器错误带偏的（三条 SPI 变体一起打，才看清哪个参数是对的）。
+- `ROADMAP.md:4074` - - 高对比一档**没有任何像素证据**：逐页像素闸只跑 Light/Dark 两档。本批四类证据里"视觉"这一格是空的，
+- `ROADMAP.md:4075` - 构建/行为两格有读数（见下）。
 ### #83（目标项 7）：Known Gaps 全集落成一个能闸口的文档——发行时 45 篇里 46 个小节、791 行，全部生成（2026-09-23）
 
-- `ROADMAP.md:4177` - 纪律那句"做不到就写进 Known Gaps，不许用相邻证据替代"此前**没有可核对的总量**：非主张散在 45 篇文档里，
-- `ROADMAP.md:4178` - 谁也没法一次看全，也没人知道新批次有没有偷偷不写。这一批把它变成一份生成的清单加两道闸。
-- `ROADMAP.md:4182` - | 位置 | 干什么 | 为什么是这个形状 |
-- `ROADMAP.md:4184` - | `tools/Report-AstraKnownGaps.ps1` | 走 `docs/astra/**/*.md`，收两类行：标题带 `Known Gap` 的小节里的**每一行**，以及任何自带该标记的散文行；每行截到 200 字符并带 `file:line`；尾部 `canonical-lines` + sha256 | 与 `keys.md` 同一套哲学：文档是生成的，**过期就是缺陷...
-- `ROADMAP.md:4185` - | `docs/astra/audits/known-gaps.md` | 当前树生成读数：831 行、46 篇、48 个小节（本批发行时 791 行/46 节/45 篇；行数跟着树走不跟着批次走，后面每批的坦白都往里加） | 一次跑出的全集，不是抽样 |
-- `ROADMAP.md:4186` - | `tools/Test-AstraGates.ps1` 新步 `==> known gap inventory` | `-Check` | 放在 `-SkipPalette` 之外：它读的是文档，不是调色板 |
-- `ROADMAP.md:4187` - | `AstraGateTests.The_known_gap_inventory_covers_every_document_that_states_one` | 双向比文件集：哪篇声明了缺口而清单没它，哪篇清单里有但它已不再声明 | 测点用**自己的解析器**交叉读，不等脚本跑；`-Check` 看逐字形状，测点看覆盖面，两件事不互推 |
-- `ROADMAP.md:4191` - 1. **按标记数行 → 文档不可读。** 第一版每个标记一行、每行带整条原文。`ROADMAP.md:264` 那个阶段表的单元格是一行
-- `ROADMAP.md:4192` - 15,000 字符、内含 3 个标记的段落，于是整段被抄三遍，产出 130 KB。改成"每个文档行一条 + 截断 + 同行多标记打
-- `ROADMAP.md:4193` - `[xN]` 角标"——角标在第 2 条改成按小节收行之后没有对象了（小节里的条目本来不带标记），随之去掉。
-- `ROADMAP.md:4194` - 2. **只索引标记行 → 退化成指针表。** 45 篇里的 `## 5. Known Gaps` 小节**条目本身不带标记**（例：`audits/divider.md`
-- `ROADMAP.md:4195` - 全文只有标题那一次），按标记行收就只收到 96 个"指向小节的句子"，那不是全集。改成按小节收行才是"Known Gaps 全集"，
-- `ROADMAP.md:4196` - 行内保留小节名做分组。
-- `ROADMAP.md:4197` - 3. **机械分类被自己的读数否掉。** 试过用关键词把行分六桶（硬件输入／判据看不见／运行时不承载／上游无控件／
-- `ROADMAP.md:4198` - 环境不可观测／仍欠的活），解析到 683 行，其中 **495 行落进"其他"**——这个分布不足以出分类表，所以账本里没有
-- `ROADMAP.md:4199` - 机械分类，分类留给读的人。别下次再凭感觉重做一遍：先跑分布，再决定要不要出表。
-- `ROADMAP.md:4200` - 4. **两条跨 runtime 的坑，都会造成假结论。** (a) 脚本里一个非 ASCII 字符（省略号 `…`）让 Windows PowerShell 5.1
-- `ROADMAP.md:4201` - 把整段报成"缺少 `}`"——纯字符串位置也能引爆解析器，工具脚本保持 ASCII；(b) `String.Contains(string,
-- `ROADMAP.md:4202` - StringComparison)` 在 5.1（.NET Framework）根本不存在，只有 `IndexOf(..., Ordinal) -ge 0`。测试侧还有一条：
-- `ROADMAP.md:4203` - 生成的文档是 CRLF，.NET 的 multiline `$` 只绑 `\n`，第一次跑出的是**假红**（`stating=45 listed=0`），
-- `ROADMAP.md:4204` - 错在读法不在断言——先归一化换行再匹配。
-- `ROADMAP.md:4205` - 5. **记账的那一节自己也在账上。** 本节的标题带 `Known Gap`，按第 2 条的判据它就是一个 Known Gaps 小节，所以它的
-- `ROADMAP.md:4206` - 每一行都进清单：把这一节写完，行数从 776 涨到 808，小节从 45 涨到 46；补上这一条，又涨到 813。这不是 bug（清单要
-- `ROADMAP.md:4207` - 的就是"每一句坦白都能追到 `file:line`"，本节也是坦白），但它让"清单里写着多少行"变成一个自指主张。处置：先落内容、
-- `ROADMAP.md:4208` - 跑生成器，再把标题与表里的数改成**最后一次生成读到的那个**，然后重跑——改字符不改行数，所以第二次生成即不动点。
-- `ROADMAP.md:4209` - 自指的代价写在这里，不靠"反正下次会重算"糊过去。本节这几处数字是**当次生成的读数**，之后每批补进账本的标记都会把总数往上抬；
-- `ROADMAP.md:4210` - 要此刻的数就读 `known-gaps.md` 第一行，不必回头改这里。
-- `ROADMAP.md:4211` - 6. **第一版清单自己不好读。** 跑绿之后回头看产物，两处结构错：(a) 每个 Known Gaps 小节的标题既成了分组标签又占一行，
-- `ROADMAP.md:4212` - 46 个小节因此各多一条形如 "file:line -## 5. Known Gaps" 的行，把"行数"这个主张虚涨了 46；(b) 自带标记的行与破折号
-- `ROADMAP.md:4213` - 粘在一起（":544 -于是…"），小节内行却带一个空格（"- 1. CommandBar…"），同一份表里两种形状。改成标题一律是结构
-- `ROADMAP.md:4214` - 不是行、行统一 "file:line - 文本"。判据：先确认 46 这个数正好等于小节数，再动手——"看起来重复"要有计数支撑。
-- `ROADMAP.md:4218` - - `missing` 腿：往一篇本来不带标记的文档（`adaptation/02-render-ceiling.md`）追一行含标记的散文 →
-- `ROADMAP.md:4219` - 测点红在"Documents state a Known Gap but the inventory does not carry them"。
-- `ROADMAP.md:4220` - - `stale` 腿：把 `audits/divider.md` 唯一那条 `## 6. Known Gaps（不声称清单）` 标题改成 `Deferred items` →
-- `ROADMAP.md:4221` - 测点红在另一侧"the inventory lists documents that no longer state one"。
-- `ROADMAP.md:4222` - - 两处都 `git checkout --` 原地还原，还原后同一条测点绿（五次跑 base / m1 / missing / stale / restored 都在
-- `ROADMAP.md:4223` - `spike/SystemColorProbe/gap-teeth-*.log`）。
-- `ROADMAP.md:4224` - - `m1` 那一次绿，**不是牙齿**：我第一次往一篇本来就在清单里的文档追了一行标记，测点不动——它比的是**文件集**，
-- `ROADMAP.md:4225` - 同一篇里多一行少一行它看不见。所以这条测点真正挡的是"没登记就新增/删掉一篇"，逐字形状的过期是 `-Check` 那一半的活，
-- `ROADMAP.md:4226` - 两者不互推（这条分工本来就写在交付表里，m1 是它的实证）。
-- `ROADMAP.md:4227` - - 去重之后两条腿的结论仍然成立：`missing` 腿追的是**行**，`stale` 腿改的是**标题**——标题虽然不再成行，但它带着标记
-- `ROADMAP.md:4228` - 就仍把小节撑开，小节里的条目行照收。所以这份清单的"覆盖面"主张不靠"每个小节自己占一行"，去重只去掉重复，不去掉读者。
-- `ROADMAP.md:4232` - `powershell -NoProfile -ExecutionPolicy Bypass -File tools/Test-AstraGates.ps1 -Configuration Debug`，
-- `ROADMAP.md:4233` - 日志 `spike/SystemColorProbe/gate-83c.log`，**退出码 0**：
-- `ROADMAP.md:4235` - | 步 | 读数 |
-- `ROADMAP.md:4237` - | restore / build (Debug) | 已成功生成，0 个警告 0 个错误 |
-- `ROADMAP.md:4238` - | test suite (structure, resource keys, theme runtime) | 失败 0，通过 1575，已跳过 0，总计 1575 |
-- `ROADMAP.md:4239` - | gallery page pixels (13 pages x light, dark, high contrast) | `PASS 13 pages x 3 variants, 0 offender(s)` |
-- `ROADMAP.md:4240` - | palette drift | Light / Dark 各 83 源色 101 刷 `checked=True`；HighContrast 101 映射 + 3 条上游键因调色板无对应按住 |
-- `ROADMAP.md:4241` - | public resource key inventory | `keys.md is current: 1312 canonical lines.` |
-- `ROADMAP.md:4242` - | known gap inventory | `known-gaps.md is current: 788 canonical lines.` |
-- `ROADMAP.md:4244` - 这次跑的就是终态树。之后的改动只有本节自己的文字（订正第 1、6 条的措辞与行数主张），而它是这份清单要数的文档之一，
-- `ROADMAP.md:4245` - 所以行数会再动一次：按第 5 条的不动点程序重生成并改数字，然后单独复跑三份清单的 `-Check` 与那条测点
-- `ROADMAP.md:4246` - （`spike/SystemColorProbe/gate-83d-docs.log`）——纯文字不改代码，测试装配用的还是 gate-83c 那次构建的二进制。
-- `ROADMAP.md:4248` - 四类证据本批只动两类：**行为**（那条新测点与两套清单的 `-Check`）与**文档**。视觉侧没有新主张，页级像素那一行只是
-- `ROADMAP.md:4249` - 继续全绿；硬件输入侧本批不声称。
-- `ROADMAP.md:4253` - - **791 行不等于 791 个缺陷。** 一条缺陷在小节里可以占多行（表格行 + 续行），一行也可以只是散文引用；
-- `ROADMAP.md:4254` - 这份文档的强度是"每一句坦白都能被追到 `file:line`，且没人在不登记的情况下删掉一条"。
-- `ROADMAP.md:4255` - - **看不见没写标记的坦白。** 用别的词说的限制（"这条我们不主张"）不进这份账，所以它是**坦白总量的地板**，
-- `ROADMAP.md:4256` - 不是完备性证明——这句话也印在生成文档的抬头里。
-- `ROADMAP.md:4257` - - 本批零产品代码：`src/` 一行没动，测试总数 1574 → 1575，调色板与 `keys.md` 都不受影响。
-- `ROADMAP.md:4261` - 一句总账：WinUI 3 外观的复刻面已经全部走完九步出口；剩下的账只有两种——**量不到的**（带标记记进 Known Gaps，
-- `ROADMAP.md:4273` - | Known Gaps 全集 | 行数以 `docs/astra/audits/known-gaps.md` **第一行**为准——这里刻意不留一个写死的数：本节自己就在清单要数的目录里，写下的任何数都会因"写下它"而失真（#83 纠正 5） | `tools/Report-AstraKnownGaps.ps1 -Check`。这里刻意不钉死数字：理由见 #83 纠正 5 与 6——本节就在这份...
-- `ROADMAP.md:4289` - `audits/motion.md:86` 的 Known Gap 3 已改写成带 `file:line` 的结论，并由一条测点钉住
-- `ROADMAP.md:4303` - 接了线但静止时没露过一个像素，那两处的界限按 Known Gap 记着，没算进"已量到"。整条管道在这批之上的全绿读数是
+- `ROADMAP.md:4178` - 纪律那句"做不到就写进 Known Gaps，不许用相邻证据替代"此前**没有可核对的总量**：非主张散在 45 篇文档里，
+- `ROADMAP.md:4179` - 谁也没法一次看全，也没人知道新批次有没有偷偷不写。这一批把它变成一份生成的清单加两道闸。
+- `ROADMAP.md:4183` - | 位置 | 干什么 | 为什么是这个形状 |
+- `ROADMAP.md:4185` - | `tools/Report-AstraKnownGaps.ps1` | 走 `docs/astra/**/*.md`，收两类行：标题带 `Known Gap` 的小节里的**每一行**，以及任何自带该标记的散文行；每行截到 200 字符并带 `file:line`；尾部 `canonical-lines` + sha256 | 与 `keys.md` 同一套哲学：文档是生成的，**过期就是缺陷...
+- `ROADMAP.md:4186` - | `docs/astra/audits/known-gaps.md` | 当前树生成读数：831 行、46 篇、48 个小节（本批发行时 791 行/46 节/45 篇；行数跟着树走不跟着批次走，后面每批的坦白都往里加） | 一次跑出的全集，不是抽样 |
+- `ROADMAP.md:4187` - | `tools/Test-AstraGates.ps1` 新步 `==> known gap inventory` | `-Check` | 放在 `-SkipPalette` 之外：它读的是文档，不是调色板 |
+- `ROADMAP.md:4188` - | `AstraGateTests.The_known_gap_inventory_covers_every_document_that_states_one` | 双向比文件集：哪篇声明了缺口而清单没它，哪篇清单里有但它已不再声明 | 测点用**自己的解析器**交叉读，不等脚本跑；`-Check` 看逐字形状，测点看覆盖面，两件事不互推 |
+- `ROADMAP.md:4192` - 1. **按标记数行 → 文档不可读。** 第一版每个标记一行、每行带整条原文。`ROADMAP.md:264` 那个阶段表的单元格是一行
+- `ROADMAP.md:4193` - 15,000 字符、内含 3 个标记的段落，于是整段被抄三遍，产出 130 KB。改成"每个文档行一条 + 截断 + 同行多标记打
+- `ROADMAP.md:4194` - `[xN]` 角标"——角标在第 2 条改成按小节收行之后没有对象了（小节里的条目本来不带标记），随之去掉。
+- `ROADMAP.md:4195` - 2. **只索引标记行 → 退化成指针表。** 45 篇里的 `## 5. Known Gaps` 小节**条目本身不带标记**（例：`audits/divider.md`
+- `ROADMAP.md:4196` - 全文只有标题那一次），按标记行收就只收到 96 个"指向小节的句子"，那不是全集。改成按小节收行才是"Known Gaps 全集"，
+- `ROADMAP.md:4197` - 行内保留小节名做分组。
+- `ROADMAP.md:4198` - 3. **机械分类被自己的读数否掉。** 试过用关键词把行分六桶（硬件输入／判据看不见／运行时不承载／上游无控件／
+- `ROADMAP.md:4199` - 环境不可观测／仍欠的活），解析到 683 行，其中 **495 行落进"其他"**——这个分布不足以出分类表，所以账本里没有
+- `ROADMAP.md:4200` - 机械分类，分类留给读的人。别下次再凭感觉重做一遍：先跑分布，再决定要不要出表。
+- `ROADMAP.md:4201` - 4. **两条跨 runtime 的坑，都会造成假结论。** (a) 脚本里一个非 ASCII 字符（省略号 `…`）让 Windows PowerShell 5.1
+- `ROADMAP.md:4202` - 把整段报成"缺少 `}`"——纯字符串位置也能引爆解析器，工具脚本保持 ASCII；(b) `String.Contains(string,
+- `ROADMAP.md:4203` - StringComparison)` 在 5.1（.NET Framework）根本不存在，只有 `IndexOf(..., Ordinal) -ge 0`。测试侧还有一条：
+- `ROADMAP.md:4204` - 生成的文档是 CRLF，.NET 的 multiline `$` 只绑 `\n`，第一次跑出的是**假红**（`stating=45 listed=0`），
+- `ROADMAP.md:4205` - 错在读法不在断言——先归一化换行再匹配。
+- `ROADMAP.md:4206` - 5. **记账的那一节自己也在账上。** 本节的标题带 `Known Gap`，按第 2 条的判据它就是一个 Known Gaps 小节，所以它的
+- `ROADMAP.md:4207` - 每一行都进清单：把这一节写完，行数从 776 涨到 808，小节从 45 涨到 46；补上这一条，又涨到 813。这不是 bug（清单要
+- `ROADMAP.md:4208` - 的就是"每一句坦白都能追到 `file:line`"，本节也是坦白），但它让"清单里写着多少行"变成一个自指主张。处置：先落内容、
+- `ROADMAP.md:4209` - 跑生成器，再把标题与表里的数改成**最后一次生成读到的那个**，然后重跑——改字符不改行数，所以第二次生成即不动点。
+- `ROADMAP.md:4210` - 自指的代价写在这里，不靠"反正下次会重算"糊过去。本节这几处数字是**当次生成的读数**，之后每批补进账本的标记都会把总数往上抬；
+- `ROADMAP.md:4211` - 要此刻的数就读 `known-gaps.md` 第一行，不必回头改这里。
+- `ROADMAP.md:4212` - 6. **第一版清单自己不好读。** 跑绿之后回头看产物，两处结构错：(a) 每个 Known Gaps 小节的标题既成了分组标签又占一行，
+- `ROADMAP.md:4213` - 46 个小节因此各多一条形如 "file:line -## 5. Known Gaps" 的行，把"行数"这个主张虚涨了 46；(b) 自带标记的行与破折号
+- `ROADMAP.md:4214` - 粘在一起（":544 -于是…"），小节内行却带一个空格（"- 1. CommandBar…"），同一份表里两种形状。改成标题一律是结构
+- `ROADMAP.md:4215` - 不是行、行统一 "file:line - 文本"。判据：先确认 46 这个数正好等于小节数，再动手——"看起来重复"要有计数支撑。
+- `ROADMAP.md:4219` - - `missing` 腿：往一篇本来不带标记的文档（`adaptation/02-render-ceiling.md`）追一行含标记的散文 →
+- `ROADMAP.md:4220` - 测点红在"Documents state a Known Gap but the inventory does not carry them"。
+- `ROADMAP.md:4221` - - `stale` 腿：把 `audits/divider.md` 唯一那条 `## 6. Known Gaps（不声称清单）` 标题改成 `Deferred items` →
+- `ROADMAP.md:4222` - 测点红在另一侧"the inventory lists documents that no longer state one"。
+- `ROADMAP.md:4223` - - 两处都 `git checkout --` 原地还原，还原后同一条测点绿（五次跑 base / m1 / missing / stale / restored 都在
+- `ROADMAP.md:4224` - `spike/SystemColorProbe/gap-teeth-*.log`）。
+- `ROADMAP.md:4225` - - `m1` 那一次绿，**不是牙齿**：我第一次往一篇本来就在清单里的文档追了一行标记，测点不动——它比的是**文件集**，
+- `ROADMAP.md:4226` - 同一篇里多一行少一行它看不见。所以这条测点真正挡的是"没登记就新增/删掉一篇"，逐字形状的过期是 `-Check` 那一半的活，
+- `ROADMAP.md:4227` - 两者不互推（这条分工本来就写在交付表里，m1 是它的实证）。
+- `ROADMAP.md:4228` - - 去重之后两条腿的结论仍然成立：`missing` 腿追的是**行**，`stale` 腿改的是**标题**——标题虽然不再成行，但它带着标记
+- `ROADMAP.md:4229` - 就仍把小节撑开，小节里的条目行照收。所以这份清单的"覆盖面"主张不靠"每个小节自己占一行"，去重只去掉重复，不去掉读者。
+- `ROADMAP.md:4233` - `powershell -NoProfile -ExecutionPolicy Bypass -File tools/Test-AstraGates.ps1 -Configuration Debug`，
+- `ROADMAP.md:4234` - 日志 `spike/SystemColorProbe/gate-83c.log`，**退出码 0**：
+- `ROADMAP.md:4236` - | 步 | 读数 |
+- `ROADMAP.md:4238` - | restore / build (Debug) | 已成功生成，0 个警告 0 个错误 |
+- `ROADMAP.md:4239` - | test suite (structure, resource keys, theme runtime) | 失败 0，通过 1575，已跳过 0，总计 1575 |
+- `ROADMAP.md:4240` - | gallery page pixels (13 pages x light, dark, high contrast) | `PASS 13 pages x 3 variants, 0 offender(s)` |
+- `ROADMAP.md:4241` - | palette drift | Light / Dark 各 83 源色 101 刷 `checked=True`；HighContrast 101 映射 + 3 条上游键因调色板无对应按住 |
+- `ROADMAP.md:4242` - | public resource key inventory | `keys.md is current: 1312 canonical lines.` |
+- `ROADMAP.md:4243` - | known gap inventory | `known-gaps.md is current: 788 canonical lines.` |
+- `ROADMAP.md:4245` - 这次跑的就是终态树。之后的改动只有本节自己的文字（订正第 1、6 条的措辞与行数主张），而它是这份清单要数的文档之一，
+- `ROADMAP.md:4246` - 所以行数会再动一次：按第 5 条的不动点程序重生成并改数字，然后单独复跑三份清单的 `-Check` 与那条测点
+- `ROADMAP.md:4247` - （`spike/SystemColorProbe/gate-83d-docs.log`）——纯文字不改代码，测试装配用的还是 gate-83c 那次构建的二进制。
+- `ROADMAP.md:4249` - 四类证据本批只动两类：**行为**（那条新测点与两套清单的 `-Check`）与**文档**。视觉侧没有新主张，页级像素那一行只是
+- `ROADMAP.md:4250` - 继续全绿；硬件输入侧本批不声称。
+- `ROADMAP.md:4254` - - **791 行不等于 791 个缺陷。** 一条缺陷在小节里可以占多行（表格行 + 续行），一行也可以只是散文引用；
+- `ROADMAP.md:4255` - 这份文档的强度是"每一句坦白都能被追到 `file:line`，且没人在不登记的情况下删掉一条"。
+- `ROADMAP.md:4256` - - **看不见没写标记的坦白。** 用别的词说的限制（"这条我们不主张"）不进这份账，所以它是**坦白总量的地板**，
+- `ROADMAP.md:4257` - 不是完备性证明——这句话也印在生成文档的抬头里。
+- `ROADMAP.md:4258` - - 本批零产品代码：`src/` 一行没动，测试总数 1574 → 1575，调色板与 `keys.md` 都不受影响。
+- `ROADMAP.md:4262` - 一句总账：WinUI 3 外观的复刻面已经全部走完九步出口；剩下的账只有两种——**量不到的**（带标记记进 Known Gaps，
+- `ROADMAP.md:4274` - | Known Gaps 全集 | 行数以 `docs/astra/audits/known-gaps.md` **第一行**为准——这里刻意不留一个写死的数：本节自己就在清单要数的目录里，写下的任何数都会因"写下它"而失真（#83 纠正 5） | `tools/Report-AstraKnownGaps.ps1 -Check`。这里刻意不钉死数字：理由见 #83 纠正 5 与 6——本节就在这份...
+- `ROADMAP.md:4290` - `audits/motion.md:86` 的 Known Gap 3 已改写成带 `file:line` 的结论，并由一条测点钉住
+- `ROADMAP.md:4304` - 接了线但静止时没露过一个像素，那两处的界限按 Known Gap 记着，没算进"已量到"。整条管道在这批之上的全绿读数是
 ### 这一节自己的 Known Gap
 
-- `ROADMAP.md:4308` - "一比一复刻"的**目视**那一半没有替身：三档像素闸判的是"我们的令牌上了屏、框架强调绿没上屏、上游占位符没上屏"，
-- `ROADMAP.md:4309` - 不判"与 WinUI 的截图是否一致"——那要一台装着 WinUI Gallery 的机器。这条按 Known Gap 记，不用"三档全绿"顶替它。
-- `ROADMAP.md:4329` - 3. **两处旧话改写**：`audits/motion.md` Known Gap 3 里"上游也未证"换成带 `file:line` 的结论；
-- `ROADMAP.md:4414` - - **不声称**：① 这条归因没做成常驻测点——没有测点会因"环又开始让槽内飘"而红，详见 06 那节的 Known Gap；
+- `ROADMAP.md:4309` - "一比一复刻"的**目视**那一半没有替身：三档像素闸判的是"我们的令牌上了屏、框架强调绿没上屏、上游占位符没上屏"，
+- `ROADMAP.md:4310` - 不判"与 WinUI 的截图是否一致"——那要一台装着 WinUI Gallery 的机器。这条按 Known Gap 记，不用"三档全绿"顶替它。
+- `ROADMAP.md:4330` - 3. **两处旧话改写**：`audits/motion.md` Known Gap 3 里"上游也未证"换成带 `file:line` 的结论；
+- `ROADMAP.md:4415` - - **不声称**：① 这条归因没做成常驻测点——没有测点会因"环又开始让槽内飘"而红，详见 06 那节的 Known Gap；
 ### Known Gap（这条做不到，不写进断言）
 
-- `ROADMAP.md:4467` - "删掉整行就该看见"这种断言在这三行上做不出来——回落到同一个对象，任何树上读数与像素读数都分不开。
-- `ROADMAP.md:4468` - 因此这三行只声称"行指着谁、那个值确实落在部件上"（改指 A/B 证），不声称"少了它部件就没墨/会变色"；
-- `ROADMAP.md:4469` - 是否**真的印出墨**照旧归 #50。已记在 `audits/foreground.md` 7.2 第 2b 条，`audits/known-gaps.md` 随树生成。
-- `ROADMAP.md:4477` - - **视觉**：本批零新增像素断言——理由就是上面那条 Known Gap 与 #50（文本字形拿不到墨）。
+- `ROADMAP.md:4468` - "删掉整行就该看见"这种断言在这三行上做不出来——回落到同一个对象，任何树上读数与像素读数都分不开。
+- `ROADMAP.md:4469` - 因此这三行只声称"行指着谁、那个值确实落在部件上"（改指 A/B 证），不声称"少了它部件就没墨/会变色"；
+- `ROADMAP.md:4470` - 是否**真的印出墨**照旧归 #50。已记在 `audits/foreground.md` 7.2 第 2b 条，`audits/known-gaps.md` 随树生成。
+- `ROADMAP.md:4478` - - **视觉**：本批零新增像素断言——理由就是上面那条 Known Gap 与 #50（文本字形拿不到墨）。
 ### Known Gap
 
-- `ROADMAP.md:4530` - 1. 模板触发器里的三条禁用前景格（`CheckBoxForegroundUncheckedDisabled` 与同组两条 `…Disabled`）今天改不动像素：
-- `ROADMAP.md:4531` - 单独重写它们不生效，上游会生效。修法候选已量到证据（把该行提到 `Style.Triggers` 就压得过），登记成 #89，
-- `ROADMAP.md:4532` - 本批不动产品标记。`TabView.jalxaml:38`、`:71` 同住在模板触发器，但**没量**，不许按第 2 条外推。
-- `ROADMAP.md:4533` - 2. 普查里另有几条**值不可判**的：四行 `InfoBar*SeverityIconForeground` 全指 `TextFillColorInverseBrush`，
-- `ROADMAP.md:4534` - `CheckBoxForegroundChecked` 与 `…Indeterminate` 同指 `TextFillColorPrimaryBrush`。读数只能证明"这支刷到了"，
-- `ROADMAP.md:4535` - 不能证明"是哪一格写的"，所以这几条不出事实（同 2b 的规则）。
-- `ROADMAP.md:4536` - 3. 13 条"无指针 × 无读者"的格子逐条处置在 `audits/foreground.md` 7.6e：本批量了 1 条（另有 3 条同类事实），
-- `ROADMAP.md:4537` - 4 条按"值不可判"出不了事实，2 条 TabView 的选中行**删行就看得见**却没做（那是一批之后的第一批），
-- `ROADMAP.md:4538` - 2 条 TabView 禁用行按 7.6c 预测同判据但**没量**，2 条 InfoBar 严重度行与既有读数同实例。
-- `ROADMAP.md:4539` - hover / pressed 行照旧归真指针通路（#13）。
-- `ROADMAP.md:4540` - 4. 这些前景是否**真的印出墨**照旧不在断言里（#50）。
-- `ROADMAP.md:4550` - - **视觉**：零新增像素断言——理由见上面第 4 条 Known Gap 与 #50。
-- `ROADMAP.md:4587` - 不是我们漏写了一处。按纪律这记成 Known Gap（`audits/foreground.md` 7.6c-bis），不拿一次"提升格子"的改动冒充结清。
+- `ROADMAP.md:4531` - 1. 模板触发器里的三条禁用前景格（`CheckBoxForegroundUncheckedDisabled` 与同组两条 `…Disabled`）今天改不动像素：
+- `ROADMAP.md:4532` - 单独重写它们不生效，上游会生效。修法候选已量到证据（把该行提到 `Style.Triggers` 就压得过），登记成 #89，
+- `ROADMAP.md:4533` - 本批不动产品标记。`TabView.jalxaml:38`、`:71` 同住在模板触发器，但**没量**，不许按第 2 条外推。
+- `ROADMAP.md:4534` - 2. 普查里另有几条**值不可判**的：四行 `InfoBar*SeverityIconForeground` 全指 `TextFillColorInverseBrush`，
+- `ROADMAP.md:4535` - `CheckBoxForegroundChecked` 与 `…Indeterminate` 同指 `TextFillColorPrimaryBrush`。读数只能证明"这支刷到了"，
+- `ROADMAP.md:4536` - 不能证明"是哪一格写的"，所以这几条不出事实（同 2b 的规则）。
+- `ROADMAP.md:4537` - 3. 13 条"无指针 × 无读者"的格子逐条处置在 `audits/foreground.md` 7.6e：本批量了 1 条（另有 3 条同类事实），
+- `ROADMAP.md:4538` - 4 条按"值不可判"出不了事实，2 条 TabView 的选中行**删行就看得见**却没做（那是一批之后的第一批），
+- `ROADMAP.md:4539` - 2 条 TabView 禁用行按 7.6c 预测同判据但**没量**，2 条 InfoBar 严重度行与既有读数同实例。
+- `ROADMAP.md:4540` - hover / pressed 行照旧归真指针通路（#13）。
+- `ROADMAP.md:4541` - 4. 这些前景是否**真的印出墨**照旧不在断言里（#50）。
+- `ROADMAP.md:4551` - - **视觉**：零新增像素断言——理由见上面第 4 条 Known Gap 与 #50。
+- `ROADMAP.md:4588` - 不是我们漏写了一处。按纪律这记成 Known Gap（`audits/foreground.md` 7.6c-bis），不拿一次"提升格子"的改动冒充结清。
 ### Known Gaps
 
-- `ROADMAP.md:4629` - 1. 同文件 `:38`、`:71` 两行禁用格（`TabViewButtonForegroundDisabled`）本批**没量**：7.6c 判据（框架从 `TextDisabled`
-- `ROADMAP.md:4630` - 现查、模板格子压不过）对它是预测不是读数，按 7.6c 结尾那条"不外推"记着。
-- `ROADMAP.md:4631` - 2. `TabViewItemHeaderSelectedCloseButtonForeground` 与它的静态格同指主文字刷，值不可判，出不了事实（同 7.6e 表）。
-- `ROADMAP.md:4632` - 3. 这几格是否**真的印出墨**照旧不在断言里（#50）；hover / pressed 六行归真指针通路（#13）。
-- `ROADMAP.md:4639` - - **视觉**：零新增像素断言（理由见 Known Gap 3）。
-- `ROADMAP.md:4673` - 1. `:38` 那行同键（滚动按钮样式）本批**没量到**：它的载体只在标签条溢出时实现，按上面那条不外推。
-- `ROADMAP.md:4674` - 2. `:71` 是不是**上游也这样**没量（上游同样有两处写这枚按钮的前景），所以本批只报"这行在我们的运行时到不了像素"，
-- `ROADMAP.md:4675` - 不报"这是一处 1:1 失效"。要不要动它，等 #13 的真指针批或单独一次上游对表再判。
-- `ROADMAP.md:4676` - 3. 这几格是否**真的印出墨**照旧不在断言里（#50）。
-- `ROADMAP.md:4683` - - **视觉**：零新增像素断言（Known Gap 3）。
-- `ROADMAP.md:4712` - 不判与 WinUI 截图是否一致——那台装着 WinUI Gallery 的机器还是没有，目标里"一比一"的目视那一半仍按 Known Gap 记。
-- `ROADMAP.md:4750` - 1. **其余图标宿主没量**（#95）：`AppBar.jalxaml:79`/`:139`、`Menus.jalxaml:66`/`:117`/`:160`、`TabView.jalxaml:178`
-- `ROADMAP.md:4751` - 的 `IconHost` 都是同一形状（图标 `Foreground` 为空、上溯祖先），机制上同样不会重绘，但本批只在侧栏量到像素，
-- `ROADMAP.md:4752` - 按 #92 那条"不外推"处理。这些宿主是框架控件，我们没有 `OnIconChanged` 那样的代码钩子，通用通路（应用级隐式样式
-- `ROADMAP.md:4753` - + 祖先前景绑定）没量过——`ContentPresenter.Resources` 里的隐式样式落不到 `SymbolIcon` 上是本批之前量过的。
-- `ROADMAP.md:4754` - **（本条由 #95 结清：普查表与接线在下一节，行号是接线前的位置。）**
-- `ROADMAP.md:4755` - 2. **hover / pressed 下图标跟不跟标签一起变**没量，本批测点只覆盖 Light↔Dark（`audits/navigation.md` §6 第 3 条同步改写）。
-- `ROADMAP.md:4756` - 3. **高对比档**下图标跟不跟换没量——页闸三档跑的是静态挂载，看不见这类"活树上才浮现"的缺陷。
-- `ROADMAP.md:4757` - 4. 图标是否**真的印出墨**仍受 #50 限制：本批的墨色读数来自抓屏，不来自进程内捕获，所以这条比 #50 强，
-- `ROADMAP.md:4758` - 但它只覆盖 Gallery 侧栏那六枚 `SymbolIcon`。
-- `ROADMAP.md:4780` - `keys.md` 1312 条当前，`known-gaps.md` 937 条当前（#94 新增一节 Known Gaps 后重生成）。
-- `ROADMAP.md:4807` - 同一条码路、而那条码路有事实"的依据，各自的像素读数与各自的事实都没有，按 #92 立的"不外推"记进 Known Gaps。
-- `ROADMAP.md:4833` - 而首帧那条事实照旧绿），原来只能写进 Known Gap 的形状因此变成有事实的形状。
-- `ROADMAP.md:4858` - 1. **菜单三处与页签一处只有机制**：普查里它们一个像素没露面，也没有各自的事实。开着的弹层翻档会不会冻，
-- `ROADMAP.md:4859` - 要等 #63 / #13 那套宿主交互通路。
-- `ROADMAP.md:4860` - 2. **"换上去的图标也补交墨"只在应用条那枚上出过事实**：`onceonly` 腿证的是"回调依赖活绑定"这件事本身，宿主是
-- `ROADMAP.md:4861` - `AppBarButton`。菜单三处与页签一处走同一对绑定，但没有各自的换图标事实。而**不从宿主 `Icon` 那一格进来的图标**
-- `ROADMAP.md:4862` - （模板自绘的 glyph、或宿主根本没有 `Icon` 属性）这条通路完全覆盖不到——那类形状得另找入口。
-- `ROADMAP.md:4863` - 3. **hover / pressed / 禁用下的图标墨**没读：本批四条事实全在 Light↔Dark 这一档上，接线只保证"图标跟宿主前景"。
-- `ROADMAP.md:4864` - 4. **高对比档**下图标跟不跟没量；页闸那三档跑的是静态挂载，看不见这类只在活树上浮现的缺陷。
-- `ROADMAP.md:4865` - 5. **普查器读的是整屏**，不是我们的窗口：谁盖在窗口上都算"冻结墨"。三次大数读数（一轮 `settings` 33755、
-- `ROADMAP.md:4866` - 一轮 `surfaces` 28325+131、出货那一版 `motion` light-in-both 1200）之后都不重演（前两次：干净树连测两轮
-- `ROADMAP.md:4867` - `surfaces`/`settings` 全 `0 0`，`surfaces-probe.log`；第三次：`motion-light.log` 里连测两轮全 `0 0`），
-- `ROADMAP.md:4868` - 而 168 与 519 每次都精确重演。`frozen.ps1` 因此加了 `-Mask` / `-Crop`，把最脏那个桶的图块留成文件，
-- `ROADMAP.md:4869` - 下次再出现大数能看而不是猜。这三次读数不计进任何宿主的主张，也不当成本批修好了什么——它们是 #47/#90
-- `ROADMAP.md:4870` - 那一族"只在某一次跑里现身"的新成员。
-- `ROADMAP.md:4871` - `motion` 那 1200 px 一开始**没有**图块可看：`-Crop` 只定位 dark-in-both 那组桶，而它是 light-in-both 的数，
-- `ROADMAP.md:4872` - 所以仪器先补了另一半（light 也有自己的桶与裁块），再复测。**补完之后确认过这条读数路能报**：把阈值放到
-- `ROADMAP.md:4873` - `-Light 0` 去量同一对帧，得到 `light-in-both 2307088` 与八格桶位加一张裁块——"复测读回 0"因此不是"新代码
-- `ROADMAP.md:4874` - 没跑"。而 light-in-both 本来就是更噪的那一组（白字配强调色底在两档下都近白，那是正确的墨不是冻结的墨），
-- `ROADMAP.md:4875` - 这也是为什么一组大数落在它上面时更不能靠推断结案。
-- `ROADMAP.md:4876` - 6. **仪器自己坏过两轮**：第一次跑"剪掉接线"的普查时 `frozen.ps1` 的调用点少传一个参数（`MethodCountCouldNotFindBest`），
-- `ROADMAP.md:4877` - 那一轮的 `surfaces`/`settings` 复测**没有读数**，日志里是空行——作废重跑才是结论，把空行当"量到 0"就是拿仪器故障当证据。
-- `ROADMAP.md:4878` - 第二轮在突变器自己：一条腿的变换串里带了一个换行，"写回后再比对行表"的后置判据因此失败，而脚本对失败的处理是
-- `ROADMAP.md:4879` - **跳过这条腿**——突变已经写进文件了，于是后面两条腿各多红一条事实（看起来像跨类污染，其实是上一腿的残留）。
-- `ROADMAP.md:4880` - 现在的 `teeth95.sh` 每条腿开头先 `grep MUTANT` 做 preflight，任何 apply/build 失败都先 revert 再中止整轮，
-- `ROADMAP.md:4881` - 并且日志留断言原文而不是只留测试名——那条残留正是被"只留名字"的过滤藏住的。被污染的那一次读数写在
-- `ROADMAP.md:4882` - `mut-95b.log` 里，整条腿随后**重跑并覆盖**了它，盘上留着的是干净的那一份；`mut-95.log` 是走视觉树那一版的
-- `ROADMAP.md:4883` - 见证，那一版没出货，它的读数只算"当时那条路有牙"，不算本批的。
-- `ROADMAP.md:4884` - 第三轮在"树上还有没有突变"这个检查自己：它 `grep -arn MUTANT src/FluentJalium`，而 `-a` 把编译产物也当文本读——
-- `ROADMAP.md:4885` - 量这一族时把范围放大到 `tests`/`samples`，出货的 `System.Diagnostics.EventLog.dll` 里就有 `MUTANT` 这串字节，
-- `ROADMAP.md:4886` - 一棵干净树会被读成"突变还在树上"，而把那条输出再交给一个 grep 只会得到 `Binary file (standard input) matches`：
-- `ROADMAP.md:4887` - 既拿不到行，也诚实地说不了"没有"。现在三处 preflight 统一成 `--binary-files=without-match` 加
-- `ROADMAP.md:4888` - `--include='*.cs' --include='*.jalxaml'`，只查突变可能住的源码。
-- `ROADMAP.md:4908` - Known Gaps 里，下一手就是量它（`spike/PagePixelsPlateDiag/`）。顺带把"槽宽在两跑之间变"这句话按盘上的文件收紧：
+- `ROADMAP.md:4630` - 1. 同文件 `:38`、`:71` 两行禁用格（`TabViewButtonForegroundDisabled`）本批**没量**：7.6c 判据（框架从 `TextDisabled`
+- `ROADMAP.md:4631` - 现查、模板格子压不过）对它是预测不是读数，按 7.6c 结尾那条"不外推"记着。
+- `ROADMAP.md:4632` - 2. `TabViewItemHeaderSelectedCloseButtonForeground` 与它的静态格同指主文字刷，值不可判，出不了事实（同 7.6e 表）。
+- `ROADMAP.md:4633` - 3. 这几格是否**真的印出墨**照旧不在断言里（#50）；hover / pressed 六行归真指针通路（#13）。
+- `ROADMAP.md:4640` - - **视觉**：零新增像素断言（理由见 Known Gap 3）。
+- `ROADMAP.md:4674` - 1. `:38` 那行同键（滚动按钮样式）本批**没量到**：它的载体只在标签条溢出时实现，按上面那条不外推。
+- `ROADMAP.md:4675` - 2. `:71` 是不是**上游也这样**没量（上游同样有两处写这枚按钮的前景），所以本批只报"这行在我们的运行时到不了像素"，
+- `ROADMAP.md:4676` - 不报"这是一处 1:1 失效"。要不要动它，等 #13 的真指针批或单独一次上游对表再判。
+- `ROADMAP.md:4677` - 3. 这几格是否**真的印出墨**照旧不在断言里（#50）。
+- `ROADMAP.md:4684` - - **视觉**：零新增像素断言（Known Gap 3）。
+- `ROADMAP.md:4713` - 不判与 WinUI 截图是否一致——那台装着 WinUI Gallery 的机器还是没有，目标里"一比一"的目视那一半仍按 Known Gap 记。
+- `ROADMAP.md:4751` - 1. **其余图标宿主没量**（#95）：`AppBar.jalxaml:79`/`:139`、`Menus.jalxaml:66`/`:117`/`:160`、`TabView.jalxaml:178`
+- `ROADMAP.md:4752` - 的 `IconHost` 都是同一形状（图标 `Foreground` 为空、上溯祖先），机制上同样不会重绘，但本批只在侧栏量到像素，
+- `ROADMAP.md:4753` - 按 #92 那条"不外推"处理。这些宿主是框架控件，我们没有 `OnIconChanged` 那样的代码钩子，通用通路（应用级隐式样式
+- `ROADMAP.md:4754` - + 祖先前景绑定）没量过——`ContentPresenter.Resources` 里的隐式样式落不到 `SymbolIcon` 上是本批之前量过的。
+- `ROADMAP.md:4755` - **（本条由 #95 结清：普查表与接线在下一节，行号是接线前的位置。）**
+- `ROADMAP.md:4756` - 2. **hover / pressed 下图标跟不跟标签一起变**没量，本批测点只覆盖 Light↔Dark（`audits/navigation.md` §6 第 3 条同步改写）。
+- `ROADMAP.md:4757` - 3. **高对比档**下图标跟不跟换没量——页闸三档跑的是静态挂载，看不见这类"活树上才浮现"的缺陷。
+- `ROADMAP.md:4758` - 4. 图标是否**真的印出墨**仍受 #50 限制：本批的墨色读数来自抓屏，不来自进程内捕获，所以这条比 #50 强，
+- `ROADMAP.md:4759` - 但它只覆盖 Gallery 侧栏那六枚 `SymbolIcon`。
+- `ROADMAP.md:4781` - `keys.md` 1312 条当前，`known-gaps.md` 937 条当前（#94 新增一节 Known Gaps 后重生成）。
+- `ROADMAP.md:4808` - 同一条码路、而那条码路有事实"的依据，各自的像素读数与各自的事实都没有，按 #92 立的"不外推"记进 Known Gaps。
+- `ROADMAP.md:4834` - 而首帧那条事实照旧绿），原来只能写进 Known Gap 的形状因此变成有事实的形状。
+- `ROADMAP.md:4859` - 1. **菜单三处与页签一处只有机制**：普查里它们一个像素没露面，也没有各自的事实。开着的弹层翻档会不会冻，
+- `ROADMAP.md:4860` - 要等 #63 / #13 那套宿主交互通路。
+- `ROADMAP.md:4861` - 2. **"换上去的图标也补交墨"只在应用条那枚上出过事实**：`onceonly` 腿证的是"回调依赖活绑定"这件事本身，宿主是
+- `ROADMAP.md:4862` - `AppBarButton`。菜单三处与页签一处走同一对绑定，但没有各自的换图标事实。而**不从宿主 `Icon` 那一格进来的图标**
+- `ROADMAP.md:4863` - （模板自绘的 glyph、或宿主根本没有 `Icon` 属性）这条通路完全覆盖不到——那类形状得另找入口。
+- `ROADMAP.md:4864` - 3. **hover / pressed / 禁用下的图标墨**没读：本批四条事实全在 Light↔Dark 这一档上，接线只保证"图标跟宿主前景"。
+- `ROADMAP.md:4865` - 4. **高对比档**下图标跟不跟没量；页闸那三档跑的是静态挂载，看不见这类只在活树上浮现的缺陷。
+- `ROADMAP.md:4866` - 5. **普查器读的是整屏**，不是我们的窗口：谁盖在窗口上都算"冻结墨"。三次大数读数（一轮 `settings` 33755、
+- `ROADMAP.md:4867` - 一轮 `surfaces` 28325+131、出货那一版 `motion` light-in-both 1200）之后都不重演（前两次：干净树连测两轮
+- `ROADMAP.md:4868` - `surfaces`/`settings` 全 `0 0`，`surfaces-probe.log`；第三次：`motion-light.log` 里连测两轮全 `0 0`），
+- `ROADMAP.md:4869` - 而 168 与 519 每次都精确重演。`frozen.ps1` 因此加了 `-Mask` / `-Crop`，把最脏那个桶的图块留成文件，
+- `ROADMAP.md:4870` - 下次再出现大数能看而不是猜。这三次读数不计进任何宿主的主张，也不当成本批修好了什么——它们是 #47/#90
+- `ROADMAP.md:4871` - 那一族"只在某一次跑里现身"的新成员。
+- `ROADMAP.md:4872` - `motion` 那 1200 px 一开始**没有**图块可看：`-Crop` 只定位 dark-in-both 那组桶，而它是 light-in-both 的数，
+- `ROADMAP.md:4873` - 所以仪器先补了另一半（light 也有自己的桶与裁块），再复测。**补完之后确认过这条读数路能报**：把阈值放到
+- `ROADMAP.md:4874` - `-Light 0` 去量同一对帧，得到 `light-in-both 2307088` 与八格桶位加一张裁块——"复测读回 0"因此不是"新代码
+- `ROADMAP.md:4875` - 没跑"。而 light-in-both 本来就是更噪的那一组（白字配强调色底在两档下都近白，那是正确的墨不是冻结的墨），
+- `ROADMAP.md:4876` - 这也是为什么一组大数落在它上面时更不能靠推断结案。
+- `ROADMAP.md:4877` - 6. **仪器自己坏过两轮**：第一次跑"剪掉接线"的普查时 `frozen.ps1` 的调用点少传一个参数（`MethodCountCouldNotFindBest`），
+- `ROADMAP.md:4878` - 那一轮的 `surfaces`/`settings` 复测**没有读数**，日志里是空行——作废重跑才是结论，把空行当"量到 0"就是拿仪器故障当证据。
+- `ROADMAP.md:4879` - 第二轮在突变器自己：一条腿的变换串里带了一个换行，"写回后再比对行表"的后置判据因此失败，而脚本对失败的处理是
+- `ROADMAP.md:4880` - **跳过这条腿**——突变已经写进文件了，于是后面两条腿各多红一条事实（看起来像跨类污染，其实是上一腿的残留）。
+- `ROADMAP.md:4881` - 现在的 `teeth95.sh` 每条腿开头先 `grep MUTANT` 做 preflight，任何 apply/build 失败都先 revert 再中止整轮，
+- `ROADMAP.md:4882` - 并且日志留断言原文而不是只留测试名——那条残留正是被"只留名字"的过滤藏住的。被污染的那一次读数写在
+- `ROADMAP.md:4883` - `mut-95b.log` 里，整条腿随后**重跑并覆盖**了它，盘上留着的是干净的那一份；`mut-95.log` 是走视觉树那一版的
+- `ROADMAP.md:4884` - 见证，那一版没出货，它的读数只算"当时那条路有牙"，不算本批的。
+- `ROADMAP.md:4885` - 第三轮在"树上还有没有突变"这个检查自己：它 `grep -arn MUTANT src/FluentJalium`，而 `-a` 把编译产物也当文本读——
+- `ROADMAP.md:4886` - 量这一族时把范围放大到 `tests`/`samples`，出货的 `System.Diagnostics.EventLog.dll` 里就有 `MUTANT` 这串字节，
+- `ROADMAP.md:4887` - 一棵干净树会被读成"突变还在树上"，而把那条输出再交给一个 grep 只会得到 `Binary file (standard input) matches`：
+- `ROADMAP.md:4888` - 既拿不到行，也诚实地说不了"没有"。现在三处 preflight 统一成 `--binary-files=without-match` 加
+- `ROADMAP.md:4889` - `--include='*.cs' --include='*.jalxaml'`，只查突变可能住的源码。
+- `ROADMAP.md:4909` - Known Gaps 里，下一手就是量它（`spike/PagePixelsPlateDiag/`）。顺带把"槽宽在两跑之间变"这句话按盘上的文件收紧：
 ### Known Gap
 
-- `ROADMAP.md:4945` - 1. **脏底板这一族只在整条闸口之后出现过**：这一手单独跑 `--report` 与判定模式各 39 腿都干净，复现条件未明。
-- `ROADMAP.md:4946` - 现在自证常驻在闸里，下次再红会直接打出底板上剩谁；在那之前 #90 与这条都按未结记着，不用"单跑就绿"结清。
-- `ROADMAP.md:5003` - 1. **`SymbolIcon` 有 120 枚（764 之）画不出任何墨，而字体里都有这些号。** 洞在运行时的 symbol→字形那段，
-- `ROADMAP.md:5004` - 本层没有可达的通路（`SymbolIcon` 没有 `FontFamily`，也没有可重模板的 `Template`）。提给上游，与 #62 同族。
-- `ROADMAP.md:5005` - 2. **`SymbolIcon` 到底用哪套字形，没定出来。** 13 个候选字体文件扫完：机器上没装 Segoe UI Symbol，
-- `ROADMAP.md:5006` - `segoeui.*`／`segoepr*`／`segoesc*` 在 609 个有墨格上直接矛盾，`symbol.ttf` 读不出 cmap。
-- `ROADMAP.md:5007` - 只能说它跟两个具名字体都不一样。
-- `ROADMAP.md:5008` - 3. **cmap 有 ≠ 画得出，画得出 ≠ cmap 有。** `U+E919`/`U+E7A0` 不在 `SegoeIcons.ttf` 的 cmap 里却有墨，
-- `ROADMAP.md:5009` - `U+E7A5` 两档字体都有号走 `FontIcon` 却是空的。因此 s2 那张 cmap 差分量不了"用户看得见几个图标"，
-- `ROADMAP.md:5010` - 两条通路要分开记。
-- `ROADMAP.md:5016` - 在这之前 Known Gap 第 2 条那句"哪套字形"还悬着——把它量掉，才谈得上逐宿主换形状。
+- `ROADMAP.md:4946` - 1. **脏底板这一族只在整条闸口之后出现过**：这一手单独跑 `--report` 与判定模式各 39 腿都干净，复现条件未明。
+- `ROADMAP.md:4947` - 现在自证常驻在闸里，下次再红会直接打出底板上剩谁；在那之前 #90 与这条都按未结记着，不用"单跑就绿"结清。
+- `ROADMAP.md:5004` - 1. **`SymbolIcon` 有 120 枚（764 之）画不出任何墨，而字体里都有这些号。** 洞在运行时的 symbol→字形那段，
+- `ROADMAP.md:5005` - 本层没有可达的通路（`SymbolIcon` 没有 `FontFamily`，也没有可重模板的 `Template`）。提给上游，与 #62 同族。
+- `ROADMAP.md:5006` - 2. **`SymbolIcon` 到底用哪套字形，没定出来。** 13 个候选字体文件扫完：机器上没装 Segoe UI Symbol，
+- `ROADMAP.md:5007` - `segoeui.*`／`segoepr*`／`segoesc*` 在 609 个有墨格上直接矛盾，`symbol.ttf` 读不出 cmap。
+- `ROADMAP.md:5008` - 只能说它跟两个具名字体都不一样。
+- `ROADMAP.md:5009` - 3. **cmap 有 ≠ 画得出，画得出 ≠ cmap 有。** `U+E919`/`U+E7A0` 不在 `SegoeIcons.ttf` 的 cmap 里却有墨，
+- `ROADMAP.md:5010` - `U+E7A5` 两档字体都有号走 `FontIcon` 却是空的。因此 s2 那张 cmap 差分量不了"用户看得见几个图标"，
+- `ROADMAP.md:5011` - 两条通路要分开记。
+- `ROADMAP.md:5017` - 在这之前 Known Gap 第 2 条那句"哪套字形"还悬着——把它量掉，才谈得上逐宿主换形状。
+- `ROADMAP.md:5250` - 边界与 Known Gap 在 `materials.md`。
+- `ROADMAP.md:5271` - 内容面约 838.29、页槽 788。**Known Gap：原始 `status Light` 异常帧没有再次捕获，具体窄度量触发仍未证，
 
-<!-- canonical-lines=1034 sha256=29751e8e8e69dea9023bde73b00436b9f50cf0ab47506eb18d1f6cb2eb14a6bd -->
+<!-- canonical-lines=1039 sha256=0d2d61c665ac155bc61b16260b4946346fb1a1422af3e6bbcd02c2cffd0207b1 -->

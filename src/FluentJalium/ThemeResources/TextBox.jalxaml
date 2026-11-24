@@ -69,9 +69,7 @@
   <StaticResource x:Key="TextControlButtonForegroundPointerOver" ResourceKey="TextFillColorSecondaryBrush" />
   <StaticResource x:Key="TextControlButtonForegroundPressed" ResourceKey="TextFillColorTertiaryBrush" />
   <!-- Not transcribed, with the measured reason for each:
-       TextControlPlaceholderForeground / PointerOver / Focused / Disabled (4) - TextBox and PasswordBox have
-       no PlaceholderText property (ComboBox, AutoCompleteBox, NumberBox, DatePicker and TimePicker all do;
-       the text controls do not), so there is no placeholder element to paint.
+       TextControlPlaceholderForeground / PointerOver / Focused / Disabled (4) - 26.11 paints PlaceholderText itself from TextPlaceholder ?? TextFillColorTertiaryBrush, so these upstream rows still have no consumer; see docs/astra/jalium-26.11.md §2.5.
        TextControlButtonBackground (1) - upstream's NumberBox alias points at this name and no row with it
        exists anywhere in the checkout (grep for x:Key="TextControlButtonBackground" hits 0), so the resting
        spin-button fill upstream paints is an unresolved resource, i.e. nothing. ThemeResources/NumberBox.jalxaml

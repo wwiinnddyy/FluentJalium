@@ -52,7 +52,7 @@ public sealed class AstraIconFamilyTests
     }
 
     [Fact]
-    public void The_runtime_exports_three_icons_and_none_of_the_kinds_upstream_also_has()
+    public void The_runtime_exports_the_element_types_and_now_the_whole_icon_source_family_too()
     {
         var controls = typeof(SymbolIcon).Assembly;
         foreach (var name in new[] { "IconElement", "SymbolIcon", "FontIcon", "PathIcon" })
@@ -60,12 +60,14 @@ public sealed class AstraIconFamilyTests
             Assert.NotNull(controls.GetType("Jalium.UI.Controls." + name));
         }
 
-        // IconSource and its five children are what upstream's IconElement-derived content actually carries, and
-        // BitmapIcon/ImageIcon are the two icon types an app can name in WinUI XAML. None of them exists here,
-        // which is why FluentInfoBadge takes an IconElement and not an IconSource.
-        foreach (var name in new[] { "BitmapIcon", "ImageIcon", "IconSource", "FontIconSource", "SymbolIconSource", "BitmapIconSource" })
+        // 26.11 adds the family, so FluentInfoBadge's IconElement input is now a recorded substitution (docs/astra/audits/icon-family.md; docs/astra/audits/info-badge.md).
+        foreach (var name in new[]
+                 {
+                     "BitmapIcon", "ImageIcon", "IconSource", "FontIconSource", "SymbolIconSource",
+                     "BitmapIconSource", "PathIconSource", "ImageIconSource", "IconSourceElement",
+                 })
         {
-            Assert.Null(controls.GetType("Jalium.UI.Controls." + name));
+            Assert.NotNull(controls.GetType("Jalium.UI.Controls." + name));
         }
     }
 

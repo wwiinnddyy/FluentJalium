@@ -88,7 +88,7 @@
                  the surface's left edge and 36.6 from its right (measured on the running Gallery,
                  spike/VisualQA/out/pages/page-selection.png). Hidden keeps the wheel and the keys and gives the
                  gutter back - the same substitution the pane menu host makes, and for the same reason. -->
-            <ScrollViewer Name="PART_ScrollViewer" Foreground="{ThemeResource ComboBoxDropDownForeground}" MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Top"><ItemsPresenter Margin="{ThemeResource ComboBoxDropdownContentMargin}" /></ScrollViewer>
+            <ScrollViewer Name="PART_ScrollViewer" Foreground="{ThemeResource ComboBoxDropDownForeground}" MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" VerticalAlignment="Top" CanContentScroll="True"><ItemsPresenter Margin="{ThemeResource ComboBoxDropdownContentMargin}" /></ScrollViewer>
           </Border>
         </Popup>
       </Grid>

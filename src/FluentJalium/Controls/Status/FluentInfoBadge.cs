@@ -38,10 +38,7 @@ public enum FluentInfoBadgeDisplayKind
 /// <para>
 /// The icon input is where this layer departs from upstream on purpose. Upstream takes an <c>IconSource</c> and the
 /// framework turns it into an <see cref="IconElement"/> for the template through <c>TemplateSettings.IconElement</c>.
-/// No <c>IconSource</c> type ships here - <c>IconSource</c>, <c>FontIconSource</c>, <c>SymbolIconSource</c>,
-/// <c>PathIconSource</c>, <c>BitmapIconSource</c> and <c>ImageIconSource</c> are all absent from 26.10.9 - so there
-/// is no object this property could hold. <see cref="Icon"/> therefore takes what the template would have received
-/// anyway, which the runtime does export (<see cref="FontIcon"/>, <see cref="SymbolIcon"/>, <see cref="PathIcon"/>).
+/// 26.11.0 now exports the IconSource family, so <see cref="Icon"/> remains a recorded IconElement substitution awaiting its own evidence.
 /// The visual route is unchanged: the runtime has <see cref="Viewbox"/> (<c>Decorator</c>), so the icon is still
 /// scaled by a view box the way upstream scales it.
 /// </para>

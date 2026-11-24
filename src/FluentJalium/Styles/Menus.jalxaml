@@ -45,10 +45,9 @@
     <Setter Property="FontSize" Value="14" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <!-- 26.10.9 measures a flyout item to its own 34-tall floor, and 4 of those pixels go on upstream's
-         4,2,4,2 item margin before the 11,8,11,9 padding and a 17-tall label, which squeezes the label to 13.
-         38 = 4 margin + 17 padding + 17 label, which is the geometry the same rows produce upstream. -->
+    <!-- 26.11 measures ItemHeight plus padding (49); the 38 ceiling preserves upstream's row. -->
     <Setter Property="MinHeight" Value="38" />
+    <Setter Property="MaxHeight" Value="38" />
     <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
     <Setter Property="Template">
       <ControlTemplate TargetType="MenuFlyoutItem">
@@ -106,10 +105,9 @@
     <Setter Property="FontSize" Value="14" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <!-- 26.10.9 measures a flyout item to its own 34-tall floor, and 4 of those pixels go on upstream's
-         4,2,4,2 item margin before the 11,8,11,9 padding and a 17-tall label, which squeezes the label to 13.
-         38 = 4 margin + 17 padding + 17 label, which is the geometry the same rows produce upstream. -->
+    <!-- Same 26.11 row-height ceiling as MenuFlyoutItem above. -->
     <Setter Property="MinHeight" Value="38" />
+    <Setter Property="MaxHeight" Value="38" />
     <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ToggleMenuFlyoutItem">
@@ -151,10 +149,9 @@
     <Setter Property="FontSize" Value="14" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <!-- 26.10.9 measures a flyout item to its own 34-tall floor, and 4 of those pixels go on upstream's
-         4,2,4,2 item margin before the 11,8,11,9 padding and a 17-tall label, which squeezes the label to 13.
-         38 = 4 margin + 17 padding + 17 label, which is the geometry the same rows produce upstream. -->
+    <!-- Same 26.11 row-height ceiling as MenuFlyoutItem above. -->
     <Setter Property="MinHeight" Value="38" />
+    <Setter Property="MaxHeight" Value="38" />
     <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
     <Setter Property="Template">
       <ControlTemplate TargetType="MenuFlyoutSubItem">

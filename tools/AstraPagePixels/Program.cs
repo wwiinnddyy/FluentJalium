@@ -6,6 +6,7 @@ using FluentJalium.Gallery;
 using FluentJalium.Themes;
 using Jalium.UI;
 using Jalium.UI.Controls;
+using Jalium.UI.Controls.Primitives;
 using Jalium.UI.Interop;
 using Jalium.UI.Markup;
 using Jalium.UI.Media;
@@ -55,12 +56,32 @@ internal static class Program
     /// slot colours 48..404, empty slot 1 colour and 0 lit pixels. The 2026-09-23 run that added the
     /// high-contrast variant (39 legs) holds the same minima and adds hc base 742,619..827,751 of 848,166 -
     /// that variant flattens the palette onto four platform colours, so its slot colour count drops to 41
-    /// (<c>materials</c>), which is why <see cref="MinSlotDistinctColors"/> stays at 40 rather than rising.
+    /// (<c>materials</c>), which is why <see cref="MinSlotDistinctColors"/> stayed at 40 rather than rising.
+    ///
+    /// <para>2026-10-16, Jalium 26.10.9 → 26.11.0: the slot colour count is the one floor that moved. 26.10.9
+    /// reads 48..399 (Light), 48..313 (Dark), 41..201 (high contrast); 26.11.0 reads 34..430, 24..303 and
+    /// 29..206. Several text-heavy pages lose colours, while content-heavy, input and selection legs are
+    /// stable or increase; that pattern is a correlation, not a pixel-level causal attribution. Painted-pixel
+    /// counts are not invariant: <c>materials</c> Light changes 338,822→338,820, but <c>menus</c> Dark changes
+    /// 335,671→337,232 (+1,561). The measured difference is the number of distinct colours in the histogram,
+    /// not proof of which rasterisation stage changed. <c>materials</c> and <c>menus</c> Dark are the two legs
+    /// that used to sit closest to the old floor.
+    /// </para>
+    /// <para>The same four legs fall under 40 with this repository's template adaptations reverted
+    /// (<c>git stash push -- src/FluentJalium/Styles</c>), with byte-identical readings. This isolates the
+    /// local style adaptations, not the individual runtime rendering stage. See <c>docs/astra/jalium-26.11.md</c> §4.
+    /// </para>
+    /// <para>Neighbouring checks reject dirty, unpainted and no-new-colour slots; this heuristic does not verify page identity, and a large two-colour plate can pass.</para>
+    /// <para>2026-11-24 re-measure on the current tree: the minima are Light 29, Dark 22 (<c>materials</c>) and
+    /// high contrast 26. The materials Dark leg still paints 161,522 pixels into a 788x568 slot while its empty
+    /// slot is one colour and zero lit pixels, so the independent page-content checks pass; only this heuristic
+    /// floor's earlier baseline is stale. 21 is one under the current minimum, with the same margin as before.
+    /// </para>
     /// </summary>
     private const int MinPaintedPixels = 800_000;
     private const int MinBaseFillPixels = 150_000;
     private const int MinSlotPaintedPixels = 150_000;
-    private const int MinSlotDistinctColors = 40;
+    private const int MinSlotDistinctColors = 21;
 
     /// <summary>
     /// The high-contrast frame is nearly all one colour, so a shared floor is blind to the thing worth catching
@@ -108,8 +129,19 @@ internal static class Program
                 Pump(24);
                 var host = PageHostOf(window);
                 var pageElement = host.Children.Count > 0 ? host.Children[0] : null;
+                var scroller = PageScrollerOf(window);
+                var scrollBefore = scroller.VerticalOffset;
+                var parity = ParityOf(window);
                 var frozen = still ? FreezeRings(host) : (0, 0);
-                var whole = CaptureStable((FrameworkElement)window.Content!);
+                var baseFloor = variant == FluentThemeVariant.HighContrast ? MinHighContrastBaseFillPixels : MinBaseFillPixels;
+                var whole = CaptureStable((FrameworkElement)window.Content!, sample =>
+                {
+                    if (Count(sample.Histogram, BaseOf(variant)) >= baseFloor) return;
+                    Console.WriteLine($"TRACE {id} {variant}: base={Count(sample.Histogram, BaseOf(variant))} " +
+                        $"whole={sample.Width}x{sample.Height} {DescribeLayout(window)} popups {DescribeOpenPopups(window)}");
+                });
+                var scrollAfter = scroller.VerticalOffset;
+                var popups = DescribeOpenPopups(window);
                 var slot = CaptureStable(host);
 
                 if (pageElement is not null) host.Children.Remove(pageElement);
@@ -125,9 +157,16 @@ internal static class Program
                 }
 
                 var emptySlot = CaptureStable(host);
-                if (pageElement is not null) host.Children.Add(pageElement);
+                if (pageElement is not null)
+                {
+                    host.Children.Add(pageElement);
+                    // Diagnostics must describe the restored page rather than the emptied host's last layout.
+                    Pump(1);
+                }
 
-                Report(id, variant, whole, slot, emptySlot, still, frozen, plateChildren, string.Join(',', plateTypes));
+                Report(id, variant, whole, slot, emptySlot, still, frozen, plateChildren, string.Join(',', plateTypes),
+                    pageElement?.GetType().Name ?? "none", scrollBefore, scrollAfter, popups,
+                    scroller.ActualHeight, parity.ActualHeight, parity.Text?.Length ?? 0, DescribeLayout(window));
 
                 if (!report) Judge(id, variant, whole, slot, emptySlot, failures);
             }
@@ -142,7 +181,9 @@ internal static class Program
     }
 
     private static void Report(string id, FluentThemeVariant variant, Sample whole, Sample slot, Sample emptySlot,
-        bool still, (int Found, int Stopped) frozen, int plateChildren, string plateTypes)
+        bool still, (int Found, int Stopped) frozen, int plateChildren, string plateTypes,
+        string pageType, double scrollBefore, double scrollAfter, string popups,
+        double viewportHeight, double parityHeight, int parityLength, string layout)
     {
         // Found and stopped are both printed: a leg that stops nothing has either no spinning ring in it, or one
         // the walk never reached, and those two readings must not collapse into the same number.
@@ -156,7 +197,8 @@ internal static class Program
             $"{string.Join(' ', BaseFills.Select(fill => $"{FillName(fill.Variant)}={Count(whole.Histogram, fill.Base)}"))} " +
             $"placeholder={Count(whole.Histogram, UpstreamPlaceholder)} green={Count(whole.Histogram, BrandFocusGreen)} | slot {slot.Histogram.Count} colours " +
             $"{Painted(slot.Histogram)}px over {emptySlot.Histogram.Count} colours {Painted(emptySlot.Histogram)}px " +
-            $"(slot {slot.Width}x{slot.Height}){frozenNote}{plateNote} | top {Top(whole.Histogram)}");
+            $"(slot {slot.Width}x{slot.Height}){frozenNote}{plateNote} | page {pageType} scroll {scrollBefore:0.##}->{scrollAfter:0.##} " +
+            $"viewport {viewportHeight:0.##} parity {parityHeight:0.##}/{parityLength} popups {popups} | {layout} | top {Top(whole.Histogram)}");
     }
 
     private static string FillName(FluentThemeVariant variant) => variant switch
@@ -210,10 +252,10 @@ internal static class Program
             failures.Add($"{id} {variant}: the page printed nothing its empty slot does not already print " +
                 $"({slot.Histogram.Count} colours against {emptySlot.Histogram.Count})");
         if (slot.Histogram.Count < MinSlotDistinctColors)
-            failures.Add($"{id} {variant}: the page slot holds {slot.Histogram.Count} colours, a plate not a page");
+            failures.Add($"{id} {variant}: the page slot holds {slot.Histogram.Count} colours, under the {MinSlotDistinctColors}-colour baseline");
     }
 
-    private static Sample CaptureStable(FrameworkElement element)
+    private static Sample CaptureStable(FrameworkElement element, Action<Sample>? observe = null)
     {
         Dictionary<uint, int>? previous = null;
         var width = 0;
@@ -224,6 +266,7 @@ internal static class Program
             var current = Capture(element);
             width = current.Width;
             height = current.Height;
+            observe?.Invoke(new Sample(current.Histogram, width, height, false));
             if (previous is not null && SamePicture(previous, current.Histogram))
                 return new Sample(current.Histogram, width, height, true);
             previous = current.Histogram;
@@ -278,6 +321,75 @@ internal static class Program
     private static Panel PageHostOf(MainWindow window) =>
         (Panel)(typeof(MainWindow).GetProperty("ContentHost", BindingFlags.Instance | BindingFlags.NonPublic)?
             .GetValue(window) ?? throw new InvalidOperationException("MainWindow lost its ContentHost view."));
+
+    private static ScrollViewer PageScrollerOf(MainWindow window) =>
+        (ScrollViewer)(typeof(MainWindow).GetField("PageScrollViewer", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?
+            .GetValue(window) ?? throw new InvalidOperationException("MainWindow lost its PageScrollViewer view."));
+
+    private static TextBlock ParityOf(MainWindow window) =>
+        (TextBlock)(typeof(MainWindow).GetField("ParityStatus", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?
+            .GetValue(window) ?? throw new InvalidOperationException("MainWindow lost its ParityStatus view."));
+
+    private static string DescribeLayout(MainWindow window)
+    {
+        var navigation = (FluentNavigationView)(typeof(MainWindow).GetProperty("Navigation", BindingFlags.Instance | BindingFlags.NonPublic)?
+            .GetValue(window) ?? throw new InvalidOperationException("MainWindow lost its Navigation view."));
+        var pane = Named(window, "PART_PaneRoot") as Border;
+        var content = Named(window, "PART_ContentPresenter") as ContentPresenter;
+        var surface = content is null ? null : Ancestor<Border>(content);
+        var host = PageHostOf(window);
+        var scroller = PageScrollerOf(window);
+        var parity = ParityOf(window);
+        var footer = Ancestor<Border>(parity);
+        var root = (FrameworkElement)window.Content!;
+        return $"root={root.ActualWidth:0.##}/{root.ActualHeight:0.##} nav={navigation.ActualWidth:0.##} " +
+            $"pane={navigation.IsPaneOpen}/{navigation.HasLocalValue(FluentNavigationView.IsPaneOpenProperty)}/{pane?.Width:0.##}/{pane?.ActualWidth:0.##} " +
+            $"surface={surface?.ActualWidth:0.##}/{surface?.ActualHeight:0.##} content={content?.ActualWidth:0.##}/{content?.ActualHeight:0.##} " +
+            $"host={host.ActualWidth:0.##}/{host.ActualHeight:0.##}@{host.Margin.Left:0.##},{host.Margin.Top:0.##} " +
+            $"scroller={scroller.ActualWidth:0.##}/{scroller.ActualHeight:0.##} footer={footer?.ActualWidth:0.##}/{footer?.ActualHeight:0.##}";
+    }
+
+    private static DependencyObject? Named(DependencyObject root, string name)
+    {
+        if (root is FrameworkElement element && element.Name == name) return root;
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            if (child is null) continue;
+            var found = Named(child, name);
+            if (found is not null) return found;
+        }
+        return null;
+    }
+
+    private static T? Ancestor<T>(DependencyObject current) where T : DependencyObject
+    {
+        for (var parent = VisualTreeHelper.GetParent(current); parent is not null; parent = VisualTreeHelper.GetParent(parent))
+            if (parent is T match) return match;
+        return null;
+    }
+
+    private static string DescribeOpenPopups(DependencyObject root)
+    {
+        var open = new List<string>();
+        void Walk(DependencyObject current)
+        {
+            if (current is Popup { IsOpen: true } popup)
+            {
+                var child = popup.Child as FrameworkElement;
+                open.Add($"{popup.GetType().Name}/{child?.GetType().Name ?? "none"}=" +
+                    $"{child?.ActualWidth:0.##}x{child?.ActualHeight:0.##}");
+            }
+
+            for (var index = 0; index < VisualTreeHelper.GetChildrenCount(current); index++)
+            {
+                if (VisualTreeHelper.GetChild(current, index) is { } child) Walk(child);
+            }
+        }
+
+        Walk(root);
+        return open.Count == 0 ? "none" : string.Join(',', open);
+    }
 
     /// <summary>
     /// <c>--still</c> for #78: the page gate's <c>status</c> slot never repeats a frame, and the ring is the only

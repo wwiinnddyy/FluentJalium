@@ -12,8 +12,7 @@ namespace FluentJalium.Tests;
 /// TextBox and PasswordBox: the first pair painted entirely from transcribed upstream rows, with no glyph
 /// to argue about. The readings that shaped it are in docs/astra/audits/textbox-passwordbox.md - this
 /// runtime's text controls do have a selection brush and a caret brush (so
-/// <c>TextControlSelectionHighlightColor</c> has a consumer) but no placeholder property at all (so the four
-/// placeholder rows do not), which is the opposite of what ComboBox offers.
+/// <c>TextControlSelectionHighlightColor</c> has a consumer); 26.11's self-painted <c>PlaceholderText</c> still leaves the four upstream placeholder rows without a consumer.
 /// </summary>
 [Collection(AstraThemeRuntimeCollection.Name)]
 public sealed class AstraTextInputTests
@@ -59,18 +58,18 @@ public sealed class AstraTextInputTests
     }
 
     /// <summary>
-    /// Which rows are left out is a claim about the runtime, not a preference, so it is pinned as a reading:
-    /// if Jalium ever gives the text controls a placeholder property, or takes the selection brush away,
-    /// this fails and the dictionary has to be re-decided instead of quietly drifting.
+    /// Which rows are reachable is a claim about the runtime, not a preference, so it is pinned as a reading: if
+    /// Jalium moves one of these, this fails and the dictionary has to be re-decided instead of quietly drifting.
+    /// 26.11 adds self-painted <c>PlaceholderText</c>, so the four upstream placeholder rows still have no consumer; <c>Header</c> remains impossible.
     /// </summary>
     [Fact]
-    public void The_rows_left_out_are_left_out_because_no_property_can_read_them()
+    public void The_placeholder_property_arrived_and_the_rows_are_still_held_out_for_their_own_reason()
     {
         static bool Has(Type type, string property) =>
             type.GetProperty(property, BindingFlags.Public | BindingFlags.Instance) is not null;
 
-        Assert.False(Has(typeof(TextBox), "PlaceholderText"));
-        Assert.False(Has(typeof(PasswordBox), "PlaceholderText"));
+        Assert.True(Has(typeof(TextBox), "PlaceholderText"));
+        Assert.True(Has(typeof(PasswordBox), "PlaceholderText"));
         Assert.False(Has(typeof(TextBox), "Header"));
         Assert.True(Has(typeof(ComboBox), "PlaceholderText"));
         Assert.True(Has(typeof(TextBox), "SelectionBrush"));

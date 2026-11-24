@@ -17,7 +17,7 @@ The old implementation remains available on branch `new` at `d03b377`.
   Gallery must not depend on it, and a Gallery change that makes its window un-constructible from
   another entry point breaks the handoff. See `docs/astra/launcher.md`.
 - Use native Jalium controls with `.jalxaml` templates. Add a custom control only for a demonstrated behavior gap.
-- Runtime authority is NuGet Jalium.UI **26.10.9**; a sibling source tree is reference only and may be newer.
+- Runtime authority is NuGet Jalium.UI **26.11.0**; a sibling source tree is reference only and may be newer.
 - WinUI reference: `../microsoft-ui-xaml`, commit `19e3bdc3ccf3361393d623d3a5d2667cb8f33229`.
 - Adaptation-method reference: `../ModernWpf`, commit `23555a6c00623b2f80e67f20d7f1df49a1d28ad8`, `v1.0.0-rc.1`.
 - Reference repositories are read-only. Never reset, restore, checkout or patch them during a FluentJalium change.

@@ -31,7 +31,11 @@ public sealed class FluentNavigationView : ContentControl
 
     public static readonly DependencyProperty CompactModeThresholdWidthProperty = DependencyProperty.Register(
         nameof(CompactModeThresholdWidth), typeof(double), typeof(FluentNavigationView),
-        new FrameworkPropertyMetadata(800d, FrameworkPropertyMetadataOptions.AffectsMeasure), IsPositiveLength);
+        new FrameworkPropertyMetadata(
+            800d,
+            FrameworkPropertyMetadataOptions.AffectsMeasure,
+            OnCompactModeThresholdChanged),
+        IsPositiveLength);
 
     private Border? _paneRoot;
     private StackPanel? _menuPanel;
@@ -123,12 +127,6 @@ public sealed class FluentNavigationView : ContentControl
     {
         ReleaseTemplateParts();
         base.OnTemplateChanged(oldTemplate, newTemplate);
-    }
-
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        AdaptPane(availableSize.Width);
-        return base.MeasureOverride(availableSize);
     }
 
     internal void OnItemsChanged(FluentNavigationItem? previous, FluentNavigationItem? added)
@@ -249,6 +247,12 @@ public sealed class FluentNavigationView : ContentControl
         ((FluentNavigationView)sender).UpdatePane();
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs args) => AdaptPane(args.NewSize.Width);
+
+    private static void OnCompactModeThresholdChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var view = (FluentNavigationView)sender;
+        view.AdaptPane(view.ActualWidth);
+    }
 
     private void AdaptPane(double width)
     {

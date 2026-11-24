@@ -99,16 +99,16 @@
       "source": "Styles/TextInput.jalxaml",
       "page": "inputs",
       "parity": "audited",
-      "evidence": [ "tests/FluentJalium.Tests/AstraTextInputTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs", "docs/astra/audits/textbox-passwordbox.md" ],
-      "gaps": [ "4 of the 25 upstream rows have no property to read here: the placeholder family, because TextBox and PasswordBox have no PlaceholderText", "the eight delete-button rows now exist as rows but are read by the NumberBox spin buttons, not by these two controls", "the elevation border pair is a documented value substitution, not upstream's gradient", "the disabled text colour is the framework's own local grey, not our token", "typing, selection, caret and IME paths unmeasured", "the focused cell is read back from a real Focus() but never captured to pixels" ]
+      "evidence": [ "tests/FluentJalium.Tests/AstraTextInputTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs", "docs/astra/audits/textbox-passwordbox.md", "docs/astra/jalium-26.11.md" ],
+      "gaps": [ "26.11 adds PlaceholderText, but the framework paints it from TextPlaceholder ?? TextFillColorTertiaryBrush; the four upstream TextControlPlaceholder* rows have no consumer and stay unpublished, so placeholder ink is tertiary rather than upstream secondary", "the eight delete-button rows now exist as rows but are read by the NumberBox spin buttons, not by these two controls", "the elevation border pair is a documented value substitution, not upstream's gradient", "the disabled text colour is the framework's own local grey, not our token", "typing, selection, caret and IME paths unmeasured", "the focused cell is read back from a real Focus() but never captured to pixels" ]
     },
     {
       "markup": "PasswordBox",
       "source": "Styles/TextInput.jalxaml",
       "page": "inputs",
       "parity": "audited",
-      "evidence": [ "tests/FluentJalium.Tests/AstraTextInputTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs", "docs/astra/audits/textbox-passwordbox.md" ],
-      "gaps": [ "the type is drawn by the framework, so only native properties are styled and the focused accent border goes all the way round", "its resting Background reads back as the framework's own #D9FFFFFF, so no surface claim is made for any of its three states", "no reveal button, so upstream's reveal glyph and its state are absent", "no pixel assertion" ]
+      "evidence": [ "tests/FluentJalium.Tests/AstraTextInputTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs", "docs/astra/audits/textbox-passwordbox.md", "docs/astra/jalium-26.11.md" ],
+      "gaps": [ "the type is drawn by the framework, so only native properties are styled and the focused accent border goes all the way round", "its resting Background reads back as the framework's own #D9FFFFFF, so no surface claim is made for any of its three states", "26.11 adds PlaceholderText, but the framework paints it from TextPlaceholder ?? TextFillColorTertiaryBrush; the four upstream TextControlPlaceholder* rows have no consumer and stay unpublished, so placeholder ink is tertiary rather than upstream secondary", "no reveal button, so upstream's reveal glyph and its state are absent", "no pixel assertion" ]
     },
     {
       "markup": "NumberBox",
@@ -633,11 +633,13 @@
         "docs/astra/audits/info-badge.md",
         "docs/astra/adaptation/s1r-double-row-raw.txt",
         "tests/FluentJalium.Tests/AstraInfoBadgeTests.cs",
+        "tests/FluentJalium.Tests/AstraIconFamilyTests.cs",
+        "docs/astra/jalium-26.11.md",
         "spike/DoubleRowProbe/Program.cs"
       ],
       "gaps": [
         "own type, because the runtime exports neither InfoBadge nor Badge; the sixteen style keys, the two aliases, the four Thickness rows and every number in the look are upstream's",
-        "the icon input is an IconElement, not upstream's IconSource: IconSource, FontIconSource, SymbolIconSource, PathIconSource, BitmapIconSource and ImageIconSource are all absent, so there is no object that property could hold",
+        "the icon input remains an IconElement rather than upstream's IconSource: 26.11 now exports IconSource and its five sources plus BitmapIcon/ImageIcon, so this is a recorded API substitution awaiting its own evidence, not a missing-runtime-type necessity",
         "a style's Setter.Value holds one element instance, so the five icon styles each carry a single FontIcon/SymbolIcon shared by every badge of that style - tree-level independence is measured, visual independence is not",
         "six x:Double rows are not published: this reader rejects an x:Double element outright and carries a clr-namespace numeric row as the type's default, so the four the template reads are literals and the two nobody upstream reads are not written at all",
         "InfoBadgeIconHeight differs per theme upstream (8 in the dark dictionary, 9 in the light two) and no numeric row can carry a theme-dependent number here - immaterial, because nothing in upstream consumes the row",

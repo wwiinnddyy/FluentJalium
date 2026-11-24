@@ -205,7 +205,9 @@ public sealed class AstraExpanderInfoBarTests
         {
             var expander = Mount(new Expander { Header = "header", Content = "body" }, 320, 140);
             var chevron = (ShapePath)Part(expander, "PART_Chevron");
-            Assert.Null(chevron.RenderTransform);
+            // 26.11 installs the pivot at rest too; the collapsed picture is still a zero-degree transform.
+            var atRest = Assert.IsType<RotateTransform>(chevron.RenderTransform);
+            Assert.Equal(0d, atRest.Angle, 1);
 
             expander.IsExpanded = true;
             PixelHarness.Settle(60);

@@ -88,9 +88,9 @@ public sealed class AstraAutoSuggestBoxTests
     /// The complaint this settles: the suggestion dropdown looked small next to the other popups. Three
     /// measurements answer it. Its width was never the problem - the card is as wide as the box, asserted
     /// below, and the capture agrees (766 px of card against 766 px of box at dpi 168). The control's own
-    /// <c>MaxDropDownHeight</c> is not the cap either: it defaults to 200 here and the surface reaches 380
-    /// with it left at 200 (probe right-gap-listheight.txt, pass A), so no style setter can raise or lower
-    /// what the list paints. What was wrong is where our 374 literal sat: on the card, so the card's own
+    /// <c>MaxDropDownHeight</c> is not the cap either: its 26.11 default is 220 and remains inert here; the surface reaches 380 with it left
+    /// alone (probe right-gap-listheight.txt, pass A), so no style setter can raise or lower what the list
+    /// paints. What was wrong is where our 374 literal sat: on the card, so the card's own
     /// 4 DIP of padding and 2 of border came off the ceiling instead of outside it, and a long result set
     /// stopped 6 DIP short of the surface upstream paints.
     /// The harness cannot show the 380 itself: in the shared host the drop-down realizes exactly one
@@ -117,7 +117,7 @@ public sealed class AstraAutoSuggestBoxTests
             var scroller = (ScrollViewer)PopupPart("PART_DropDownScrollViewer");
             var host = PopupPart("PART_DropDownItemsHost");
             Assert.Multiple(
-                () => Assert.Equal(200d, box.MaxDropDownHeight),
+                () => Assert.Equal(220d, box.MaxDropDownHeight),
                 // The ceiling is on the list, and the card carries none of its own: with 374 on the card the
                 // list could never fill it.
                 () => Assert.Equal(374d, scroller.MaxHeight),

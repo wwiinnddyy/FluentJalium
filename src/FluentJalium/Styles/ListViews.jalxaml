@@ -38,9 +38,10 @@
              for them, so this template does not reserve a header surface. That is a real loss of function for
              anyone who sets View, and audits/listview.md §5 records it as a gap rather than pretending the two
              frameworks share a column model. -->
+        <!-- 26.11 requires CanContentScroll for the IScrollInfo route; see docs/astra/jalium-26.11.md §2.1. -->
         <ScrollViewer Name="ScrollViewer" Focusable="False" Padding="{TemplateBinding Padding}"
                       HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
-                      IsOverlayScrollBarEnabled="True">
+                      IsOverlayScrollBarEnabled="True" CanContentScroll="True">
           <ItemsPresenter Name="ItemsPresenter" />
         </ScrollViewer>
       </Border>

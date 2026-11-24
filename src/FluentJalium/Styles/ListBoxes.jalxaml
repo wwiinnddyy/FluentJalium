@@ -11,6 +11,8 @@
     <Setter Property="Background" Value="{ThemeResource ListBoxBackground}" />
     <Setter Property="BorderBrush" Value="{ThemeResource ListBoxBorder}" />
     <Setter Property="BorderThickness" Value="{ThemeResource ListBoxBorderThemeThickness}" />
+    <!-- 26.11 resolves the built-in Padding=2 through the template; zero keeps upstream's full-width rows. -->
+    <Setter Property="Padding" Value="0" />
     <Setter Property="FontSize" Value="14" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
     <Setter Property="VerticalContentAlignment" Value="Top" />
@@ -27,9 +29,10 @@
              the right for the vertical bar even while the bar is collapsed, so the row's left gap and its right
              gap differ (measured 1/13 in this shell, 3/15 on the stock template - the asymmetry the user reported
              twice). With it both gaps are equal at 5 items and at 50, whether or not the bar is showing. -->
+        <!-- 26.11 requires CanContentScroll for the IScrollInfo route; see docs/astra/jalium-26.11.md §2.1. -->
         <ScrollViewer Name="ScrollViewer" Focusable="False" Padding="{TemplateBinding Padding}"
                       HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
-                      IsOverlayScrollBarEnabled="True">
+                      IsOverlayScrollBarEnabled="True" CanContentScroll="True">
           <ItemsPresenter Name="ItemsPresenter" />
         </ScrollViewer>
       </Border>

@@ -104,6 +104,45 @@ public sealed class AstraNavigationTests
         });
     }
 
+    /// <summary>A parent can measure with a temporary narrow constraint without arranging it; pane state follows the actual width.</summary>
+    [Fact]
+    public void Only_an_arranged_width_change_crosses_the_compact_threshold()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView();
+            PixelHarness.Build(view, 1100, 820);
+            Assert.True(view.IsPaneOpen);
+
+            view.Width = double.NaN;
+            view.Measure(new Size(788, 820));
+            Assert.True(view.IsPaneOpen);
+
+            PixelHarness.Build(view, 400, 420);
+            Assert.False(view.IsPaneOpen);
+        });
+    }
+
+    /// <summary>Changing the threshold at a fixed arranged width still crosses that threshold.</summary>
+    [Fact]
+    public void Changing_the_compact_threshold_uses_the_arranged_width()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView();
+            PixelHarness.Build(view, 400, 420);
+            Assert.False(view.IsPaneOpen);
+
+            view.CompactModeThresholdWidth = 300;
+            PixelHarness.Settle();
+            Assert.True(view.IsPaneOpen);
+
+            view.CompactModeThresholdWidth = 500;
+            PixelHarness.Settle();
+            Assert.False(view.IsPaneOpen);
+        });
+    }
+
     /// <summary>
     /// A pane label is one line, full stop. Upstream gets that from a TextBlock default it never has to name
     /// (and restates on the header style, NavigationView_themeresources.xaml:891 / :1062 / :1085); here the
