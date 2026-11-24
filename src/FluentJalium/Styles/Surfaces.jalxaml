@@ -1,11 +1,7 @@
-<!-- Astra surface styles: the expander and the info bar. Both live outside the button family because both
-     are driven by a framework contract rather than by our own state machine: the Expander's parts are read
-     by name (spike/ExpanderInfoBarProbe measures that PART_ContentBorder's visibility and PART_Chevron's
-     rotation are written by the control, and that its click handler is installed on PART_HeaderBorder), and
-     FluentInfoBar exists only because 26.10.9's InfoBar never opts into template content management, so its
-     Template is inert and it paints itself from hardcoded geometry (docs/astra/adaptation/00 S0-m).
-     Keep the two names the Expander reads, and keep the close button a Button named PART_CloseButton: the
-     base class wires Click to CloseButtonClick + IsOpen=false for that one name, and nothing else. -->
+<!-- Astra surface styles: the expander, group box and info bar. They live outside the button family because
+     framework contracts, not Astra state machines, drive them. Keep the Expander's part names, the GroupBox's
+     Panel/Border parts, and the close button named PART_CloseButton: each native control wires behavior by name.
+     FluentInfoBar remains an own type because 26.10.9's InfoBar never opts into template content management. -->
 <ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:FluentJalium.Controls;assembly=FluentJalium">
   <Style x:Key="ExpanderStyle" TargetType="Expander">
@@ -110,6 +106,54 @@
     </Setter>
   </Style>
   <Style TargetType="Expander" BasedOn="{StaticResource ExpanderStyle}" />
+
+  <Style x:Key="GroupBoxStyle" TargetType="GroupBox">
+    <Setter Property="FocusVisualStyle" Value="{ThemeResource FocusVisualRingStyle}" />
+    <Setter Property="Background" Value="{ThemeResource GroupBoxBackground}" />
+    <Setter Property="HeaderBackground" Value="{x:Null}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource GroupBoxBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{ThemeResource GroupBoxBorderThickness}" />
+    <Setter Property="Padding" Value="{ThemeResource GroupBoxPadding}" />
+    <Setter Property="Foreground" Value="{ThemeResource GroupBoxHeaderForeground}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="GroupBox">
+        <Border Name="PART_ContentBorder" Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                SnapsToDevicePixels="True">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid Name="PART_HeaderBorder" Grid.Row="0" Visibility="Collapsed">
+              <!-- A presenter alone loses the 20 DIP size: this runtime stamps generated text from its
+                   templated Control. Label is the native content control that opts into template content
+                   management; it carries that size while preserving all four Header* bindings. -->
+              <Label Name="PART_Header" Content="{TemplateBinding Header}"
+                     ContentTemplate="{TemplateBinding HeaderTemplate}"
+                     ContentTemplateSelector="{TemplateBinding HeaderTemplateSelector}"
+                     ContentStringFormat="{TemplateBinding HeaderStringFormat}"
+                     Foreground="{TemplateBinding Foreground}" FontSize="20"
+                     Margin="{ThemeResource GroupBoxHeaderMargin}"
+                     HorizontalAlignment="Left" VerticalAlignment="Top" Focusable="False">
+                <Label.Template>
+                  <ControlTemplate TargetType="Label">
+                    <controls:GroupBoxHeaderPresenter ContentSource="Content" RecognizesAccessKey="True" />
+                  </ControlTemplate>
+                </Label.Template>
+              </Label>
+            </Grid>
+            <ContentPresenter Name="PART_ContentPresenter" Grid.Row="1" ContentSource="Content"
+                              Margin="{TemplateBinding Padding}" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style TargetType="GroupBox" BasedOn="{StaticResource GroupBoxStyle}" />
 
   <Style x:Key="DefaultFluentInfoBarStyle" TargetType="controls:FluentInfoBar">
     <Setter Property="IsTabStop" Value="False" />

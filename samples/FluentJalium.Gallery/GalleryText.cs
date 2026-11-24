@@ -290,6 +290,12 @@ internal static class GalleryText
         Add("Weekly digest", "每周摘要");
         Add("State inside the body survives a collapse", "主体内的状态在折叠后依然保留");
         Add("Collapsed.", "已折叠。");
+        Add("Group box", "分组框");
+        Add("Display options", "显示选项");
+        Add("Choose how compact the list appears.", "选择列表的紧凑程度。");
+        Add("Compact spacing", "紧凑间距");
+        Add("Comfortable spacing", "宽松间距");
+        Add("The header uses display type; the options stay at body size.", "标题使用展示字号，选项保持正文字号。");
         Add("Info bar", "信息栏");
         Add("Weekly digest ready", "每周摘要已就绪");
         Add("Informational", "信息");

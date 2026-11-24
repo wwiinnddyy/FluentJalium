@@ -17,6 +17,7 @@ ThemeResources/HyperlinkButton.jalxaml
 ThemeResources/SplitButton.jalxaml
 ThemeResources/DropDownButton.jalxaml
 ThemeResources/Expander.jalxaml
+ThemeResources/GroupBox.jalxaml
 ThemeResources/InfoBar.jalxaml
 ThemeResources/MenuFlyout.jalxaml
 ThemeResources/MenuBar.jalxaml

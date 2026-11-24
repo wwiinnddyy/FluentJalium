@@ -1,0 +1,14 @@
+<!-- ModernWpf GroupBox.xaml @23555a6c00623b2f80e67f20d7f1df49a1d28ad8 (MIT): seven Fluent rows.
+     Six parse here. The upstream sys:Double font-size row cannot round-trip in this reader, so 20 rides as a
+     literal on the header host in Styles/Surfaces.jalxaml. Upstream's SystemControlTransparentBrush is a native
+     runtime key outside Astra's declaration gate; the published ControlFillColorTransparentBrush is the equivalent
+     transparent alias in every theme. HighContrast keeps TextFillColorPrimary instead of upstream's ButtonFace and
+     ButtonText system colours, a documented deviation in audits/groupbox.md. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Thickness x:Key="GroupBoxPadding">0,0,0,16</Thickness>
+  <Thickness x:Key="GroupBoxHeaderMargin">0,4,0,12</Thickness>
+  <Thickness x:Key="GroupBoxBorderThickness">0</Thickness>
+  <StaticResource x:Key="GroupBoxBackground" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="GroupBoxBorderBrush" ResourceKey="ControlFillColorTransparentBrush" />
+  <StaticResource x:Key="GroupBoxHeaderForeground" ResourceKey="TextFillColorPrimaryBrush" />
+</ResourceDictionary>

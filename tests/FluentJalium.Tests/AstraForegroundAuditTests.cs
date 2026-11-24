@@ -27,7 +27,7 @@ namespace FluentJalium.Tests;
 /// <para>
 /// Two shapes carry a foreground here, and only one of them had ever been counted: 15 attribute rows
 /// (<c>Foreground="{ThemeResource …}"</c>) against 228 <c>Setter Property="Foreground"</c> rows in styles and
-/// template triggers when the walk was first written on 2026-09-21 (19 and 239 on 2026-10-23). An unknown key inside
+/// template triggers when the walk was first written on 2026-09-21 (20 and 240 on 2026-11-24). An unknown key inside
 /// either shape is silent - the build stays green and the text falls back to inherited ink - so the resolution gate
 /// walks both, in Light and in Dark.
 /// </para>
@@ -103,9 +103,9 @@ public sealed class AstraForegroundAuditTests : IDisposable
         var attributes = ForegroundClaims().Where(claim => claim.Shape == "attribute").ToList();
 
         // The third shape is a control's own ink carried into its template; it names no key, so it is counted here
-        // rather than dropped. Seven rows: the six the library wrote on 2026-09-21, plus the person picture's
-        // initials binding.
-        Assert.Equal(7, attributes.Count(claim => claim.Key is null && claim.Raw.Contains("TemplateBinding", StringComparison.Ordinal)));
+        // rather than dropped. Eight rows: the six the library wrote on 2026-09-21, the person picture's initials
+        // binding, and the GroupBox header host's foreground binding.
+        Assert.Equal(8, attributes.Count(claim => claim.Key is null && claim.Raw.Contains("TemplateBinding", StringComparison.Ordinal)));
         Assert.Equal(AttributeKeys, attributes.Where(claim => claim.Key is not null)
             .Select(claim => claim.Key)
             .Distinct(StringComparer.Ordinal)

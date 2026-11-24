@@ -584,6 +584,19 @@
                   <TextBlock x:Name="ExpanderReadout" Text="Collapsed." Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
+              <TextBlock Text="Group box" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <GroupBox Header="Display options" HorizontalAlignment="Stretch">
+                    <StackPanel>
+                      <TextBlock Text="Choose how compact the list appears." Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+                      <RadioButton Content="Compact spacing" IsChecked="True" Margin="0,8,0,0" />
+                      <RadioButton Content="Comfortable spacing" Margin="0,8,0,0" />
+                    </StackPanel>
+                  </GroupBox>
+                  <TextBlock Text="The header uses display type; the options stay at body size." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
               <TextBlock Text="Info bar" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">
