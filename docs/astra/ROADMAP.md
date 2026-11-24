@@ -5241,10 +5241,10 @@ NuGet Jalium.UI **26.11.0**；WinUI 参考钉在 `19e3bdc3ccf3361393d623d3a5d266
 
 ### Catalog 与公开面
 
-- `Catalog.json` 现有 **62** 条：**48 audited / 12 own-type / 2 no-upstream-control / 0 ported**。
+- `Catalog.json` 现有 **63** 条：**48 audited / 12 own-type / 3 no-upstream-control / 0 ported**。
   TextBox / PasswordBox 已按 26.11 的 `PlaceholderText` 与占位符绘制路径更新；InfoBadge 仍保留
-  `IconElement`，不把它冒充成上游的 `IconSource` 面。原生 `GroupBox` 已补隐式样式；pinned WinUI
-  没有该类型，目录按 ModernWpf 外观依据登记为 `no-upstream-control`，不声称 WinUI 控件 parity。
+  `IconElement`，不把它冒充成上游的 `IconSource` 面。原生 `GroupBox` 与 `GridSplitter` 已补隐式样式；
+  pinned WinUI 没有这两个类型，目录按 ModernWpf 外观依据登记为 `no-upstream-control`，不声称 WinUI 控件 parity。
 - 新增 `FluentMaterial` 公开门面：两个应用内 Acrylic 预设（30/20 **像素**模糊）、`Border` 扩展方法
   与三个窗口级 Mica / MicaAlt / Acrylic 映射。三条测试覆盖主题 tint、效果参数与 fallback 背景、Show 前的
   透明准备和窗口枚举映射；**没有外部宿主集成证据，也不证明 Windows DWM 或 macOS 原生材质已合成**。
@@ -5330,3 +5330,47 @@ Known Gaps 在 `audits/groupbox.md`，Catalog 登记为 `no-upstream-control`。
 - HighContrast 仍是透明表面 + 主文本别名，没有采用 ModernWpf 的 ButtonFace/ButtonText 系统色。
 - `AccessKeyManager.Register` 的自动调用与真实 Alt+G 分发未证明。
 - 内部呈现器只处理已复现的根文字字体/前景覆盖，不声称覆盖所有陌生模板场景。
+
+## 原生 GridSplitter 落地：只补外观，不重写拖拽与键盘缩放（2026-11-24）
+
+出口：给 26.11.0 原生 `GridSplitter` 补 Astra 隐式样式、资源、Gallery、本地化与回归，不新增 GridSplitter 类型。
+pinned WinUI 没有 GridSplitter，ModernWpf 的 WPF Fluent 模板是外观依据；Catalog 登记为
+`no-upstream-control`。运行时探针证明原生类型已经实例化模板、改变相邻 Grid 列并响应方向键，因此本批只换表面。
+
+### 落地形状
+
+- `ThemeResources/GridSplitter.jalxaml` 发布 5 个刷别名与 padding；五个上游 `x:Double` 几何行留在样式字面量，
+  避免本运行时无法往返的数字资源。资源进 Manifest 与消费闸。
+- `Styles/GridSplitter.jalxaml` 使用原生 `Border:PART_Root` / `Rectangle:PART_Thumb` 契约与四个触发器：
+  悬停、拖拽、禁用及横纵方向互换。拖拽状态由原生 Thumb 输入路径维护，样式不写本地 `Background`。
+- HighContrast 走 Astra 已发布的系统色映射，不采用 ModernWpf 的 WPF 系统色分支；`ShowsPreview` /
+  `PreviewStyle` 虽由宿主公开，但上游模板没有预览表面，本批不虚构第二套拖拽视觉。
+
+### 四类证据
+
+- **构建**：聚焦 Release 的 GridSplitter 测试 10/10；与本地化、Catalog、资源检查合并 60/60。
+  完整串行 Release 首轮构建 0 警告 / 0 错误，套件 1720/1720，13 页 × 3 主题为 0 offender。
+- **行为**：模板部件、8 DIP 最小尺寸、横纵几何、悬停/拖拽/禁用、合成拖拽改变相邻列且不覆盖调用方笔刷、
+  默认背景不落本地值、方向键步进均由 `AstraGridSplitterTests` 覆盖。
+- **视觉**：默认 4×24 拇指在白色背景上合成为 `#FF8D8D8D`；断言至少 40 个该主色像素及 60 个总非白像素。
+  这是离屏宿主像素，不是最终屏幕帧；未把字形、悬停结构或硬件输入说成像素 parity。
+- **硬件输入**：**0 条**。拖拽与方向键来自合成路由事件；没有真实指针、触摸、硬件键盘或混合 DPI 证据。
+
+### 闸口与库存
+
+- **首轮完整 Release**：restore、构建、1720 项测试与 39 腿页面像素通过；在 `palette drift` 退出 1。
+  原因是工具把“WinUI 工作树 HEAD 等于 pin”当作检查内容的前提，而只读参考树 HEAD 已前进到
+  `7cc6dcc140342dd53472d36edbe79f0a29892fc6`。
+- **根因修复**：`Sync-AstraPalette.ps1` 改为验证仓库含有固定对象并直接读取
+  `19e3bdc3:controls/dev/CommonStyles/Common_themeresources_any.xaml`；不切换、恢复或修改参考工作树。
+  修正后的调色板、资源键、缺口与控件真空四项 `-Check` 均通过：83 源色 / 101 刷、1337 键行、1051 缺口行、
+  67 生成行 + 21 手写行。
+- **第二轮完整 Release**：同一串行命令 **exit 0**，套件 1720/1720，页面闸 0 offender，四项库存均 current，
+  末行为 `All Astra gates passed.`。
+- 控件真空现为 `native=163 scope=84 canStyle=56 done=32 HARDGAPS=21 substituted=3 needsOwnType=28 outOfScope=92`。
+
+### 不声称
+
+- pinned WinUI 无此控件，本批不是 WinUI 控件 parity。
+- 不采用 ModernWpf 的 HighContrast 系统色分支；五个数字资源也未作为可发布资源行落地。
+- 模板不提供 preview surface；真实指针、触摸、硬件输入与混合 DPI 均未证明。

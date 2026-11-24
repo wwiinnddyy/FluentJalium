@@ -390,6 +390,20 @@
       ]
     },
     {
+      "markup": "GridSplitter",
+      "source": "Styles/GridSplitter.jalxaml",
+      "page": "surfaces",
+      "parity": "no-upstream-control",
+      "evidence": [ "docs/astra/audits/grid-splitter.md", "tests/FluentJalium.Tests/AstraGridSplitterTests.cs", "spike/NextControlProbe/Program.cs" ],
+      "gaps": [
+        "the pinned WinUI commit carries no GridSplitter, so ModernWpf's official WPF Fluent template is the appearance authority and this row does not claim WinUI control parity",
+        "HighContrast follows Astra's palette remap instead of ModernWpf's WPF system-colour branch",
+        "the five x:Double geometry rows stay literals because this reader cannot round-trip them",
+        "ShowsPreview and PreviewStyle are native properties but the WPF Fluent template has no preview surface",
+        "drag and keyboard are exercised through synthetic routed events; real pointer, touch and hardware-input pixels are not gated"
+      ]
+    },
+    {
       "markup": "FluentJalium.Controls.FluentInfoBar",
       "source": "Styles/Surfaces.jalxaml",
       "page": "surfaces",

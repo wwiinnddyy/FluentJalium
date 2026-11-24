@@ -17,7 +17,7 @@ What this CANNOT see is a limitation stated without the marker anywhere - "we do
 words is invisible here, so the count is a floor on candour, not a proof of completeness.
 Categorised summaries live in `ROADMAP.md`.
 
-1046 lines collected from 58 sections across 51 documents.
+1051 lines collected from 59 sections across 52 documents.
 
 ## adaptation/00-jalium-theme-capabilities.md - 6 lines
 
@@ -440,6 +440,16 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/gap-inventory.md:275` - - "1:1 复刻"的目视那一半仍然没有替身，本批也没做：三档像素闸判的是"我们的令牌上了屏、品牌绿没上屏、上游占位符没上屏"，不判与 WinUI 截图一致（`ROADMAP.md:4308` 同一条）。
 - `audits/gap-inventory.md:276` - - 本批没跑 `dotnet test` 套件、没跑串行闸口与页级像素闸；§6.4 的三条 `-Check` 与那次 Gallery 构建是本批自己的读数，而 `feb45af` 全绿与其后三次红是引来的旧读数，两者不要混着引用。
 - `audits/gap-inventory.md:277` - - Gallery 冒烟在本批**未通过判据**，且已按 A/B 判给仪器：`surfaces`（未动）与 `overview`（动过）在同一步 `WaitForInputIdle(30s)` 上一样红；这句不是“这次改动没问题”的证明，只是“它不是那条红的原因”。
+
+## audits/grid-splitter.md - 5 lines
+
+### 5. Known Gaps / 不声称
+
+- `audits/grid-splitter.md:58` - 1. WinUI 没有该控件；外观依据是 ModernWpf 的官方 WPF Fluent 风格。
+- `audits/grid-splitter.md:59` - 2. HighContrast 使用 Astra 的 palette remap，不照搬 ModernWpf 的 WPF `SystemColor*` 分支。
+- `audits/grid-splitter.md:60` - 3. `ShowsPreview` 与 `PreviewStyle` 是原生属性，但本样式没有额外的预览层；不声称预览视觉 parity。
+- `audits/grid-splitter.md:61` - 4. 没有真实指针、触摸、硬件键盘、混合 DPI 或硬件光标证据。
+- `audits/grid-splitter.md:62` - 5. 四个状态分支中，hover 目前只有模板结构证据；按下/释放由合成鼠标路由验证，像素只覆盖静止 thumb。
 
 ## audits/groupbox.md - 6 lines
 
@@ -1326,4 +1336,4 @@ Categorised summaries live in `ROADMAP.md`.
 - `ROADMAP.md:5272` - 内容面约 838.29、页槽 788。**Known Gap：原始 `status Light` 异常帧没有再次捕获，具体窄度量触发仍未证，
 - `ROADMAP.md:5291` - Known Gaps 在 `audits/groupbox.md`，Catalog 登记为 `no-upstream-control`。
 
-<!-- canonical-lines=1046 sha256=419fa5e265c0aaec2e67a0fe723a35fd619f64357e71082d02d3c32b38542333 -->
+<!-- canonical-lines=1051 sha256=013ae4919c33188c1eb0341d56d961a1f3af8a68b827b67b5c67a0de744572b0 -->

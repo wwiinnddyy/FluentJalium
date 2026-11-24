@@ -296,6 +296,9 @@ internal static class GalleryText
         Add("Compact spacing", "紧凑间距");
         Add("Comfortable spacing", "宽松间距");
         Add("The header uses display type; the options stay at body size.", "标题使用展示字号，选项保持正文字号。");
+        Add("Grid splitter", "网格分隔条");
+        Add("Details", "详细信息");
+        Add("Drag the divider, or focus it and use the arrow keys.", "拖动分隔条，或聚焦后使用方向键。");
         Add("Info bar", "信息栏");
         Add("Weekly digest ready", "每周摘要已就绪");
         Add("Informational", "信息");

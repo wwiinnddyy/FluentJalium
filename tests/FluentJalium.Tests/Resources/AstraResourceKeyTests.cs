@@ -277,6 +277,7 @@ public class AstraResourceKeyTests
     [InlineData("ThemeResources/DropDownButton.jalxaml")]
     [InlineData("ThemeResources/Expander.jalxaml")]
     [InlineData("ThemeResources/GroupBox.jalxaml")]
+    [InlineData("ThemeResources/GridSplitter.jalxaml")]
     [InlineData("ThemeResources/InfoBar.jalxaml")]
     [InlineData("ThemeResources/MenuFlyout.jalxaml")]
     [InlineData("ThemeResources/MenuBar.jalxaml")]

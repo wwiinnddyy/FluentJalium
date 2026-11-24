@@ -1,0 +1,13 @@
+<!-- ModernWpf Styles/GridSplitter.xaml @23555a6c00623b2f80e67f20d7f1df49a1d28ad8 and
+     ThemeResources/Light.xaml:952-956 / Dark.xaml:949-953 (MIT). Six rows survive this reader: five brush
+     aliases and GridsplitterPadding. The five sys:Double geometry rows stay literals in Styles/GridSplitter.jalxaml
+     because x:Double cannot round-trip here. HighContrast follows Astra's palette remap rather than ModernWpf's
+     WPF-specific system-colour branch; audits/grid-splitter.md records that deviation. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Thickness x:Key="GridsplitterPadding">4</Thickness>
+  <StaticResource x:Key="GridsplitterBackground" ResourceKey="ControlAltFillColorTransparentBrush" />
+  <StaticResource x:Key="GridsplitterBackgroundPointerOver" ResourceKey="ControlAltFillColorTertiaryBrush" />
+  <StaticResource x:Key="GridsplitterBackgroundPressed" ResourceKey="ControlAltFillColorQuarternaryBrush" />
+  <StaticResource x:Key="GridsplitterBackgroundDisabled" ResourceKey="ControlAltFillColorDisabledBrush" />
+  <StaticResource x:Key="GridsplitterForeground" ResourceKey="ControlStrongFillColorDefaultBrush" />
+</ResourceDictionary>

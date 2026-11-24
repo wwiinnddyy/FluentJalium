@@ -1,0 +1,45 @@
+<!-- ModernWpf Styles/GridSplitter.xaml @23555a6c00623b2f80e67f20d7f1df49a1d28ad8 (MIT): the stock WPF
+     Fluent GridSplitter shape. The runtime already owns resize geometry and realizes this template, so Astra
+     supplies only appearance. State is expressed as triggers because this runtime has no VisualStateManager. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style x:Key="DefaultGridSplitterStyle" TargetType="GridSplitter">
+    <Setter Property="IsTabStop" Value="True" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="8" />
+    <!-- Upstream's MinWidth setter names GridsplitterMinHeight; the two values are both 8, so the literal keeps
+         that exact style shape without publishing an x:Double resource this reader cannot carry. -->
+    <Setter Property="MinWidth" Value="8" />
+    <Setter Property="Padding" Value="{ThemeResource GridsplitterPadding}" />
+    <Setter Property="Foreground" Value="{ThemeResource GridsplitterForeground}" />
+    <Setter Property="Background" Value="{ThemeResource GridsplitterBackground}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="GridSplitter">
+        <Border Name="RootGrid" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}">
+          <Rectangle Name="PART_Thumb" Width="4" Height="24" Margin="{TemplateBinding Padding}"
+                     Fill="{TemplateBinding Foreground}" RadiusX="2" RadiusY="2" />
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter TargetName="RootGrid" Property="Background" Value="{ThemeResource GridsplitterBackgroundPointerOver}" />
+          </Trigger>
+          <Trigger Property="IsDragging" Value="True">
+            <Setter TargetName="RootGrid" Property="Background" Value="{ThemeResource GridsplitterBackgroundPressed}" />
+          </Trigger>
+          <Trigger Property="IsEnabled" Value="False">
+            <Setter TargetName="RootGrid" Property="Background" Value="{ThemeResource GridsplitterBackgroundDisabled}" />
+            <Setter TargetName="PART_Thumb" Property="Opacity" Value="0.45" />
+          </Trigger>
+          <Trigger Property="Cursor" Value="SizeNS">
+            <Setter TargetName="PART_Thumb" Property="Width" Value="24" />
+            <Setter TargetName="PART_Thumb" Property="Height" Value="4" />
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style TargetType="GridSplitter" BasedOn="{StaticResource DefaultGridSplitterStyle}" />
+</ResourceDictionary>

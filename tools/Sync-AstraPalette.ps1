@@ -5,9 +5,10 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Xml.Linq
 $pin = '19e3bdc3ccf3361393d623d3a5d2667cb8f33229'
-$source = Join-Path $SourceRoot 'controls/dev/CommonStyles/Common_themeresources_any.xaml'
-if ((& git -C $SourceRoot rev-parse HEAD) -ne $pin) { throw 'WinUI checkout does not match the recorded Astra source pin.' }
-$document = [System.Xml.Linq.XDocument]::Load($source)
+$source = 'controls/dev/CommonStyles/Common_themeresources_any.xaml'
+& git -C $SourceRoot cat-file -e "${pin}:$source"
+if ($LASTEXITCODE -ne 0) { throw "WinUI repository does not contain the recorded Astra source pin: $pin" }
+$document = [System.Xml.Linq.XDocument]::Load([System.IO.StringReader]::new((& git -C $SourceRoot show "${pin}:$source" | Out-String)))
 $x = [System.Xml.Linq.XNamespace]'http://schemas.microsoft.com/winfx/2006/xaml'
 $ui = [System.Xml.Linq.XNamespace]'http://schemas.microsoft.com/winfx/2006/xaml/presentation'
 $destination = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../src/FluentJalium/ThemeResources'))

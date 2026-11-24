@@ -597,6 +597,26 @@
                   <TextBlock Text="The header uses display type; the options stay at body size." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
+              <TextBlock Text="Grid splitter" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <Grid Height="160">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="8" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="4" Padding="16">
+                      <TextBlock Text="Navigation" Style="{StaticResource BodyTextBlockStyle}" />
+                    </Border>
+                    <GridSplitter x:Name="SampleGridSplitter" Grid.Column="1" ResizeDirection="Columns" />
+                    <Border Grid.Column="2" Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="4" Padding="16">
+                      <TextBlock Text="Details" Style="{StaticResource BodyTextBlockStyle}" />
+                    </Border>
+                  </Grid>
+                  <TextBlock Text="Drag the divider, or focus it and use the arrow keys." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
               <TextBlock Text="Info bar" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">

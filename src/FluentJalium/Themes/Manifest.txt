@@ -18,6 +18,7 @@ ThemeResources/SplitButton.jalxaml
 ThemeResources/DropDownButton.jalxaml
 ThemeResources/Expander.jalxaml
 ThemeResources/GroupBox.jalxaml
+ThemeResources/GridSplitter.jalxaml
 ThemeResources/InfoBar.jalxaml
 ThemeResources/MenuFlyout.jalxaml
 ThemeResources/MenuBar.jalxaml
@@ -73,6 +74,8 @@ Styles/Navigation.jalxaml
 # publishes next to its token rows (the footprints those styles read are x:Double rows this reader cannot parse).
 Styles/PipsPager.jalxaml
 Styles/Surfaces.jalxaml
+# The splitter keeps native resize geometry; this dictionary supplies its WPF Fluent surface and state triggers.
+Styles/GridSplitter.jalxaml
 Styles/Menus.jalxaml
 Styles/AppBar.jalxaml
 Styles/ContentDialog.jalxaml
