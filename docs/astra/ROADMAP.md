@@ -5273,8 +5273,12 @@ Light 29 / Dark 22 / HighContrast 26；整帧底色最低 848,083，空槽全部
 
 ### 本轮证据边界
 
-- **构建**：最终代码的串行 Debug 构建与页面闸工程均为 0 警告 / 0 错误。
-- **行为**：NavigationView 两条回归 fail-before/pass-after；材质门面 3 条；Catalog 61 行 census。
-- **视觉**：13 页 × 3 主题页面闸首次及随后连续十次均 0 offender；离屏/进程内渲染读数不等于最终合成屏幕帧。
+- **构建**：最终代码的串行 Debug 与 Release 构建、页面闸工程均为 0 警告 / 0 错误；Release 两项耗时分别 14.31s / 9.01s。
+- **行为**：NavigationView 两条回归 fail-before/pass-after；材质门面 3 条；Catalog 61 行 census；Release 全套 1691 通过 / 0 失败 / 0 跳过（9m21s）。
+- **视觉**：Debug 的 13 页 × 3 主题页面闸首次及随后连续十次均 0 offender；Release 同一 39 腿也为 0 offender。离屏/进程内渲染读数不等于最终合成屏幕帧。
 - **硬件输入**：本批没有新增真实鼠标、触摸或键盘通路证据。
-- **最终串行 Release 闸口**：将在提交后运行；结果只以该轮实际输出补记，不提前写成全绿。
+- **最终串行 Release 闸口**：首轮在 `palette drift` 被闸口脚本自身判红——Windows PowerShell 5.1 的数组 splat 把
+  `-Check` 错绑成 `SourceRoot`；此前 Release 构建、1691 项测试和 39 腿像素均已通过。`3a38c48` 改为显式命名调用后，
+  同一命令完整重跑 **exit 0**：restore 全部最新；pinned 调色板三档 `checked=True`（Light/Dark 各 83 源色、101 刷，
+  HighContrast 101 映射）；资源键 1321 行、缺口库存 1039 行、控件真空 69 生成行 + 21 手写行均为 current；
+  末行为 `All Astra gates passed.`。

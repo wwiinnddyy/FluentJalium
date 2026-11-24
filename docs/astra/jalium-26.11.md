@@ -244,6 +244,11 @@ NuGet 26.11.0 的 Grid 自动列会跟随面板 desired width，面板从 240 �
 10/10 通过**。`status` 两档的槽稳定位仍可为 `True/False`，但槽稳定性本来就不参与判定；视口稳定性
 继续单独检查。**Known Gap：原始 `status Light` 异常帧未捕获，所以历史 #90 不据本次修复宣称完全结清。**
 
+同日 Release 总闸首轮在调色板步骤被编排脚本自身判红：Windows PowerShell 5.1 的数组 splat 把 `-Check`
+错绑为 `SourceRoot`，不是产品漂移。`3a38c48` 改成显式命名调用后，完整串行重跑 exit 0：Release 构建
+0 警告 / 0 错误，1691 测试全过，13 页 × 3 主题像素 0 offender，pinned 调色板与三项生成物库存全部通过。
+这是闸口编排修复；它没有改变产品代码，也不改变本节对历史瞬态和硬件输入的证据边界。
+
 ## 5. 受影响的审计文档（其读数是 26.10.9 的，本文是 26.11.0 的差异账）
 
 `audits/listbox.md`、`audits/listview.md`、`audits/treeview.md`、`audits/scrollviewer.md`（§2.1、§2.2）、
