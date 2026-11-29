@@ -5750,3 +5750,35 @@ keys.md 1487 行、known-gaps.md 1137 行、control-vacuum 57 生成 / 28 手写
 红过一次（"下拉没到覆盖层"），第二、三次都没有复现，单独跑与 182 条合跑也绿：
 按环境性抖动记录，**不声称已修**——它的 graft 在属性写入时同步完成，读不到意味着被窗口级撤销，
 而本仓库只有主题运行时这一个集合禁了内部并行，其它集合仍与它并发。
+
+## 内建设置项：构造期顺序是承重墙（2026-11-29）
+
+`audits/navigation.md` §14。`IsSettingsVisible`（默认 true，与 WinUI 同）+ 只读 `SettingsItem`，
+事件参数增加 `IsSettingsSelected`。上游在代码里创建它并追加到 footer 源之后
+（`NavigationView.cpp:866-907`），本层照做：它 `Owner` 常驻但**不进任何公开集合**，
+`RefreshItems` 末尾由 `SyncSettingsItem` 补到 footer 面板最后。
+
+**第一版当场 22 条红，原因是构造期顺序**：设置项建在 `DefaultStyleKey` 之后，
+而设 `DefaultStyleKey` 会应用隐式样式 → `OnApplyTemplate` → `RefreshItems` → `SyncSettingsItem`，
+那时字段还是 null，`UIElementCollection.Add(null)` 抛 `ArgumentNullException`。
+把它移到 `DefaultStyleKey` 之前即解，**不是加空守卫**——守卫只会把"设置项不见了"变成静默的。
+
+三条顺带得到的判断：`Owner` 常驻让既有的"已有 Owner 就先摘下来"那条顺带禁止宿主把它加进公开集合，
+不需要第二条规则；隐藏时若它正被选中必须清选择，否则留下不在屏上的孤儿选中项；
+`AllItems()`/`AllContent()` 带上它之后，选择同步、键盘 End 落点、紧凑态与指示条都自动覆盖。
+
+字形取实测表：`Symbol.Setting = 0xE713`，ink 317（`glyph-ink-symbol.csv:23`）。
+标签与 ToolTip 是英文字面量，与视图自己的 "Collapse navigation" 同一处理，未接宿主本地化（记进缺口）。
+
+**Gallery 主壳显式 `IsSettingsVisible="False"`**：它按 Catalog 页面导航，`OnNavigationChanged`
+对映射不到页面的项直接 return，留着设置项就是"选中了但什么都不显示"的死目标。
+库默认仍是 true；样例窗格升到 320×300 来演示它。
+
+`AstraNavigationTests` **98 条全绿**（新增 7 条）。发导航键那条照 §13 教训 2 在 `finally` 里拨回焦点提示闸门。
+top mode、返回按钮实例、HC 实测、真实硬件输入、字形墨像素（#50）仍逐条登记在 §14 的缺口清单里。
+
+门禁读数（`tools/Test-AstraGates.ps1 -Configuration Release`，本批一次跑绿）：
+构建 **0 警告 0 错误**；套件 **2060 通过 / 0 失败 / 0 跳过**（9 m 21 s）；
+像素 **PASS 14 pages x 3 variants, 0 offender(s)**；调色板 Light/Dark 各 83 源色 / 101 解析刷、
+HighContrast 101 映射键，三者 `checked=True`；keys.md 1487 行、known-gaps.md 1142 行、
+control-vacuum 57 生成 / 28 手写，末行 `All Astra gates passed.`

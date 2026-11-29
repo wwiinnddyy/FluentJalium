@@ -37,6 +37,15 @@ public sealed class FluentNavigationView : ContentControl
             OnCompactModeThresholdChanged),
         IsPositiveLength);
 
+    public static readonly DependencyProperty IsSettingsVisibleProperty = DependencyProperty.Register(
+        nameof(IsSettingsVisible), typeof(bool), typeof(FluentNavigationView),
+        new PropertyMetadata(true, OnSettingsVisibleChanged));
+
+    private static readonly DependencyPropertyKey SettingsItemPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(SettingsItem), typeof(FluentNavigationItem), typeof(FluentNavigationView), new PropertyMetadata(null));
+
+    public static readonly DependencyProperty SettingsItemProperty = SettingsItemPropertyKey.DependencyProperty;
+
     private Border? _paneRoot;
     private StackPanel? _menuPanel;
     private StackPanel? _footerPanel;
@@ -45,6 +54,7 @@ public sealed class FluentNavigationView : ContentControl
     private Border? _indicatorBorder;
     private Button? _paneToggle;
     private NavigationIndicatorAnimator? _indicator;
+    private readonly FluentNavigationItem _settingsItem;
     private bool _syncSelection;
     private bool _listening;
     private bool _animateNextIndicator;
@@ -55,6 +65,23 @@ public sealed class FluentNavigationView : ContentControl
         MenuItems = new FluentNavigationItemCollection(this);
         FooterMenuItems = new FluentNavigationItemCollection(this);
         UseTemplateContentManagement();
+
+        // WinUI creates this item in code, not in the template, and appends it after the footer source
+        // (NavigationView.cpp:866-907). It is owned by the view but never enters either public collection, so
+        // adding it to MenuItems is rejected by the same owner check that rejects any other foreign item.
+        // It must exist before DefaultStyleKey is set: applying the implicit style reaches RefreshItems, which
+        // appends this item to the footer panel.
+        _settingsItem = new FluentNavigationItem
+        {
+            Content = "Settings",
+            Icon = new SymbolIcon { Symbol = Symbol.Setting },
+            ToolTip = "Settings",
+        };
+        _settingsItem.Owner = this;
+        _settingsItem.Click += OnItemInvoked;
+        _settingsItem.PreviewKeyDown += OnItemPreviewKeyDown;
+        SetValue(SettingsItemPropertyKey, _settingsItem);
+
         DefaultStyleKey = typeof(FluentNavigationView);
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
@@ -63,6 +90,19 @@ public sealed class FluentNavigationView : ContentControl
 
     public FluentNavigationItemCollection MenuItems { get; }
     public FluentNavigationItemCollection FooterMenuItems { get; }
+
+    /// <summary>
+    /// The built-in settings destination, appended after <see cref="FooterMenuItems"/>. Always the same instance;
+    /// <see cref="IsSettingsVisible"/> only decides whether it is in the pane. It belongs to no public collection.
+    /// </summary>
+    public FluentNavigationItem SettingsItem => (FluentNavigationItem)GetValue(SettingsItemProperty)!;
+
+    /// <summary>Whether the built-in settings destination is in the pane. WinUI's default is true.</summary>
+    public bool IsSettingsVisible
+    {
+        get => (bool)GetValue(IsSettingsVisibleProperty)!;
+        set => SetValue(IsSettingsVisibleProperty, value);
+    }
 
     /// <summary>The selected destination, or null. Non-null values must belong to this view.</summary>
     public FluentNavigationItem? SelectedItem
@@ -182,8 +222,39 @@ public sealed class FluentNavigationView : ContentControl
     {
         SynchronizePanel(_menuPanel, MenuItems);
         SynchronizePanel(_footerPanel, FooterMenuItems);
+        SyncSettingsItem();
         InvalidateMeasure();
         UpdateSelectionIndicator();
+    }
+
+    /// <summary>
+    /// The settings destination trails the footer source. SynchronizePanel drops it because it belongs to no
+    /// collection, so it is put back here rather than being made a member of FooterMenuItems.
+    /// </summary>
+    private void SyncSettingsItem()
+    {
+        if (_footerPanel == null) return;
+        if (IsSettingsVisible)
+        {
+            if (!_footerPanel.Children.Contains(_settingsItem)) _footerPanel.Children.Add(_settingsItem);
+        }
+        else
+        {
+            _footerPanel.Children.Remove(_settingsItem);
+        }
+    }
+
+    private static void OnSettingsVisibleChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var view = (FluentNavigationView)sender;
+        var visible = (bool)args.NewValue!;
+        view._settingsItem.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        // Hiding the selected destination must not leave an orphaned selection behind.
+        if (!visible && ReferenceEquals(view.SelectedItem, view._settingsItem))
+            view.SetCurrentValue(SelectedItemProperty, null);
+        view.SyncSettingsItem();
+        view.UpdatePane();
+        view.UpdateSelectionIndicator();
     }
 
     internal void OnItemSelectionChanged(FluentNavigationItem item, bool selected)
@@ -209,10 +280,10 @@ public sealed class FluentNavigationView : ContentControl
     }
 
     private IEnumerable<FluentNavigationItem> AllItems() =>
-        MenuItems.OfType<FluentNavigationItem>().Concat(FooterMenuItems.OfType<FluentNavigationItem>());
+        MenuItems.OfType<FluentNavigationItem>().Concat(FooterMenuItems.OfType<FluentNavigationItem>()).Append(_settingsItem);
 
     private IEnumerable<UIElement> AllContent() =>
-        MenuItems.Concat(FooterMenuItems).OfType<UIElement>();
+        MenuItems.Concat(FooterMenuItems).OfType<UIElement>().Append(_settingsItem);
 
     /// <summary>
     /// A group header names a section of the expanded pane; the compact pane has no room for that name, so the
@@ -248,7 +319,7 @@ public sealed class FluentNavigationView : ContentControl
         selected?.BringIntoView();
         view.UpdateSelectionIndicator();
         view.SelectionChanged?.Invoke(view, new FluentNavigationSelectionChangedEventArgs(
-            (FluentNavigationItem?)args.OldValue, selected));
+            (FluentNavigationItem?)args.OldValue, selected, ReferenceEquals(selected, view._settingsItem)));
     }
 
     private void OnItemInvoked(object sender, RoutedEventArgs args)

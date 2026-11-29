@@ -138,8 +138,8 @@
 4. **pane 背衬是纯色不是亚克力**：上游 `NavigationViewDefaultPaneBackground`=`AcrylicInAppFillColorDefaultBrush`；
    本批不接（材质摸底未做），差一层透明/模糊。
 5. **高对比未测**：本层的别名向下指到 `HighContrast.map` 已重映射的 token，但导航这一族在 HC 下的读数一次都没量。
-6. **没有 top mode、返回按钮实例、设置项**（§12 只发公开返回按钮键样式，`FluentNavigationView` 本身仍不组合返回按钮；§2 那 13+1 条键就是这些面）；
-   分组头与分隔线已在 §13 落地，那 2 条键不再保留。
+6. **没有 top mode、返回按钮实例**（§12 只发公开返回按钮键样式，`FluentNavigationView` 本身仍不组合返回按钮；§2 那 13+1 条键就是这些面）；
+   分组头与分隔线已在 §13 落地，内建设置项已在 §14 落地，那 2 条键不再保留。
    条目也没有 `IsChecked`，所以 8 条 checked 键在这个类型上没有对应状态。
 7. **虚拟化/超长列表**：本控件是 `StackPanel` 摆条目，没有回收路径，条目多了会全部实例化。
 8. **20 条 `x:Double` 度量值是字面量**，不是可覆盖的行；换主题不能改它们，应用侧也覆盖不了。
@@ -349,3 +349,52 @@ Gallery navigation 页新增一台 320×260 的样例窗格与中英目录。
 - Known Gap: header/separator 这一族在 HighContrast 下的实测读数一次都没量，只靠别名向下指到已重映射的 token。
 - Known Gap: 字形墨像素受 #50 限制，header 文字与分隔线都只有几何/刷实例读数，没有字形像素证据。
 - Known Gap: 真实鼠标/触摸/笔/键盘未验；键盘遍历那条用的是合成路由事件。
+
+## 14. 内建设置项（2026-11-29）
+
+`IsSettingsVisible`（bool，默认 **true**，与 WinUI 同）+ 只读 `SettingsItem`。
+上游在代码里创建它、追加到 footer 源之后（`NavigationView.cpp:866-907`），本层照做：
+ctor 里建一个 `FluentNavigationItem`（Content/ToolTip "Settings"、`SymbolIcon Symbol=Setting`），
+`Owner` 指向视图但**不进任何公开集合**，`RefreshItems` 末尾把它补到 footer 面板最后。
+`FluentNavigationSelectionChangedEventArgs` 增加 `IsSettingsSelected`，与上游同形。
+
+### 五条判断
+
+1. **它必须在 `DefaultStyleKey` 之前创建。** 第一版放在之后，当场 22 条红：
+   设 `DefaultStyleKey` 会应用隐式样式 → `OnApplyTemplate` → `RefreshItems` → `SyncSettingsItem`，
+   而那时字段还是 null，`UIElementCollection.Add(null)` 抛 `ArgumentNullException`。
+   **构造期顺序是这条的承重墙**，不是风格问题。
+2. **不进集合，所以 `SynchronizePanel` 每次都会把它摘掉**，由 `SyncSettingsItem` 补回。
+   把它塞进 `FooterMenuItems` 会让宿主能删掉它、也能把它移到中间，而上游它是视图自己的。
+3. **`Owner` 常驻**，于是 `ValidateNewItem` 那条"已有 Owner 就先摘下来"顺带禁止宿主把它加进
+   `MenuItems`/`FooterMenuItems`——不需要第二条规则。
+4. **隐藏时若它正被选中，必须清选择**，否则留下一个不在屏上的孤儿选中项。
+5. **`AllItems()`/`AllContent()` 都带上它**，所以选择同步、键盘遍历（End 落在它上面）、
+   紧凑态与指示条都自动覆盖；键盘遍历本来就按 `IsVisible` 过滤，隐藏时自然跳过。
+
+### 字形与文案
+
+`Symbol.Setting = 0xE713`，实测 ink 317（`spike/GlyphInkProbe/glyph-ink-symbol.csv:23`），不是凭记忆写的码点。
+标签与 ToolTip 是英文字面量，与视图自己的 "Collapse navigation"/"Expand navigation" 同一处理；
+上游经宿主本地化，本层不接（记进缺口）。
+
+### Gallery
+
+主壳 `NavigationRoot` **显式 `IsSettingsVisible="False"`**：它按 Catalog 页面导航，
+`OnNavigationChanged` 对映射不到页面的项直接 return，留着设置项就是一个"选中了但什么都不显示"的死目标。
+库默认仍是 WinUI 的 true；样例窗格（320×300）演示它，并把它写进说明文案。
+
+### 验收
+
+`AstraNavigationTests` **98 条全绿**（本批新增 7 条）：footer 末尾且不进集合、
+点击路径 + `IsSettingsSelected` 事件形状、隐藏摘除并清选择、End 落点与紧凑态、
+加进公开集合被拒、字形是实测的 Setting、实例唯一且 DP 只读。
+发导航键那条在 `finally` 里拨回焦点提示闸门（§13 教训 2）。
+
+### 仍不声称
+
+- Known Gap: 设置项的标签与 ToolTip 是英文字面量，未接宿主本地化。
+- Known Gap: 上游设置项在 top mode 下的位置与溢出行为未构建（top mode 本身没有）。
+- Known Gap: 设置项在 HighContrast 下的读数未量。
+- Known Gap: 真实鼠标/触摸/笔未验；点击走的是自动化 peer 的 Invoke，键盘走合成路由事件。
+- Known Gap: 字形墨像素受 #50 限制，Setting 图标只有码点与实测 ink 表读数，没有本批的像素证据。

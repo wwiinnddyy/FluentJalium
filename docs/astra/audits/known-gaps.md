@@ -17,7 +17,7 @@ What this CANNOT see is a limitation stated without the marker anywhere - "we do
 words is invisible here, so the count is a floor on candour, not a proof of completeness.
 Categorised summaries live in `ROADMAP.md`.
 
-1137 lines collected from 66 sections across 59 documents.
+1142 lines collected from 66 sections across 59 documents.
 
 ## adaptation/00-jalium-theme-capabilities.md - 6 lines
 
@@ -682,7 +682,7 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/motion.md:96` - 6. 真指针 hover 的时长验证仍缺（与 #13 同一笔账）：现在能证明"时长来自键、键能改"，还不能证明"鼠标进去第 N 帧落在哪个色"。
 - `audits/motion.md:97` - 7. Gallery 的 Motion 系统页仍未建（#10 未完的部分）；设置页那张卡的文案已按真实覆盖面改写。
 
-## audits/navigation.md - 24 lines
+## audits/navigation.md - 29 lines
 
 ### 6 · Known Gaps（不声称）
 
@@ -697,8 +697,8 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/navigation.md:138` - 4. **pane 背衬是纯色不是亚克力**：上游 `NavigationViewDefaultPaneBackground`=`AcrylicInAppFillColorDefaultBrush`；
 - `audits/navigation.md:139` - 本批不接（材质摸底未做），差一层透明/模糊。
 - `audits/navigation.md:140` - 5. **高对比未测**：本层的别名向下指到 `HighContrast.map` 已重映射的 token，但导航这一族在 HC 下的读数一次都没量。
-- `audits/navigation.md:141` - 6. **没有 top mode、返回按钮实例、设置项**（§12 只发公开返回按钮键样式，`FluentNavigationView` 本身仍不组合返回按钮；§2 那 13+1 条键就是这些面）；
-- `audits/navigation.md:142` - 分组头与分隔线已在 §13 落地，那 2 条键不再保留。
+- `audits/navigation.md:141` - 6. **没有 top mode、返回按钮实例**（§12 只发公开返回按钮键样式，`FluentNavigationView` 本身仍不组合返回按钮；§2 那 13+1 条键就是这些面）；
+- `audits/navigation.md:142` - 分组头与分隔线已在 §13 落地，内建设置项已在 §14 落地，那 2 条键不再保留。
 - `audits/navigation.md:143` - 条目也没有 `IsChecked`，所以 8 条 checked 键在这个类型上没有对应状态。
 - `audits/navigation.md:144` - 7. **虚拟化/超长列表**：本控件是 `StackPanel` 摆条目，没有回收路径，条目多了会全部实例化。
 - `audits/navigation.md:145` - 8. **20 条 `x:Double` 度量值是字面量**，不是可覆盖的行；换主题不能改它们，应用侧也覆盖不了。
@@ -710,6 +710,11 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/navigation.md:349` - - Known Gap: header/separator 这一族在 HighContrast 下的实测读数一次都没量，只靠别名向下指到已重映射的 token。
 - `audits/navigation.md:350` - - Known Gap: 字形墨像素受 #50 限制，header 文字与分隔线都只有几何/刷实例读数，没有字形像素证据。
 - `audits/navigation.md:351` - - Known Gap: 真实鼠标/触摸/笔/键盘未验；键盘遍历那条用的是合成路由事件。
+- `audits/navigation.md:396` - - Known Gap: 设置项的标签与 ToolTip 是英文字面量，未接宿主本地化。
+- `audits/navigation.md:397` - - Known Gap: 上游设置项在 top mode 下的位置与溢出行为未构建（top mode 本身没有）。
+- `audits/navigation.md:398` - - Known Gap: 设置项在 HighContrast 下的读数未量。
+- `audits/navigation.md:399` - - Known Gap: 真实鼠标/触摸/笔未验；点击走的是自动化 peer 的 Invoke，键盘走合成路由事件。
+- `audits/navigation.md:400` - - Known Gap: 字形墨像素受 #50 限制，Setting 图标只有码点与实测 ink 表读数，没有本批的像素证据。
 
 ## audits/numberbox.md - 19 lines
 
@@ -1457,4 +1462,4 @@ Categorised summaries live in `ROADMAP.md`.
 - `ROADMAP.md:5648` - （它的基类是 `RibbonMenuButton : Menu`）。按它实际有的表面样式化，组合框外观记 Known Gap。
 - `ROADMAP.md:5657` - **另外三条上游事实**（都进了 Known Gaps，没有绕）：`ContextualTabGroups` 在 26.11.0 不存在，只有
 
-<!-- canonical-lines=1137 sha256=aa69aa629828c3572969aeb22260f0abce1c48dbd424c8e64df5f19896d658d3 -->
+<!-- canonical-lines=1142 sha256=d494b2ac2458c8e1e380e80ea6e3ac27a26ef69e0df144a4947c1cc639558b36 -->

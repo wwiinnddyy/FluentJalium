@@ -3,6 +3,8 @@ using FluentJalium.Motion;
 using FluentJalium.Tests.Pixel;
 using FluentJalium.Themes;
 using Jalium.UI;
+using Jalium.UI.Automation.Peers;
+using Jalium.UI.Automation.Provider;
 using Jalium.UI.Controls;
 using Jalium.UI.Input;
 using Jalium.UI.Markup;
@@ -827,6 +829,196 @@ public sealed class AstraNavigationTests
             Assert.IsType<Style>(Application.Current!.TryFindResource(typeof(NavigationViewItemSeparator)));
         });
     }
+
+    // ---------- the built-in settings destination ----------
+
+    /// <summary>
+    /// WinUI creates the settings item in code and appends it after the footer source, so it trails the footer
+    /// without being a member of either public collection. The panel order is the reading that matters: a view
+    /// that filtered it out, or put it before the footer items, would still report the right collection counts.
+    /// </summary>
+    [Fact]
+    public void The_settings_destination_trails_the_footer_and_belongs_to_no_collection()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true };
+            var menu = new FluentNavigationItem { Content = "Overview" };
+            var footer = new FluentNavigationItem { Content = "Help" };
+            view.MenuItems.Add(menu);
+            view.FooterMenuItems.Add(footer);
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+
+            Assert.True(view.IsSettingsVisible);
+            var panel = (StackPanel)PixelHarness.Named(view, "PART_FooterMenuItems")!;
+            Assert.Equal(2, panel.Children.Count);
+            Assert.Same(footer, panel.Children[0]);
+            Assert.Same(view.SettingsItem, panel.Children[1]);
+            Assert.Single(view.FooterMenuItems);
+            Assert.DoesNotContain(view.SettingsItem, view.MenuItems);
+            Assert.DoesNotContain(view.SettingsItem, view.FooterMenuItems);
+            Assert.Equal("Settings", view.SettingsItem.Content);
+            Assert.Same(view, view.SettingsItem.Owner);
+        });
+    }
+
+    /// <summary>
+    /// The click path and the event shape together: invoking the built-in item selects it, and the args carry
+    /// IsSettingsSelected beside the item because the item belongs to no collection a host could scan.
+    /// </summary>
+    [Fact]
+    public void Invoking_the_settings_destination_reports_it_beside_the_item()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true };
+            var menu = new FluentNavigationItem { Content = "Overview" };
+            view.MenuItems.Add(menu);
+            var reports = new List<FluentNavigationSelectionChangedEventArgs>();
+            view.SelectionChanged += (_, args) => reports.Add(args);
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+
+            Invoke(view.SettingsItem);
+            Assert.Same(view.SettingsItem, view.SelectedItem);
+            Assert.True(view.SettingsItem.IsSelected);
+            Assert.Single(reports);
+            Assert.True(reports[0].IsSettingsSelected);
+            Assert.Same(view.SettingsItem, reports[0].SelectedItem);
+
+            Invoke(menu);
+            Assert.Equal(2, reports.Count);
+            Assert.False(reports[1].IsSettingsSelected);
+            Assert.False(view.SettingsItem.IsSelected);
+        });
+    }
+
+    /// <summary>Hiding it takes it out of the pane and must not leave an orphaned selection behind.</summary>
+    [Fact]
+    public void Hiding_the_settings_destination_removes_it_and_clears_its_selection()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true };
+            var footer = new FluentNavigationItem { Content = "Help" };
+            view.FooterMenuItems.Add(footer);
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+            view.SelectedItem = view.SettingsItem;
+            PixelHarness.Settle();
+
+            view.IsSettingsVisible = false;
+            PixelHarness.Settle(60);
+            var panel = (StackPanel)PixelHarness.Named(view, "PART_FooterMenuItems")!;
+            Assert.Single(panel.Children);
+            Assert.Same(footer, panel.Children[0]);
+            Assert.Null(view.SelectedItem);
+            Assert.False(view.SettingsItem.IsSelected);
+            Assert.Null(view.SettingsItem.VisualParent);
+
+            view.IsSettingsVisible = true;
+            PixelHarness.Settle(60);
+            Assert.Equal(2, panel.Children.Count);
+            Assert.Same(view.SettingsItem, panel.Children[1]);
+        });
+    }
+
+    /// <summary>
+    /// It is a destination, so it is the last keyboard stop and it takes the compact state like any other item.
+    /// The key raised here is a navigation key, which turns the process-wide focus-cue gate on; the finally
+    /// restores it so a later test does not read this test's state.
+    /// </summary>
+    [Fact]
+    public void The_settings_destination_is_the_last_keyboard_stop_and_takes_the_compact_state()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true };
+            var menu = new FluentNavigationItem { Content = "Overview" };
+            view.MenuItems.Add(menu);
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+
+            try
+            {
+                Assert.True(menu.Focus());
+                Assert.True(RaiseKey(menu, Key.End).Handled);
+                Assert.True(view.SettingsItem.IsKeyboardFocusWithin
+                    || ReferenceEquals(Keyboard.FocusedElement, view.SettingsItem));
+
+                view.IsPaneOpen = false;
+                PixelHarness.Settle(60);
+                Assert.True(view.SettingsItem.IsCompact);
+                view.IsPaneOpen = true;
+                PixelHarness.Settle(60);
+                Assert.False(view.SettingsItem.IsCompact);
+            }
+            finally
+            {
+                ClearFocusCues();
+            }
+        });
+    }
+
+    /// <summary>
+    /// The owner check that rejects a foreign item also rejects this one: it is owned by the view but is not
+    /// collection content, so a host cannot move it into MenuItems and get a second settings row.
+    /// </summary>
+    [Fact]
+    public void The_settings_item_cannot_be_added_to_a_public_collection()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView();
+            Assert.Throws<InvalidOperationException>(() => view.MenuItems.Add(view.SettingsItem));
+            Assert.Throws<InvalidOperationException>(() => view.FooterMenuItems.Add(view.SettingsItem));
+            Assert.Empty(view.MenuItems);
+            Assert.Empty(view.FooterMenuItems);
+        });
+    }
+
+    /// <summary>
+    /// The glyph is the measured Setting symbol (U+E713, ink 317 in spike/GlyphInkProbe/glyph-ink-symbol.csv),
+    /// not a codepoint written from memory.
+    /// </summary>
+    [Fact]
+    public void The_settings_glyph_is_the_measured_setting_symbol()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420 };
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+
+            var icon = Assert.IsType<SymbolIcon>(view.SettingsItem.Icon);
+            Assert.Equal(Symbol.Setting, icon.Symbol);
+            Assert.Equal(0xE713, (int)Symbol.Setting);
+            Assert.Equal("Settings", view.SettingsItem.ToolTip);
+        });
+    }
+
+    /// <summary>One instance for the life of the view, and the DP that exposes it is read-only.</summary>
+    [Fact]
+    public void The_settings_item_is_one_instance_and_its_property_is_read_only()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420 };
+            PixelHarness.Build(view, 400, 420);
+            var first = view.SettingsItem;
+            view.IsSettingsVisible = false;
+            view.IsSettingsVisible = true;
+            PixelHarness.Settle();
+
+            Assert.Same(first, view.SettingsItem);
+            Assert.True(FluentNavigationView.SettingsItemProperty.ReadOnly);
+            Assert.False(FluentNavigationView.IsSettingsVisibleProperty.ReadOnly);
+        });
+    }
+
+    private static void Invoke(Button button) =>
+        ((IInvokeProvider)new ButtonAutomationPeer(button)).Invoke();
 
     /// <summary>
     /// A navigation key raised through PreviewKeyDown turns FocusVisualManager.ShowFocusCues on for the whole

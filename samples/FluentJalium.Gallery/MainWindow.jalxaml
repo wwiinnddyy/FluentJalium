@@ -26,7 +26,10 @@
   <!-- The pane owns the whole client height. A window-level band above the NavigationView stacked a second
        header on top of the title bar and pushed the first item to 126 DIP from the client top, where WinUI's
        pane reaches it at ~52; the header belongs to the content column, over the page. -->
-  <fluent:FluentNavigationView x:Name="NavigationRoot" Padding="0"
+  <!-- IsSettingsVisible is off here on purpose: this shell navigates to catalog pages, and OnNavigationChanged
+       ignores an item that maps to no page, so the built-in settings destination would select without showing
+       anything. The library default stays WinUI's true; the pane sample below demonstrates it. -->
+  <fluent:FluentNavigationView x:Name="NavigationRoot" Padding="0" IsSettingsVisible="False"
                               Style="{StaticResource FluentNavigationViewStyle}">
       <fluent:FluentNavigationView.MenuItems>
         <fluent:FluentNavigationItem x:Name="OverviewItem" Content="Overview" Style="{StaticResource FluentNavigationItemStyle}">
@@ -657,7 +660,7 @@
               <TextBlock Text="Pane headers and separators" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">
-                  <fluent:FluentNavigationView x:Name="SamplePaneNavigationView" Width="320" Height="260" HorizontalAlignment="Left"
+                  <fluent:FluentNavigationView x:Name="SamplePaneNavigationView" Width="320" Height="300" HorizontalAlignment="Left"
                                                CompactModeThresholdWidth="1">
                     <fluent:FluentNavigationView.MenuItems>
                       <fluent:FluentNavigationHeader Content="Library" />
@@ -668,7 +671,7 @@
                     </fluent:FluentNavigationView.MenuItems>
                   </fluent:FluentNavigationView>
                   <TextBlock x:Name="PaneContentReadout" Text="Nothing selected." Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
-                  <TextBlock Text="A header and a separator share the item order. Neither is a destination: arrow keys step over them, and the compact pane collapses the header while the separator stays." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                  <TextBlock Text="A header and a separator share the item order. Neither is a destination: arrow keys step over them, and the compact pane collapses the header while the separator stays. The built-in Settings item trails them and is a destination." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
               <TextBlock Text="Selector bar" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />

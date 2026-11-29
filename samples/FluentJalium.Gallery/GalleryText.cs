@@ -336,8 +336,8 @@ internal static class GalleryText
         Add("Pane headers and separators", "窗格分组头与分隔线");
         Add("Library", "库");
         Add("Pane selection: {0}.", "窗格选中：{0}。");
-        Add("A header and a separator share the item order. Neither is a destination: arrow keys step over them, and the compact pane collapses the header while the separator stays.",
-            "分组头与分隔线和条目共用同一份顺序。两者都不是目标：方向键会跨过它们，紧凑窗格收起分组头而保留分隔线。");
+        Add("A header and a separator share the item order. Neither is a destination: arrow keys step over them, and the compact pane collapses the header while the separator stays. The built-in Settings item trails them and is a destination.",
+            "分组头与分隔线和条目共用同一份顺序。两者都不是目标：方向键会跨过它们，紧凑窗格收起分组头而保留分隔线。内建的「设置」项排在它们后面，它是一个目标。");
         Add("The named styles use a static back glyph.", "这两个命名样式使用静态返回字形。");
         Add("Two-pane view", "双窗格视图");
         Add("Navigation pane", "导航窗格");
