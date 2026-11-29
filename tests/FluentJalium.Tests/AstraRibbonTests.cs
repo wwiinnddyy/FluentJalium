@@ -277,6 +277,63 @@ public sealed class AstraRibbonTests
             Assert.True(Array.IndexOf(lines, dependency) < ribbon, $"{dependency} must load before Styles/Ribbon.jalxaml");
     }
 
+    /// <summary>
+    /// The reading that corrected this audit's own attribution. A host template on RibbonTab lays the header text
+    /// out correctly - right string, right size, dark foreground, visible - and the capture still holds zero dark
+    /// pixels, identically for a ContentPresenter, a direct TextBlock and the attached-property form. That is #50
+    /// (glyph ink reaches neither capture path in this base), not a template that lost the text. Pinning both halves
+    /// keeps the next batch from reading the zero as a Ribbon defect, and from reading the layout as pixel proof.
+    /// </summary>
+    [Fact]
+    public void A_host_template_lays_out_header_text_that_no_capture_path_can_ink()
+    {
+        _fixture.Run(() =>
+        {
+            var template = (ControlTemplate)XamlReader.Parse("""
+                <ControlTemplate xmlns="http://schemas.jalium.ui/2024" TargetType="RibbonTab">
+                  <Border Background="{TemplateBinding Background}" Padding="4">
+                    <StackPanel>
+                      <ContentPresenter ContentSource="Header" />
+                      <ItemsPresenter />
+                    </StackPanel>
+                  </Border>
+                </ControlTemplate>
+                """)!;
+            var tab = new RibbonTab
+            {
+                Header = "Home",
+                Template = template,
+                Foreground = new SolidColorBrush(Color.FromRgb(0xE4, 0x00, 0x00)),
+                Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF3, 0xF3)),
+            };
+            tab.Items.Add(new RibbonGroup { Header = "Clipboard" });
+            var sample = PixelHarness.Render(tab, 400, 120);
+
+            var text = Descendants<TextBlock>(tab).FirstOrDefault();
+            Assert.NotNull(text);
+            Assert.Equal("Home", text!.Text);
+            Assert.True(text.ActualWidth > 0 && text.ActualHeight > 0, "the header text was not laid out");
+            Assert.Equal(Color.FromRgb(0xE4, 0x00, 0x00), ((SolidColorBrush)text.Foreground!).Color);
+
+            // The surface is reachable and the glyph is not: same element, same capture.
+            Assert.True(sample.Count(Color.FromRgb(0xF3, 0xF3, 0xF3)) > 10_000, $"the template surface did not paint: {sample.Top(4)}");
+            Assert.Equal(0, sample.Histogram.Where(entry => entry.Key < 0x800000).Sum(entry => entry.Value));
+        });
+    }
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject root, int depth = 8) where T : DependencyObject
+    {
+        if (depth <= 0) yield break;
+        if (root is T match) yield return match;
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var index = 0; index < count; index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            if (child is null) continue;
+            foreach (var found in Descendants<T>(child, depth - 1)) yield return found;
+        }
+    }
+
     private static Control Create(string kind) => kind switch
     {
         "button" => new RibbonButton { Label = "B", Content = "B" },

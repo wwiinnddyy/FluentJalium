@@ -84,6 +84,7 @@ internal static class Program
                 if (_mode is "all" or "levers") Levers(root);
                 if (_mode is "all" or "template") TemplateReach(root);
                 if (_mode is "all" or "shelltemplate") ShellTemplate(root);
+                if (_mode is "all" or "headertext") HeaderText(root);
             }
             catch (Exception exception)
             {
@@ -563,6 +564,81 @@ internal static class Program
 
         root.Children.Remove(ribbon);
         Pump(2, 400);
+    }
+
+    // ---------- I. why the templated shell paints no text ----------
+
+    private const string HeaderVariants = @"
+<ResourceDictionary xmlns='http://schemas.jalium.ui/2024'
+                    xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>
+  <ControlTemplate x:Key='VariantPresenter' TargetType='RibbonTab'>
+    <Border Background='{TemplateBinding Background}' Padding='4'>
+      <StackPanel>
+        <ContentPresenter ContentSource='Header' />
+        <ItemsPresenter />
+      </StackPanel>
+    </Border>
+  </ControlTemplate>
+  <ControlTemplate x:Key='VariantTextBlock' TargetType='RibbonTab'>
+    <Border Background='{TemplateBinding Background}' Padding='4'>
+      <StackPanel>
+        <TextBlock Text='{TemplateBinding Header}' Foreground='{TemplateBinding Foreground}' />
+        <ItemsPresenter />
+      </StackPanel>
+    </Border>
+  </ControlTemplate>
+  <ControlTemplate x:Key='VariantAttached' TargetType='RibbonTab'>
+    <Border Background='{TemplateBinding Background}' Padding='4'>
+      <StackPanel>
+        <ContentPresenter ContentSource='Header' TextElement.Foreground='{TemplateBinding Foreground}' TextElement.FontSize='14' />
+        <ItemsPresenter />
+      </StackPanel>
+    </Border>
+  </ControlTemplate>
+</ResourceDictionary>";
+
+    private static void HeaderText(Panel root)
+    {
+        Note("");
+        Note("=== I. header text under a host template: three variants ===");
+        var dictionary = Read(() => XamlReader.Parse(HeaderVariants)) as ResourceDictionary;
+        Note($"PARSE headerVariants={dictionary is not null}");
+        if (dictionary is null) return;
+
+        foreach (var key in new[] { "VariantPresenter", "VariantTextBlock", "VariantAttached" })
+        {
+            var tab = new RibbonTab { Header = "Home", Width = 400, Height = 120 };
+            tab.Foreground = new SolidColorBrush(Color.FromRgb(0xE4, 0x00, 0x00));
+            tab.Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF3, 0xF3));
+            var group = new RibbonGroup { Header = "Clipboard" };
+            group.Items.Add(new RibbonButton { Label = "Paste", Content = "Paste" });
+            tab.Items.Add(group);
+            tab.Template = Read(() => dictionary[key]) as ControlTemplate;
+
+            root.Children.Add(tab);
+            var frames = Pump(10, 1500);
+            var picture = Capture(tab);
+            var dark = picture.Histogram.Where(entry => entry.Key < 0x800000).Sum(entry => entry.Value);
+            Note($"HEADER {key}: frames={frames} size={tab.ActualWidth:0.##}x{tab.ActualHeight:0.##} colours={picture.Histogram.Count} dark={dark} top=[{Top(picture.Histogram)}]");
+            foreach (var text in FindAll<TextBlock>(tab, 8))
+                Note($"HEADER {key} textblock: text='{text.Text}' size={text.ActualWidth:0.##}x{text.ActualHeight:0.##} fg={BrushColor(text.Foreground)} fontSize={text.FontSize} visible={text.IsVisible}");
+            Note($"HEADER {key} tree: {Tree(tab, 7)}");
+            root.Children.Remove(tab);
+            Pump(2, 400);
+        }
+    }
+
+    private static IEnumerable<T> FindAll<T>(object root, int depth) where T : class
+    {
+        if (depth <= 0) yield break;
+        if (root is T match) yield return match;
+        var count = VisualCount(root);
+        for (var index = 0; index < count && index < 16; index++)
+        {
+            var child = VisualAt(root, index);
+            if (child is null) continue;
+            foreach (var found in FindAll<T>(child, depth - 1)) yield return found;
+        }
     }
 
     // ---------- helpers ----------

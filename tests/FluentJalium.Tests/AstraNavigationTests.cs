@@ -4,6 +4,8 @@ using FluentJalium.Tests.Pixel;
 using FluentJalium.Themes;
 using Jalium.UI;
 using Jalium.UI.Controls;
+using Jalium.UI.Input;
+using Jalium.UI.Markup;
 using Jalium.UI.Media;
 
 namespace FluentJalium.Tests;
@@ -448,12 +450,11 @@ public sealed class AstraNavigationTests
     [InlineData("NavigationViewButtonBackgroundDisabled")]
     // Upstream gives the icon box a background of its own; ours is a bare presenter with nothing to fill.
     [InlineData("NavigationViewItemIconBackground")]
-    // Surfaces this template does not have: a material pane backdrop, a header, a separator.
+    // Surfaces this template does not have: a material pane backdrop. The header and separator rows left this
+    // list when the pane learned to host them - they are published and consumed now.
     [InlineData("NavigationViewDefaultPaneBackground")]
     [InlineData("NavigationViewExpandedPaneBackground")]
     [InlineData("NavigationViewTopPaneBackground")]
-    [InlineData("NavigationViewItemHeaderForeground")]
-    [InlineData("NavigationViewItemSeparatorForeground")]
     // x:Double rows, which this reader cannot parse at all; their values ride as literals.
     [InlineData("NavigationViewSelectionIndicatorWidth")]
     [InlineData("NavigationViewSelectionIndicatorHeight")]
@@ -588,4 +589,272 @@ public sealed class AstraNavigationTests
     private static Brush Brush(string key) => (Brush)Resource(key);
 
     private static CornerRadius CornerRadius(string key) => (CornerRadius)Resource(key);
+
+    // ---------- pane content that is not a destination ----------
+
+    /// <summary>
+    /// WinUI's MenuItems is a list of objects, so a group header and a separator keep their place in the same
+    /// order as the destinations. The panel must show all four in that order, not filter down to the items.
+    /// </summary>
+    [Fact]
+    public void A_header_and_a_separator_keep_their_place_in_the_pane_order()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true };
+            var header = new FluentNavigationHeader { Content = "Section" };
+            var first = new FluentNavigationItem { Content = "Overview" };
+            var separator = new NavigationViewItemSeparator();
+            var second = new FluentNavigationItem { Content = "Buttons" };
+            view.MenuItems.Add(header);
+            view.MenuItems.Add(first);
+            view.MenuItems.Add(separator);
+            view.MenuItems.Add(second);
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+
+            var menu = (StackPanel)PixelHarness.Named(view, "PART_MenuItems")!;
+            Assert.Equal(4, menu.Children.Count);
+            Assert.Same(header, menu.Children[0]);
+            Assert.Same(first, menu.Children[1]);
+            Assert.Same(separator, menu.Children[2]);
+            Assert.Same(second, menu.Children[3]);
+            Assert.NotNull(PixelHarness.Named(header, "HeaderText"));
+            Assert.NotNull(PixelHarness.Named(separator, "SeparatorLine"));
+        });
+    }
+
+    /// <summary>
+    /// The negative half: neither kind is a destination. Selection stays null, and arrow-key traversal steps over
+    /// them rather than landing on a row that cannot be selected.
+    /// </summary>
+    [Fact]
+    public void Pane_content_that_is_not_a_destination_is_not_selectable_and_not_a_key_stop()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true };
+            var first = new FluentNavigationItem { Content = "Overview" };
+            var second = new FluentNavigationItem { Content = "Buttons" };
+            view.MenuItems.Add(new FluentNavigationHeader { Content = "Section" });
+            view.MenuItems.Add(first);
+            view.MenuItems.Add(new NavigationViewItemSeparator());
+            view.MenuItems.Add(second);
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+
+            Assert.Null(view.SelectedItem);
+            Assert.False(first.IsSelected);
+
+            first.Focus();
+            try
+            {
+                var args = RaiseKey(first, Key.Down);
+                Assert.True(args.Handled);
+                Assert.True(second.IsKeyboardFocusWithin || ReferenceEquals(Keyboard.FocusedElement, second),
+                    "Down from the first item must skip the separator and land on the next destination");
+                Assert.Null(view.SelectedItem);
+            }
+            finally
+            {
+                ClearFocusCues();
+            }
+        });
+    }
+
+    /// <summary>
+    /// Upstream collapses the header text in the compact pane through a PaneStates visual state. This runtime has
+    /// no visual-state manager, so the control collapses the whole header; the separator stays because it still
+    /// divides the icon column.
+    /// </summary>
+    [Fact]
+    public void The_compact_pane_collapses_the_header_and_keeps_the_separator()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true };
+            var header = new FluentNavigationHeader { Content = "Section" };
+            var separator = new NavigationViewItemSeparator();
+            view.MenuItems.Add(header);
+            view.MenuItems.Add(new FluentNavigationItem { Content = "Overview" });
+            view.MenuItems.Add(separator);
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+            Assert.Equal(Visibility.Visible, header.Visibility);
+
+            view.IsPaneOpen = false;
+            PixelHarness.Settle(60);
+            Assert.Equal(Visibility.Collapsed, header.Visibility);
+            Assert.Equal(Visibility.Visible, separator.Visibility);
+
+            view.IsPaneOpen = true;
+            PixelHarness.Settle(60);
+            Assert.Equal(Visibility.Visible, header.Visibility);
+        });
+    }
+
+    /// <summary>
+    /// Upstream marks the header IsEnabled=False and still writes its own Foreground. This runtime answers a
+    /// disabled control's foreground from the TextDisabled name, so the reading that matters is that the header
+    /// resolves the secondary-text row and not the disabled grey - the template binds Foreground explicitly.
+    /// </summary>
+    [Fact]
+    public void The_header_keeps_the_secondary_text_row_although_it_is_disabled()
+    {
+        _fixture.Run(() =>
+        {
+            var header = new FluentNavigationHeader { Content = "Section" };
+            PixelHarness.Build(header, 240, 40);
+
+            Assert.False(header.IsEnabled);
+            Assert.False(header.IsTabStop);
+            Assert.Same(Brush("NavigationViewItemHeaderForeground"), header.Foreground);
+            Assert.Same(Brush("TextFillColorSecondaryBrush"), header.Foreground);
+            var text = (TextBlock)PixelHarness.Named(header, "HeaderText")!;
+            Assert.Equal("Section", text.Text);
+            Assert.Same(header.Foreground, text.Foreground);
+            Assert.NotEqual(Brush("TextFillColorDisabledBrush"), text.Foreground);
+        });
+    }
+
+    /// <summary>
+    /// The gap that justifies FluentNavigationHeader, pinned so it cannot be quietly removed. The native
+    /// NavigationViewItemHeader leaves ContentControl in direct content management: even with a template handed
+    /// to it directly it builds zero visual children, which is why its Astra row is property-only. The subclass
+    /// that opts into template content management builds that template into a live HeaderText. The separator is
+    /// Control-derived and needs no subclass.
+    /// </summary>
+    [Fact]
+    public void The_native_header_stores_a_template_it_never_builds_and_the_separator_does_not()
+    {
+        _fixture.Run(() =>
+        {
+            // The same template instance goes to both types. Without it the native reading is vacuous: a null
+            // Template builds nothing for any control, so only an explicit template separates "stores it" from
+            // "builds it", which is the whole justification for the subclass.
+            var template = (ControlTemplate)XamlReader.Parse("""
+                <ControlTemplate xmlns="http://schemas.jalium.ui/2024" TargetType="NavigationViewItemHeader">
+                  <Grid Name="NavigationViewItemHeaderRootGrid">
+                    <TextBlock Name="HeaderText" Text="{TemplateBinding Content}" />
+                  </Grid>
+                </ControlTemplate>
+                """);
+
+            var native = new NavigationViewItemHeader { Content = "Section", Template = template };
+            PixelHarness.Build(native, 240, 40);
+            Assert.Same(template, native.Template);
+            Assert.Equal(0, VisualTreeHelper.GetChildrenCount(native));
+            Assert.Null(PixelHarness.Named(native, "HeaderText"));
+
+            var owned = new FluentNavigationHeader { Content = "Section", Template = template };
+            PixelHarness.Build(owned, 240, 40);
+            Assert.True(VisualTreeHelper.GetChildrenCount(owned) > 0);
+            Assert.NotNull(PixelHarness.Named(owned, "HeaderText"));
+
+            // The published native row is property-only, so a bare native header carries no template at all.
+            var styled = new NavigationViewItemHeader { Content = "Section" };
+            PixelHarness.Build(styled, 240, 40);
+            Assert.Null(styled.Template);
+            Assert.Same(Brush("NavigationViewItemHeaderForeground"), styled.Foreground);
+
+            var separator = new NavigationViewItemSeparator();
+            PixelHarness.Build(separator, 240, 12);
+            Assert.NotNull(separator.Template);
+            Assert.NotNull(PixelHarness.Named(separator, "SeparatorLine"));
+        });
+    }
+
+    /// <summary>The separator's line is the divider stroke, one DIP tall, in upstream's 0,3,0,4 margin.</summary>
+    [Fact]
+    public void The_separator_line_is_a_one_dip_border_in_the_divider_stroke()
+    {
+        _fixture.Run(() =>
+        {
+            var separator = new NavigationViewItemSeparator();
+            PixelHarness.Build(separator, 240, 12);
+
+            var line = (Border)PixelHarness.Named(separator, "SeparatorLine")!;
+            Assert.Equal(1d, line.Height, 0.01);
+            Assert.Equal(new Thickness(0, 3, 0, 4), line.Margin);
+            Assert.Same(Brush("NavigationViewItemSeparatorForeground"), line.Background);
+            Assert.Same(Brush("DividerStrokeColorDefaultBrush"), line.Background);
+            // A 1 DIP Rectangle prints nothing in this runtime, which is why the line is a Border at all.
+            Assert.Equal(240, line.ActualWidth, 0.01);
+        });
+    }
+
+    /// <summary>Removing non-destination content leaves the panel and does not disturb a selection.</summary>
+    [Fact]
+    public void Removing_pane_content_leaves_the_panel_and_the_selection_alone()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true };
+            var header = new FluentNavigationHeader { Content = "Section" };
+            var item = new FluentNavigationItem { Content = "Overview" };
+            var separator = new NavigationViewItemSeparator();
+            view.MenuItems.Add(header);
+            view.MenuItems.Add(item);
+            view.MenuItems.Add(separator);
+            PixelHarness.Build(view, 400, 420);
+            view.SelectedItem = item;
+            PixelHarness.Settle();
+
+            view.MenuItems.Remove(header);
+            view.MenuItems.Remove(separator);
+            PixelHarness.Settle();
+
+            var menu = (StackPanel)PixelHarness.Named(view, "PART_MenuItems")!;
+            Assert.Single(menu.Children);
+            Assert.Same(item, menu.Children[0]);
+            Assert.Same(item, view.SelectedItem);
+            Assert.Null(header.VisualParent);
+            Assert.Null(separator.VisualParent);
+        });
+    }
+
+    /// <summary>The two rows this batch publishes are consumed; the top-mode separator row still is not built.</summary>
+    [Fact]
+    public void The_header_and_separator_rows_are_published_and_the_top_mode_one_is_not()
+    {
+        _fixture.Run(() =>
+        {
+            Assert.IsType<SolidColorBrush>(Resource("NavigationViewItemHeaderForeground"));
+            Assert.IsType<SolidColorBrush>(Resource("NavigationViewItemSeparatorForeground"));
+            Assert.Null(Application.Current!.TryFindResource("TopNavigationViewItemSeparatorForeground"));
+            Assert.IsType<Style>(Application.Current!.TryFindResource(typeof(NavigationViewItemHeader)));
+            Assert.IsType<Style>(Application.Current!.TryFindResource(typeof(FluentNavigationHeader)));
+            Assert.IsType<Style>(Application.Current!.TryFindResource(typeof(NavigationViewItemSeparator)));
+        });
+    }
+
+    /// <summary>
+    /// A navigation key raised through PreviewKeyDown turns FocusVisualManager.ShowFocusCues on for the whole
+    /// process - the framework registers that class handler on UIElement - and nothing turns it back off. Later
+    /// tests read the gate as a precondition, so this restores it through the framework's own mouse path instead
+    /// of leaving it dirty. The element is detached on purpose: a press inside the pane would select a destination.
+    /// </summary>
+    private static void ClearFocusCues() =>
+        new Border().RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+        {
+            RoutedEvent = UIElement.PreviewMouseDownEvent,
+        });
+
+    private static KeyEventArgs RaiseKey(UIElement element, Key key)
+    {
+        var args = new KeyEventArgs(Keyboard.PrimaryDevice, new TestPresentationSource(), 0, key)
+        {
+            RoutedEvent = UIElement.PreviewKeyDownEvent,
+            Source = element,
+        };
+        element.RaiseEvent(args);
+        return args;
+    }
+
+    private sealed class TestPresentationSource : PresentationSource
+    {
+        public override Visual? RootVisual { get; set; }
+        public override bool IsDisposed => false;
+        protected override CompositionTarget? GetCompositionTargetCore() => null;
+    }
 }

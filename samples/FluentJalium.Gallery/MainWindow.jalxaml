@@ -654,6 +654,23 @@
                   <TextBlock x:Name="SplitViewReadout" Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
+              <TextBlock Text="Pane headers and separators" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <fluent:FluentNavigationView x:Name="SamplePaneNavigationView" Width="320" Height="260" HorizontalAlignment="Left"
+                                               CompactModeThresholdWidth="1">
+                    <fluent:FluentNavigationView.MenuItems>
+                      <fluent:FluentNavigationHeader Content="Library" />
+                      <fluent:FluentNavigationItem x:Name="PaneSampleOverviewItem" Content="Overview" Style="{StaticResource FluentNavigationItemStyle}" />
+                      <fluent:FluentNavigationItem x:Name="PaneSampleCollectionsItem" Content="Collections" Style="{StaticResource FluentNavigationItemStyle}" />
+                      <NavigationViewItemSeparator />
+                      <fluent:FluentNavigationItem x:Name="PaneSampleSettingsItem" Content="Settings" Style="{StaticResource FluentNavigationItemStyle}" />
+                    </fluent:FluentNavigationView.MenuItems>
+                  </fluent:FluentNavigationView>
+                  <TextBlock x:Name="PaneContentReadout" Text="Nothing selected." Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
+                  <TextBlock Text="A header and a separator share the item order. Neither is a destination: arrow keys step over them, and the compact pane collapses the header while the separator stays." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
               <TextBlock Text="Selector bar" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">

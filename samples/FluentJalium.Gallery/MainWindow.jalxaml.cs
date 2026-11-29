@@ -636,6 +636,18 @@ public partial class MainWindow : Window
 
     private void WireNavigationSamples()
     {
+        var paneSample = (FluentNavigationView)SamplePaneNavigationView!;
+        void WritePaneContent()
+        {
+            ((TextBlock)PaneContentReadout!).Text = paneSample.SelectedItem is { } selected
+                ? UiText.T("Pane selection: {0}.", selected.Content)
+                : UiText.T("Nothing selected.");
+        }
+
+        paneSample.SelectionChanged += (_, _) => WritePaneContent();
+        _dynamicTextWriters.Add(WritePaneContent);
+        WritePaneContent();
+
         _dynamicTextWriters.Add(WriteTwoPaneMode);
         SampleTwoPaneView.ModeChanged += (_, _) => WriteTwoPaneMode();
         SampleTwoPaneView.SizeChanged += (_, _) => WriteTwoPaneMode();

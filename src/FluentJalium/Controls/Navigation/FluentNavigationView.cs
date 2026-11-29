@@ -129,19 +129,24 @@ public sealed class FluentNavigationView : ContentControl
         base.OnTemplateChanged(oldTemplate, newTemplate);
     }
 
-    internal void OnItemsChanged(FluentNavigationItem? previous, FluentNavigationItem? added)
+    internal void OnItemsChanged(object? previous, object? added)
     {
-        if (previous != null) DetachItem(previous);
-        if (added != null)
+        if (previous != null) DetachContent(previous);
+        var item = added as FluentNavigationItem;
+        if (item != null)
         {
-            added.Owner = this;
-            added.Click += OnItemInvoked;
-            added.PreviewKeyDown += OnItemPreviewKeyDown;
-            added.SetCompact(IsCompact);
-            if (added.ToolTip == null && added.Content is string label) added.ToolTip = label;
+            item.Owner = this;
+            item.Click += OnItemInvoked;
+            item.PreviewKeyDown += OnItemPreviewKeyDown;
+            item.SetCompact(IsCompact);
+            if (item.ToolTip == null && item.Content is string label) item.ToolTip = label;
+        }
+        else if (added is UIElement element)
+        {
+            SetContentCompact(element, IsCompact);
         }
         RefreshItems();
-        if (added?.IsSelected == true) SetCurrentValue(SelectedItemProperty, added);
+        if (item?.IsSelected == true) SetCurrentValue(SelectedItemProperty, item);
     }
 
     internal void DetachItem(FluentNavigationItem item)
@@ -154,6 +159,23 @@ public sealed class FluentNavigationView : ContentControl
         item.SetCompact(false);
         item.SetCurrentValue(FluentNavigationItem.IsSelectedProperty, false);
         if (ReferenceEquals(SelectedItem, item)) SetCurrentValue(SelectedItemProperty, null);
+    }
+
+    /// <summary>
+    /// Removes any pane content. A destination also loses its selection and its owner; a header or separator has
+    /// neither, so it only leaves the panel and the compact state.
+    /// </summary>
+    internal void DetachContent(object content)
+    {
+        if (content is FluentNavigationItem item)
+        {
+            DetachItem(item);
+            return;
+        }
+        if (content is not UIElement element) return;
+        _menuPanel?.Children.Remove(element);
+        _footerPanel?.Children.Remove(element);
+        SetContentCompact(element, false);
     }
 
     internal void RefreshItems()
@@ -175,18 +197,32 @@ public sealed class FluentNavigationView : ContentControl
     {
         if (panel == null) return;
         for (var index = panel.Children.Count - 1; index >= 0; index--)
-            if (panel.Children[index] is not FluentNavigationItem item || !items.Contains(item))
+            if (panel.Children[index] is not UIElement element || !items.Contains(element))
                 panel.Children.RemoveAt(index);
         for (var index = 0; index < items.Count; index++)
         {
-            var item = items[index];
-            if (index < panel.Children.Count && ReferenceEquals(panel.Children[index], item)) continue;
-            panel.Children.Remove(item);
-            panel.Children.Insert(index, item);
+            if (items[index] is not UIElement element) continue;
+            if (index < panel.Children.Count && ReferenceEquals(panel.Children[index], element)) continue;
+            panel.Children.Remove(element);
+            panel.Children.Insert(index, element);
         }
     }
 
-    private IEnumerable<FluentNavigationItem> AllItems() => MenuItems.Concat(FooterMenuItems);
+    private IEnumerable<FluentNavigationItem> AllItems() =>
+        MenuItems.OfType<FluentNavigationItem>().Concat(FooterMenuItems.OfType<FluentNavigationItem>());
+
+    private IEnumerable<UIElement> AllContent() =>
+        MenuItems.Concat(FooterMenuItems).OfType<UIElement>();
+
+    /// <summary>
+    /// A group header names a section of the expanded pane; the compact pane has no room for that name, so the
+    /// header collapses rather than squeezing the icon column. A separator stays: it still divides the icons.
+    /// </summary>
+    private static void SetContentCompact(UIElement element, bool compact)
+    {
+        if (element is NavigationViewItemHeader header)
+            header.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     private static void OnSelectedItemChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
@@ -267,7 +303,11 @@ public sealed class FluentNavigationView : ContentControl
     private void UpdatePane()
     {
         if (_paneRoot != null) _paneRoot.Width = IsPaneOpen ? OpenPaneLength : CompactPaneLength;
-        foreach (var item in AllItems()) item.SetCompact(IsCompact);
+        foreach (var content in AllContent())
+        {
+            if (content is FluentNavigationItem item) item.SetCompact(IsCompact);
+            else SetContentCompact(content, IsCompact);
+        }
         if (_paneToggle != null)
         {
             var label = IsPaneOpen ? "Collapse navigation" : "Expand navigation";

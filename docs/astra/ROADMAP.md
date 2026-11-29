@@ -5700,3 +5700,53 @@ Ribbon 没有增腿（R2 只做了 CommandBar 页上一节）。
 Ribbon 那一支的像素证据是 `adaptation/s6u-ribbon-raw.txt` 里的杠杆表，不是 WinUI 逐像素 parity；
 **硬件输入**仍然没有——R3 与那批控件回归用的都是合成路由与构造期读数，真实鼠标/触摸/笔/键盘、
 IME、HighContrast 下的 Ribbon 状态格都逐条登记在各自审计的缺口清单里，不拿合成输入冒充。
+
+## 窗格分组头与分隔线：一个自有类型只为一行调用存在（2026-11-29）
+
+`audits/navigation.md` §13。`MenuItems`/`FooterMenuItems` 改成 `Collection<object>`，与 WinUI 同形：
+分组头、分隔线与目标共用一份顺序，但不可选中、不是键盘停点。视图侧 `AllItems()` 仍只认
+`FluentNavigationItem`，新增 `AllContent()`/`DetachContent()` 处理非目标内容。
+
+**这一批的判断全部来自一次归因纠错。** 先按"两个原生类型都是 template-based"发了模板，
+测试红在 `HeaderText` 找不到。逐步量：样式到了、`Template` 非 null、视觉子元素 **0**；
+把 `IsEnabled` 置真再 `ApplyTemplate()` 仍是 0 → 0。根因是 `ContentControl` 默认走**直接内容管理**，
+模板被绕过；`UseTemplateContentManagement()`（`ContentControl.cs:348`）才切到模板路径。
+原生 `NavigationViewItem` 在 ctor 里调了它，header 没调。加一行 opt-in 的子类立刻建出 `HeaderText`。
+
+所以：
+- `FluentNavigationHeader` 是**为那一行调用存在的自有类型**，不是风格偏好。
+- 原生 header 的 Astra 行**只发属性**，模板挂自有类型——给原生行发模板就是发死行。
+- `NavigationViewItemSeparator` 是 `Control` 派生，**不需要**子类，模板直接建（`SeparatorLine` 活）。
+- 分隔线用 `Border` 不用上游 `Rectangle`（1 DIP Rectangle 印不出东西，Divider 批已量）。
+- header `IsEnabled=False` 是上游的，但本运行时会用 `TextDisabled` 名回答禁用前景色，
+  所以模板显式 `TemplateBinding Foreground`；测试钉它解析到 secondary 的**同一实例**且不等于 disabled 刷。
+
+两条上游键落地（`NavigationViewItemHeaderForeground` → secondary text、
+`NavigationViewItemSeparatorForeground` → divider stroke），保留名单 40 → 38，
+`A_row_this_control_does_not_build_is_not_published` 45 → 43 例。
+HC 不需要第二份块：`HighContrast.map` 已把这两个目标送到上游 HC 指向的同一处。
+
+`AstraNavigationTests` **91 条全绿**（新增 8 条，含把原生缺口钉住的那条对照，防止日后把自有类型"简化"掉）。
+Catalog 三条，Gallery navigation 页新增一台 320×260 样例窗格与中英目录。
+top mode、设置项、返回按钮实例、HC 实测、真实硬件输入、字形墨像素（#50）仍逐条登记在 §13 的缺口清单里。
+
+**这批把全跑门禁弄红过一次，三条教训都记在 §13：**
+一是缺口对照那条在模板挪走后退化成平凡真（模板为 null 时任何控件都 0 子元素），
+改成把同一份模板实例分别喂给原生与子类才有牙；
+二是 `PreviewKeyDown` 会经 `FocusVisualManager` 的类处理器把 `ShowFocusCues` 拨到**进程级**开且不自动复位，
+后面的焦点测试在指针按下之前就读到 2 个 adorner 而红。既有 flyout 测试发的是 `KeyDownEvent`，
+绕过预览处理器，所以以前全跑是绿的——**换个路由事件名就会污染全进程**。
+修法是在该测试 `finally` 里用游离 `Border` 发 `PreviewMouseDown` 拨回去。
+A/B：导航+焦点两类改前 1 红/109 绿，改后连同 ComboBox 共 182 条全绿。
+三是 header 模板那句 `TemplateBinding Foreground` 撞了**全库**前景普查
+（`AstraForegroundAuditTests` 数整层这种"不点名键"的行），12 → 13，已按实测更新并点名新增行。
+
+门禁读数（`tools/Test-AstraGates.ps1 -Configuration Release`，第三次跑，前两次分别 3 红与 1 红）：
+构建 **0 警告 0 错误**；套件 **2053 通过 / 0 失败 / 0 跳过**（8 m 50 s）；
+像素 **PASS 14 pages x 3 variants, 0 offender(s)**（本批没有增页，样例窗格落在既有 navigation 页上）；
+调色板 Light/Dark 各 83 源色 / 101 解析刷、HighContrast 101 映射键，三者 `checked=True`；
+keys.md 1487 行、known-gaps.md 1137 行、control-vacuum 57 生成 / 28 手写，末行 `All Astra gates passed.`。
+第一次跑里另有 `AstraComboBoxTests.An_open_combo_grafts_its_dropdown_into_the_overlay_and_wears_its_rows`
+红过一次（"下拉没到覆盖层"），第二、三次都没有复现，单独跑与 182 条合跑也绿：
+按环境性抖动记录，**不声称已修**——它的 graft 在属性写入时同步完成，读不到意味着被窗口级撤销，
+而本仓库只有主题运行时这一个集合禁了内部并行，其它集合仍与它并发。

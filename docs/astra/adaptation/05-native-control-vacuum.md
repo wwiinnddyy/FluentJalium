@@ -13,8 +13,8 @@
 | **其中真空，且无自有类型顶替** | **10** |
 | 其中真空但已有自有类型顶替 | 4 |
 | ModernWpf 得自己写类型、Jalium 也无同名原生类型 | 28 |
-| Jalium 独有、不在这份范围内（只标注，不还原） | 77 |
-| 我们已样式、但 ModernWpf 无同名文件（按别名/内联实现） | 30 |
+| Jalium 独有、不在这份范围内（只标注，不还原） | 75 |
+| 我们已样式、但 ModernWpf 无同名文件（按别名/内联实现） | 32 |
 
 ## A. 真空：范围内、Jalium 有原生类型、我们还没有样式（10）
 
@@ -55,12 +55,12 @@
 
 'AnnotatedScrollBar' 'AutoSuggestBox' 'BreadcrumbBar' 'CommandBarFlyout' 'DropDownButton' 'Flyout' 'GridView' 'Hyperlink' 'InfoBadge' 'ItemContainer' 'ItemsView' 'LayoutPanel' 'MenuFlyout' 'NavigationBackButton' 'Page' 'PagerControl' 'PersonPicture' 'ProgressRing' 'RadioButtons' 'RadioMenuItem' 'RatingControl' 'Repeater' 'SelectorBar' 'SplitView' 'TabView' 'TeachingTip' 'TwoPaneView' 'WrapPanel'
 
-## E. Jalium 独有、这份范围不覆盖（77）
+## E. Jalium 独有、这份范围不覆盖（75）
 
 不做 Fluent 还原，但**它们会露出框架素外观**：Gallery 里出现任何一个都必须显式标"未样式化"，
 这也是把 Gallery 当成唯一回归面的原因。
 
-'BarChart' 'CalendarButton' 'CalendarDayButton' 'CalendarItem' 'CameraView' 'CandlestickChart' 'ChartLegend' 'ChartTooltip' 'Control' 'DataGridCellsPresenter' 'DataGridColumnHeadersPresenter' 'DatePickerTextBox' 'DevToolsWindow' 'DiffViewer' 'DockItem' 'DockLayout' 'DockTabPanel' 'DocumentViewer' 'EditControl' 'FlowDocumentPageViewer' 'FlowDocumentReader' 'FlowDocumentScrollViewer' 'FlowchartDiagram' 'GanttChart' 'GaugeChart' 'GridViewColumnHeader' 'HeaderedItemsControl' 'Heatmap' 'HexEditor' 'JsonTreeViewer' 'LineChart' 'MapView' 'Markdown' 'MarkdownCodePresenter' 'MarkdownDiagramPresenter' 'MarkdownFootnotePresenter' 'MarkdownHeadingPresenter' 'MarkdownImagePresenter' 'MarkdownListItemPresenter' 'MarkdownListPresenter' 'MarkdownParagraphPresenter' 'MarkdownQuotePresenter' 'MarkdownRulePresenter' 'MarkdownTableCellPresenter' 'MarkdownTablePresenter' 'MermaidDiagram' 'NavigationViewItem' 'NavigationViewItemHeader' 'NavigationViewItemSeparator' 'NetworkGraph' 'PieChart' 'PropertyGrid' 'QRCode' 'RangeSlider' 'RazorItemsHost' 'Ribbon' 'RibbonContextualTabGroup' 'RibbonGallery' 'RibbonGalleryCategory' 'RibbonGalleryItem' 'RibbonGroup' 'RibbonQuickAccessToolBar' 'RibbonTab' 'SankeyDiagram' 'ScatterPlot' 'Sparkline' 'Split' 'StickyNoteControl' 'SwipeControl' 'Terminal' 'TitleBarButton' 'ToastNotificationItem' 'TransitioningContentControl' 'TreeDataGridRow' 'TreeMap' 'TreeSelector' 'TreeSelectorItem'
+'BarChart' 'CalendarButton' 'CalendarDayButton' 'CalendarItem' 'CameraView' 'CandlestickChart' 'ChartLegend' 'ChartTooltip' 'Control' 'DataGridCellsPresenter' 'DataGridColumnHeadersPresenter' 'DatePickerTextBox' 'DevToolsWindow' 'DiffViewer' 'DockItem' 'DockLayout' 'DockTabPanel' 'DocumentViewer' 'EditControl' 'FlowDocumentPageViewer' 'FlowDocumentReader' 'FlowDocumentScrollViewer' 'FlowchartDiagram' 'GanttChart' 'GaugeChart' 'GridViewColumnHeader' 'HeaderedItemsControl' 'Heatmap' 'HexEditor' 'JsonTreeViewer' 'LineChart' 'MapView' 'Markdown' 'MarkdownCodePresenter' 'MarkdownDiagramPresenter' 'MarkdownFootnotePresenter' 'MarkdownHeadingPresenter' 'MarkdownImagePresenter' 'MarkdownListItemPresenter' 'MarkdownListPresenter' 'MarkdownParagraphPresenter' 'MarkdownQuotePresenter' 'MarkdownRulePresenter' 'MarkdownTableCellPresenter' 'MarkdownTablePresenter' 'MermaidDiagram' 'NavigationViewItem' 'NetworkGraph' 'PieChart' 'PropertyGrid' 'QRCode' 'RangeSlider' 'RazorItemsHost' 'Ribbon' 'RibbonContextualTabGroup' 'RibbonGallery' 'RibbonGalleryCategory' 'RibbonGalleryItem' 'RibbonGroup' 'RibbonQuickAccessToolBar' 'RibbonTab' 'SankeyDiagram' 'ScatterPlot' 'Sparkline' 'Split' 'StickyNoteControl' 'SwipeControl' 'Terminal' 'TitleBarButton' 'ToastNotificationItem' 'TransitioningContentControl' 'TreeDataGridRow' 'TreeMap' 'TreeSelector' 'TreeSelectorItem'
 
 ## 这份清单证明不了什么
 
@@ -73,9 +73,9 @@
   （``TabItem``/``ComboBoxItem``/``MenuFlyoutItem`` 这类条目容器就是假阴性来源）。下面这份
   "已样式但名单没有"的差集是人工核对入口，不要当成"范围外"：
 
-'AppBarButton' 'AppBarSeparator' 'AppBarToggleButton' 'AutoCompleteBox' 'ComboBoxItem' 'DataGridCell' 'DataGridColumnHeader' 'DataGridRow' 'DataGridRowHeader' 'MenuBarItem' 'MenuFlyoutItem' 'MenuFlyoutSeparator' 'MenuFlyoutSubItem' 'RibbonApplicationMenu' 'RibbonApplicationMenuItem' 'RibbonApplicationSplitMenuItem' 'RibbonButton' 'RibbonCheckBox' 'RibbonComboBox' 'RibbonMenuButton' 'RibbonMenuItem' 'RibbonSeparator' 'RibbonSplitButton' 'RibbonSplitMenuItem' 'RibbonTextBox' 'RibbonToggleButton' 'StatusBarItem' 'TabItem' 'ToggleMenuFlyoutItem' 'TreeDataGrid'
+'AppBarButton' 'AppBarSeparator' 'AppBarToggleButton' 'AutoCompleteBox' 'ComboBoxItem' 'DataGridCell' 'DataGridColumnHeader' 'DataGridRow' 'DataGridRowHeader' 'MenuBarItem' 'MenuFlyoutItem' 'MenuFlyoutSeparator' 'MenuFlyoutSubItem' 'NavigationViewItemHeader' 'NavigationViewItemSeparator' 'RibbonApplicationMenu' 'RibbonApplicationMenuItem' 'RibbonApplicationSplitMenuItem' 'RibbonButton' 'RibbonCheckBox' 'RibbonComboBox' 'RibbonMenuButton' 'RibbonMenuItem' 'RibbonSeparator' 'RibbonSplitButton' 'RibbonSplitMenuItem' 'RibbonTextBox' 'RibbonToggleButton' 'StatusBarItem' 'TabItem' 'ToggleMenuFlyoutItem' 'TreeDataGrid'
 
-<!-- generated-lines=57 sha256=2004252349e18fa28a4d4e1cdbcd29d5ff60a8109909d74bd17e20a9137d8175 -->
+<!-- generated-lines=57 sha256=379c048bac5893b70166d6234ab8285b8aac8b1c4d009722cc981dc46d69e6bc -->
 
 <!-- hand notes: 生成器（tools/Report-Control-Vacuum.ps1）原样保留这一行往下的一切内容 -->
 

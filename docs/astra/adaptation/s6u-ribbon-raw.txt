@@ -159,3 +159,19 @@ SHELLTPL selection: index=0 tab0=True tab1=False tabRibbon=True
 SHELLTPL after select 1: index=1 tab0=False tab1=True
 SHELLTPL background lever: colours=72 painted=213200 top=[#0078D4:204022 #0F80D7:5834 #077CD5:930 #0E7FD6:886 #006CBF:294]
 SHELLTPL minimized: IsMinimized=True IsCollapsed=False height=260
+
+# I. headertext mode - added 2026-11-29 after the H-section attribution was corrected.
+ASSEMBLY 0.0.0.0 26.11.0
+theme dictionaries=88
+
+=== I. header text under a host template: three variants ===
+PARSE headerVariants=True
+HEADER VariantPresenter: frames=10 size=400x120 colours=3 dark=0 top=[#F3F3F3:46026 #F4F4F4:1918 #F5F5F5:56]
+HEADER VariantPresenter textblock: text='Home' size=42.79x19.78 fg=#FFE40000 fontSize=14 visible=True
+HEADER VariantPresenter tree: RibbonTab(Border(StackPanel(ContentPresenter(TextBlock), ItemsPresenter(StackPanel(RibbonGroup(StackPanel(…)))))))
+HEADER VariantTextBlock: frames=10 size=400x120 colours=3 dark=0 top=[#F3F3F3:46026 #F4F4F4:1918 #F5F5F5:56]
+HEADER VariantTextBlock textblock: text='Home' size=392x19.78 fg=#FFE40000 fontSize=14 visible=True
+HEADER VariantTextBlock tree: RibbonTab(Border(StackPanel(TextBlock, ItemsPresenter(StackPanel(RibbonGroup(StackPanel(…)))))))
+HEADER VariantAttached: frames=10 size=400x120 colours=3 dark=0 top=[#F3F3F3:46026 #F4F4F4:1918 #F5F5F5:56]
+HEADER VariantAttached textblock: text='Home' size=42.79x19.78 fg=#FFE40000 fontSize=14 visible=True
+HEADER VariantAttached tree: RibbonTab(Border(StackPanel(ContentPresenter(TextBlock), ItemsPresenter(StackPanel(RibbonGroup(StackPanel(…)))))))

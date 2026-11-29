@@ -210,7 +210,8 @@ R0 不发布产品样式；它决定哪些类型进隐式、哪些只 keyed、�
 ## 6. Known Gaps
 
 - Known Gap: 外壳族八个类型（Ribbon / RibbonTab / RibbonGroup / RibbonQuickAccessToolBar / RibbonGallery / RibbonGalleryCategory / RibbonGalleryItem / RibbonContextualTabGroup）没有样式行，因为它们的颜色 setter 在裸外壳上推不动像素；Gallery 也不展示它们。
-- Known Gap: 给外壳挂 ItemsPresenter 模板能生成原生容器并保持选择同步、Background 也能铺满，但那一次捕获的深色墨像素为 0——宿主模板下的标题与内容文字通路未证，因此不发布外壳模板。
+- Known Gap: 给外壳挂 ItemsPresenter 模板能生成原生容器并保持选择同步、Background 也能铺满，标题 TextBlock 也确实排出了正确文字/尺寸/深色前景；但捕获里深色墨为 0，而这是 #50（字形墨在本基座两条捕获通路都到不了），**不是模板缺陷**。第一版审计把这条归因给模板，已按 `spike/RibbonProbe` headertext 模式改正。
+- Known Gap: 外壳不发布模板的真正理由是**结构**而不是像素：`Ribbon : Selector` 的原生管线把所有 tab 的内容一起摆出来（裸外壳树里两个 tab 的 group 都在），没有"只显示选中 tab 内容 + 横向 header 条"的逻辑；`IsMinimized` 置真高度不变，`TabHeaderLeft/Right` 是只读 DP 且无人计算。要做成真正的 Ribbon 外壳等于自有类型重写宿主，不在本批范围。
 - Known Gap: WinUI 无 Ribbon，故没有上游键表可逐字转录；所有视觉目标只能来自 Fluent token 与实测原生表面。
 - Known Gap: `RibbonMenuItem` 族的 ControlTemplate 存而不用（0 视觉子元素、0 绘制像素），所以只有颜色样式；这不是 ghost，是死路。
 - Known Gap: `RibbonComboBox` 的基类是 `RibbonMenuButton : Menu`，实测拿到的是 Menu 的 LayoutRoot 而不是 ComboBox 的 PART_MainBorder/PART_Popup；可编辑组合框外观、选择呈现器与下拉覆盖层均未声称。
@@ -288,5 +289,23 @@ R0 不发布产品样式；它决定哪些类型进隐式、哪些只 keyed、�
 给 Ribbon / RibbonTab / RibbonGroup 挂 `ItemsPresenter` 模板后：容器照常生成
 （`Ribbon(Border#ProbeShellRoot(ItemsPresenter(StackPanel(RibbonTab(Border#ProbeTabRoot(DockPanel(ContentPresenter(TextBlock), ItemsPresenter(StackPanel(RibbonGroup…)))))))))`），
 选择双向同步仍然成立，Background 铺满 205364 px 且 accent 杠杆能把它换成 #0078D4。
-**但全部 14 个颜色都是浅灰，深色墨像素 = 0**：标题与内容的文字没有画出来。
-所以外壳模板这条路"容器通了、文字未证"，不发布。
+全部 14 个颜色都是浅灰，深色墨像素 = 0。
+
+### I 那 0 深色像素是谁的账（headertext 模式，改正 H 的归因）
+
+三个变体（`ContentPresenter ContentSource=Header` / 直接 `TextBlock Text={TemplateBinding Header}` /
+`ContentPresenter` 加 `TextElement.Foreground`）读数**完全一样**：
+
+| 变体 | TextBlock 文字 | 尺寸 | 前景 | 深色像素 |
+|---|---|---|---|---|
+| Presenter | `Home` | 42.79×19.78 | `#FFE40000` | **0** |
+| TextBlock | `Home` | 392×19.78 | `#FFE40000` | **0** |
+| Attached | `Home` | 42.79×19.78 | `#FFE40000` | **0** |
+
+文字排出来了、尺寸对、前景是深色、`IsVisible=True`，捕获却一个深色像素都没有。
+这就是 **#50**：字形墨在本基座两条捕获通路都到不了，仓库里也没有屏幕抓取通路可换。
+所以 H 段那句"文字通路未证"是**归因错了**——不是模板把文字弄丢了，是量不到。
+
+外壳不发布模板的理由因此改成结构性的那一条（见 §6）：原生 `Ribbon : Selector` 把两个 tab 的内容
+一起摆出来，没有横向 header 条与"只显示选中 tab 内容"的逻辑，`IsMinimized` 不改高度，
+`TabHeaderLeft/Right` 只读且无人计算。补齐它等于自有类型重写宿主，不属于本批。

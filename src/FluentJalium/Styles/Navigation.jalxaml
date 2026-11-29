@@ -266,6 +266,60 @@
       </ControlTemplate>
     </Setter>
   </Style>
+  <!-- Pane content that is not a destination. Upstream NavigationView.xaml:503-570 (header) and :572-605
+       (separator). The two natives behave differently in 26.11.0, and the difference is measured, not assumed:
+         - NavigationViewItemSeparator : Control builds the template below (one visual child, live SeparatorLine).
+         - NavigationViewItemHeader : ContentControl leaves direct content management on, so it STORES this
+           template and never builds it - zero visual children even with the template handed to it directly,
+           and IsEnabled changes nothing. Its row here is therefore property-only, and the template lives on
+           FluentNavigationHeader, the one-call subclass that opts into template content management. Publishing
+           the template on the native row would publish a dead row.
+       Two adaptations, both measured elsewhere in this repo:
+         - the separator line is a Border, not upstream's Rectangle: a 1 DIP Rectangle prints nothing in this
+           runtime (Styles/Divider.jalxaml header, spike/DividerProbe mode shape). Height 1 and Margin 0,3,0,4 are
+           upstream's NavigationViewItemSeparatorHeight (:223) and NavigationViewItemSeparatorMargin (:247).
+         - the header's 40 DIP inner grid, 16,0 margin, 0,-1,0,-1 text margin, 14/SemiBold/NoWrap are upstream's
+           InnerHeaderGrid (:565) and NavigationViewItemHeaderTextStyle (:1080-1085). The x:Double and Thickness
+           rows ride as literals for the standing reason: this reader cannot parse an x:Double resource.
+       Upstream's PaneStates/DisplayModeStates visual-state groups are not transcribed: this runtime has no
+       visual-state manager, and the compact pane collapses the whole header from the control side instead
+       (FluentNavigationView.SetContentCompact). Top mode is still not built, so its margin row stays withheld. -->
+  <Style x:Key="DefaultNavigationViewItemHeaderStyle" TargetType="NavigationViewItemHeader">
+    <Setter Property="Foreground" Value="{ThemeResource NavigationViewItemHeaderForeground}" />
+    <Setter Property="IsEnabled" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style x:Key="DefaultFluentNavigationHeaderStyle" TargetType="local:FluentNavigationHeader" BasedOn="{StaticResource DefaultNavigationViewItemHeaderStyle}">
+    <Setter Property="Template">
+      <ControlTemplate TargetType="local:FluentNavigationHeader">
+        <Grid Name="NavigationViewItemHeaderRootGrid">
+          <Grid Name="InnerHeaderGrid" Height="40" HorizontalAlignment="Left" Margin="16,0">
+            <TextBlock Name="HeaderText" VerticalAlignment="Center" Margin="0,-1,0,-1"
+                       FontSize="14" FontWeight="SemiBold" TextWrapping="NoWrap"
+                       Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" />
+          </Grid>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style x:Key="DefaultNavigationViewItemSeparatorStyle" TargetType="NavigationViewItemSeparator">
+    <Setter Property="IsEnabled" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="NavigationViewItemSeparator">
+        <Grid Name="NavigationViewItemSeparatorRootGrid">
+          <Border Name="SeparatorLine" Height="1" Margin="0,3,0,4"
+                  Background="{ThemeResource NavigationViewItemSeparatorForeground}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style TargetType="NavigationViewItemHeader" BasedOn="{StaticResource DefaultNavigationViewItemHeaderStyle}" />
+  <Style TargetType="local:FluentNavigationHeader" BasedOn="{StaticResource DefaultFluentNavigationHeaderStyle}" />
+  <Style TargetType="NavigationViewItemSeparator" BasedOn="{StaticResource DefaultNavigationViewItemSeparatorStyle}" />
   <Style TargetType="local:FluentNavigationItem" BasedOn="{StaticResource FluentNavigationItemStyle}" />
   <Style TargetType="local:FluentNavigationView" BasedOn="{StaticResource FluentNavigationViewStyle}" />
 </ResourceDictionary>

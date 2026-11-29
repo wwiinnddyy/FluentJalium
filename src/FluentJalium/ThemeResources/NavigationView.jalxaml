@@ -6,7 +6,7 @@
      64 names and re-points them to SystemControl*/SystemColor*, which our ThemeResources/HighContrast.map already
      drives underneath the token aliases: aliasing one level down (NavigationViewItemBackgroundSelected ->
      SubtleFillColorSecondaryBrush -> the map) reaches HC without a second copy of the block.
-     24 of the 64 alias rows are here because Styles/Navigation.jalxaml reads them; the other 40 and the reason
+     26 of the 64 alias rows are here because Styles/Navigation.jalxaml reads them; the other 38 and the reason
      for each group are docs/astra/audits/navigation.md §2. NavigationViewBackButtonBackground comes from the
      separate NavigationBackButton_themeresources.xaml. The withheld names are pinned by
      AstraNavigationTests.A_row_this_control_does_not_build_is_not_published. No name below is invented: the one
@@ -38,6 +38,12 @@
   <StaticResource x:Key="NavigationViewItemForegroundSelectedPointerOver" ResourceKey="TextFillColorPrimaryBrush" />
   <StaticResource x:Key="NavigationViewItemForegroundSelectedPressed" ResourceKey="TextFillColorSecondaryBrush" />
   <StaticResource x:Key="NavigationViewItemForegroundSelectedDisabled" ResourceKey="TextFillColorDisabledBrush" />
+  <!-- Pane content that is not a destination. Upstream NavigationView_themeresources.xaml:46-47 (Default) and
+       :112-113 (Light) alias the separator to the divider stroke and the header to secondary text; High Contrast
+       (:178-179) re-points them to SystemColorWindowTextColor / SystemControlForegroundBaseHigh, which is where
+       HighContrast.map already sends both of these targets, so aliasing one level down reaches HC unchanged. -->
+  <StaticResource x:Key="NavigationViewItemHeaderForeground" ResourceKey="TextFillColorSecondaryBrush" />
+  <StaticResource x:Key="NavigationViewItemSeparatorForeground" ResourceKey="DividerStrokeColorDefaultBrush" />
   <!-- NavigationBackButton.xaml:26-59. The named normal and small button styles are published even though
        FluentNavigationView itself does not compose a back button; NavigationView's own template consumes them. -->
   <StaticResource x:Key="NavigationViewButtonBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />

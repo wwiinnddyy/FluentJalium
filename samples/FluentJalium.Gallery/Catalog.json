@@ -442,6 +442,30 @@
       "gaps": [ "no expandable children, icon sources beyond SymbolIcon, and no checked state - so upstream's 8 NavigationViewItem*Checked* rows have nothing to bind to", "hover/press reach the pixel gate only as trigger structure: no real pointer input has been captured", "the corner clip itself is not sampled: the 8 DIP OverlayCornerRadius is read back on the item and its Root border, not measured at the corner", "selection indicator motion unmeasured", "the item's ink reaching the glyph is read for a live theme switch and was broken there - the glyph kept the previous theme's pixels until the item hands it its ink (#94, audits/navigation.md §10); hover and pressed glyph ink is still unread" ]
     },
     {
+      "markup": "NavigationViewItemHeader",
+      "source": "Styles/Navigation.jalxaml",
+      "page": "navigation",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/navigation.md", "tests/FluentJalium.Tests/AstraNavigationTests.cs" ],
+      "gaps": [ "property-only: the native type leaves ContentControl in direct content management, so a ControlTemplate handed to it is stored and never built - measured as zero visual children, unchanged by IsEnabled", "the live header in the pane is FluentNavigationHeader, the subclass that opts into template content management", "upstream's PaneStates visual-state group is not transcribed; the compact pane collapses the header from the control side" ]
+    },
+    {
+      "markup": "FluentJalium.Controls.FluentNavigationHeader",
+      "source": "Styles/Navigation.jalxaml",
+      "page": "navigation",
+      "parity": "own-type",
+      "evidence": [ "docs/astra/audits/navigation.md", "tests/FluentJalium.Tests/AstraNavigationTests.cs" ],
+      "gaps": [ "own type for one demonstrated call: UseTemplateContentManagement, without which the native base never instantiates the header template", "the 40 DIP inner grid, 16,0 margin and 14/SemiBold/NoWrap text are upstream's, but the x:Double and Thickness rows ride as literals because this reader cannot parse them", "no top-mode margin, no glyph-ink pixel proof (#50), and no real hardware-input evidence" ]
+    },
+    {
+      "markup": "NavigationViewItemSeparator",
+      "source": "Styles/Navigation.jalxaml",
+      "page": "navigation",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/navigation.md", "tests/FluentJalium.Tests/AstraNavigationTests.cs" ],
+      "gaps": [ "the line is a Border rather than upstream's Rectangle: a 1 DIP Rectangle prints nothing in this runtime", "height 1 and margin 0,3,0,4 are upstream's NavigationViewItemSeparatorHeight and NavigationViewItemSeparatorMargin, carried as literals", "the top-mode vertical line and its compact margin state are not built, so those rows stay withheld" ]
+    },
+    {
       "markup": "FluentJalium.Controls.FluentItemsRepeater",
       "source": "Styles/Collections.jalxaml",
       "page": "collections",

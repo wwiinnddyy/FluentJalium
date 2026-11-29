@@ -37,15 +37,15 @@
    `Radius` 2，上游 220-222 且 602 行真的在消费它们）**在本运行时不可能成为资源行**，只能以字面量进模板。
    隔壁 TabView 批量的六条同类账、DataGrid 批量的 `ListAccentLowOpacity` 都是同一条锁。
 
-## 2 · 差分：64 条别名行里落 24 条，40 条按组给理由
+## 2 · 差分：64 条别名行里落 26 条，38 条按组给理由
 
 当前落地清单（`Styles/Navigation.jalxaml` 消费；§12 另补五个返回按钮状态别名与一个独立返回按钮背景别名）：
 条目填充 8 名（`NavigationViewItemBackground{,PointerOver,Pressed,Disabled,Selected,SelectedPointerOver,SelectedPressed,SelectedDisabled}`）、
 条目文字 8 名（同一套后缀的 `Foreground` 版）、宿主 3 名（`NavigationViewContentBackground`、
 `NavigationViewContentGridBorderBrush`、`NavigationViewSelectionIndicatorForeground`）。
 
-未落地的 40 条，按"为什么这里没有它"分组，**每条**都在
-`AstraNavigationTests.A_row_this_control_does_not_build_is_not_published` 里被钉成"不得发布"（40 条别名 + 5 个读不动的度量名 = 45 例）：
+未落地的 38 条，按"为什么这里没有它"分组，**每条**都在
+`AstraNavigationTests.A_row_this_control_does_not_build_is_not_published` 里被钉成"不得发布"（38 条别名 + 5 个读不动的度量名 = 43 例）：
 
 | 组 | 条数 | 理由 |
 | --- | --- | --- |
@@ -55,7 +55,6 @@
 | `NavigationViewButtonBackgroundDisabled` | 1 | 上游返回按钮禁用态只写字形前景，不写背景；发布它只会成为死键。其余五个状态由 §12 的公开键样式消费 |
 | 三条 pane 背衬（`DefaultPaneBackground`/`ExpandedPaneBackground`/`TopPaneBackground`） | 3 | 值分别是 `AcrylicInAppFillColorDefaultBrush`/透明/透明：那是**材质**，属于并行任务"材质参数与生效范围摸底"，本批不猜它的生效范围。 pane 现在落在 `SolidBackgroundFillColorBaseBrush` 上，差异记进 §6 |
 | `NavigationViewItemIconBackground` | 1 | 别名到 `SystemControlTransparentBrush`，上游给图标盒用；我们的图标格是 `ContentPresenter`，没有可着的盒 |
-| `NavigationViewItemSeparatorForeground` / `NavigationViewItemHeaderForeground` | 2 | 分组头与分隔线：本控件的条目集合只有 item，没有 header/separator 容器 |
 
 度量行那边：`NavigationViewItemButtonMargin`（`4,2`，228）落地并被条目 `Margin` 消费，且断言"落在条目上"而不只是"声明在字典里"；
 其余 39 条 `Thickness` 属于 top/overflow/auto-suggest/header 这些本控件没有的面；3 条 `CornerRadius` 是上游内容网格
@@ -139,7 +138,8 @@
 4. **pane 背衬是纯色不是亚克力**：上游 `NavigationViewDefaultPaneBackground`=`AcrylicInAppFillColorDefaultBrush`；
    本批不接（材质摸底未做），差一层透明/模糊。
 5. **高对比未测**：本层的别名向下指到 `HighContrast.map` 已重映射的 token，但导航这一族在 HC 下的读数一次都没量。
-6. **没有 top mode、返回按钮实例、header/分隔线/设置项**（§12 只发公开返回按钮键样式，`FluentNavigationView` 本身仍不组合返回按钮；§2 那 13+2+1 条键就是这些面）；
+6. **没有 top mode、返回按钮实例、设置项**（§12 只发公开返回按钮键样式，`FluentNavigationView` 本身仍不组合返回按钮；§2 那 13+1 条键就是这些面）；
+   分组头与分隔线已在 §13 落地，那 2 条键不再保留。
    条目也没有 `IsChecked`，所以 8 条 checked 键在这个类型上没有对应状态。
 7. **虚拟化/超长列表**：本控件是 `StackPanel` 摆条目，没有回收路径，条目多了会全部实例化。
 8. **20 条 `x:Double` 度量值是字面量**，不是可覆盖的行；换主题不能改它们，应用侧也覆盖不了。
@@ -246,7 +246,7 @@ SolidColorBrush(#E4000000)`）。每一腿都打印测试工程输出目录里 `
 - `NavigationView_themeresources.xaml:63-68` 的六个 `NavigationViewButton*` 别名中，返回按钮实际消费的五个逐名落到同名 token；
   `NavigationViewButtonBackgroundDisabled` 保留不发布，因为上游返回按钮禁用态只写字形前景。
   `NavigationBackButton_themeresources.xaml:5` 的 `NavigationViewBackButtonBackground` 单独落到
-  `SubtleFillColorTransparentBrush`。因此主文件 64 条别名中发布 24 条、保留 40 条；本字典另有 1 条返回按钮背景。
+  `SubtleFillColorTransparentBrush`。因此主文件 64 条别名中发布 26 条、保留 38 条；本字典另有 1 条返回按钮背景。
 - 状态由模板触发器映射：PointerOver / Pressed 同时写背景与字形前景，Disabled 只写字形前景；不能为了
   “每个键都有人读”而给返回按钮硬加禁用填充。
 
@@ -258,3 +258,94 @@ SolidColorBrush(#E4000000)`）。每一腿都打印测试工程输出目录里 `
 16 DIP 字形、正常/禁用前景和禁用时仍透明的背景。**没有像素断言、真实指针、触摸或硬件键盘证据**；
 这些键只是可覆盖的公开样式，不代表 `FluentNavigationView` 已构建返回按钮，也不代表完整 WinUI 返回动画。
 
+
+## 13. 窗格分组头与分隔线（2026-11-29）
+
+`MenuItems` / `FooterMenuItems` 从 `Collection<FluentNavigationItem>` 改成 `Collection<object>`，
+与 WinUI 的 `MenuItems` 是对象列表同形：分组头与分隔线和目标共用一份顺序，但不可选中。
+`FluentNavigationItemCollection.ValidateNewItem` 现在要求 `UIElement`，并保留"已有父亲/已有 Owner 就先摘下来"那条。
+视图侧 `AllItems()` 只取 `FluentNavigationItem`（选择、键盘遍历、指示条都只认目标），
+新增 `AllContent()` 与 `DetachContent()` 处理非目标内容。
+
+### 两条键落地，一条自有类型，理由是实测
+
+发布 `NavigationViewItemHeaderForeground` → `TextFillColorSecondaryBrush`、
+`NavigationViewItemSeparatorForeground` → `DividerStrokeColorDefaultBrush`
+（上游 `NavigationView_themeresources.xaml:46-47` / `:112-113`；HC 的 `:178-179` 指向
+`SystemColorWindowTextColor` / `SystemControlForegroundBaseHigh`，而 `HighContrast.map` 已经把这两个目标
+送到同一处，所以向下别名一层就到 HC，不需要第二份块）。§2 的保留名单从 40 条降到 38 条，
+`A_row_this_control_does_not_build_is_not_published` 从 45 例降到 43 例。
+
+**两个原生类型在这个运行时行为不同，这是量出来的不是假设：**
+
+| 类型 | 基类 | 模板 | 视觉子元素 |
+|---|---|---|---|
+| `NavigationViewItemSeparator` | `Control` | 建 | 1（`SeparatorLine` 活） |
+| `NavigationViewItemHeader` | `ContentControl` | **存而不用** | **0** |
+| `FluentNavigationHeader`（自有） | `NavigationViewItemHeader` | 建 | 1（`HeaderText` 活） |
+
+根因：`ContentControl` 默认走**直接内容管理**，模板被绕过；`UseTemplateContentManagement()`
+（`ContentControl.cs:348`，protected）把 `_hasExplicitContentManagement` 置真才走模板。
+原生 `NavigationViewItem` 在 ctor 里调了它（`NavigationViewItem.cs:210`），header/separator 没有。
+`IsEnabled` 置真再 `ApplyTemplate()` 也是 0 → 0，与禁用无关。
+
+所以 `FluentNavigationHeader` 是**为这一行调用存在的自有类型**，符合"只在证明了行为缺口时加自有控件"。
+原生 header 的 Astra 行因此**只发属性**（Foreground/IsEnabled/IsTabStop/MinHeight/HorizontalContentAlignment），
+模板挂在自有类型上——给原生行发模板就是发死行。
+`AstraNavigationTests.The_native_header_stores_a_template_it_never_builds_and_the_separator_does_not`
+把这条缺口钉住，防止日后有人把自有类型"简化"掉。
+
+### 形状与适配
+
+- 分隔线用 `Border` 不用上游的 `Rectangle`：1 DIP Rectangle 在本运行时印不出东西（Divider 批已量）。
+  Height 1、Margin `0,3,0,4` 取自上游 `NavigationViewItemSeparatorHeight`(:223) 与 `NavigationViewItemSeparatorMargin`(:247)。
+- header 的 40 DIP 内格、`16,0` 边距、文字 `0,-1,0,-1`、14/SemiBold/NoWrap 取自上游 `InnerHeaderGrid`(:565)
+  与 `NavigationViewItemHeaderTextStyle`(:1080-1085)。`x:Double`/`Thickness` 行按既有理由以字面量进模板。
+- header 的 `IsEnabled=False` 是上游的，但本运行时会用 `TextDisabled` 名回答禁用控件的前景色，
+  所以模板里 `TextBlock.Foreground` 显式 `TemplateBinding`；测试钉的是它解析到 secondary 那个**同一实例**，
+  且**不等于** `TextFillColorDisabledBrush`。
+- 上游 `PaneStates` / `DisplayModeStates` 视觉态组不转录（本运行时没有 VSM）：紧凑窗格由
+  `FluentNavigationView.SetContentCompact` 整个收起 header，分隔线保留（它仍然分隔图标列）。
+
+### 验收
+
+`AstraNavigationTests` **91 条全绿**，其中本批新增 8 条：顺序保留、非目标不可选中且不是键盘停点、
+紧凑收起 header 保留 separator、header 保住 secondary 行、原生 header 缺口对照、
+分隔线是 1 DIP 的 Border 且落在 divider stroke 上、移除内容不动选择、两条新键发布而 top-mode 那条仍不发布。
+Catalog 三条（`NavigationViewItemHeader` / `FluentNavigationHeader` / `NavigationViewItemSeparator`），
+Gallery navigation 页新增一台 320×260 的样例窗格与中英目录。
+
+### 两条验收自身的教训（都是这批红过之后改的）
+
+1. **缺口对照那条必须把模板显式喂进去，否则它是平凡真。** 第一版把模板从原生行挪走之后，
+   断言顺手改成了 `Assert.Null(native.Template)` + 0 子元素——可模板为 null 时**任何**控件都是 0 子元素，
+   这条断言于是证明不了"存而不用"，自有类型的理由也就没了牙。现在同一份 `ControlTemplate` 实例
+   分别喂给原生类型与自有子类：原生 `Template` 非 null 仍 0 子元素，子类建出 `HeaderText`；
+   另起一个裸原生 header 断言已发布的行确实只给属性。
+2. **`PreviewKeyDown` 会把焦点提示闸门拨到进程级「开」，且没人拨回来。**
+   `FocusVisualManager` 在 `UIElement.PreviewKeyDownEvent` 上注册了类处理器，
+   Tab/方向键/Home/End/PgUp/PgDn 一律 `SetShowFocusCues(true)`（`FocusVisualManager.cs:94-125`），
+   只有 `PreviewMouseDown` 会置回 false，而 `ShowFocusCues` 是只读的。
+   本批的键盘遍历走的正是 PreviewKeyDown（视图自己挂的就是这个事件），于是把闸门留给了后面的测试：
+   `AstraFocusVisualTests.A_pointer_press_keeps_keyboard_focus_without_raising_the_ring`
+   在**指针按下之前**就断言 0 个 adorner，读到 2 个而红。
+   既有 flyout 测试发的是 `Keyboard.KeyDownEvent`，绕过那个预览处理器，所以以前全跑是绿的——
+   **同一件事换个路由事件名就会污染全进程**，这是本批实测出来的。
+   修法是在该测试的 `finally` 里用一个**游离的** `Border` 发 `PreviewMouseDown` 把闸门拨回去
+   （在窗格里按会选中目标，所以不能用窗格内的元素）。
+   A/B 已做：只跑导航+焦点两个类，改前 1 红/109 绿（13 秒复现），改后连同 ComboBox 共 182 条全绿。
+3. **新增一条 `TemplateBinding` 前景行会撞全库普查。**
+   `AstraForegroundAuditTests.The_attribute_shape_names_exactly_the_keys_the_layer_publishes`
+   数的不是导航这一族，而是**整层**"控件把自己的墨带进模板、不点名任何键"的行数。
+   header 模板里那句 `Foreground="{TemplateBinding Foreground}"` 让它从 12 变 13，
+   而这条断言是确定性的（与上面两条不同，单独跑也红）。已按实测把 12 改成 13 并在注释里点名新增的是哪一行。
+   **加这类行时必须同时更新它**，否则门禁红的地方离改动很远。
+
+### 仍不声称
+
+- Known Gap: top mode 的横向 header 边距与竖分隔线未构建，`TopNavigationViewItemSeparatorForeground` 等行仍保留不发布。
+- Known Gap: 设置项与返回按钮实例仍未组合进 `FluentNavigationView`。
+- Known Gap: 原生 `NavigationViewItemHeader` 的直接内容管理缺口只由自有子类绕过，上游类型本身仍不建模板；本层不改框架。
+- Known Gap: header/separator 这一族在 HighContrast 下的实测读数一次都没量，只靠别名向下指到已重映射的 token。
+- Known Gap: 字形墨像素受 #50 限制，header 文字与分隔线都只有几何/刷实例读数，没有字形像素证据。
+- Known Gap: 真实鼠标/触摸/笔/键盘未验；键盘遍历那条用的是合成路由事件。
