@@ -378,9 +378,11 @@ public sealed class AstraFrameworkNameResolutionTests : IDisposable
     }
 
     /// <summary>
-    /// The same name on a surface this library never restyles at all: a native <see cref="Label"/> resolves its
-    /// foreground from <c>TextSecondary</c>, which is why the shipped row reaches a control that carries no style of
-    /// ours. Before the row this ink was the framework's opaque <c>#FF6E6E73</c>; it is now the palette instance the
+    /// The same name on a native <see cref="Label"/> carrying an explicit empty style: the control resolves its
+    /// foreground from <c>TextSecondary</c>. Astra's implicit Label row supplies primary ink, and a local
+    /// <c>Style = null</c> does not suppress this runtime's implicit lookup, so the empty style is what leaves the
+    /// framework-name path measurable (spike/LabelInkProbe). Before the row this ink was
+    /// the framework's opaque <c>#FF6E6E73</c>; it is now the palette instance the
     /// row forwards, and the probe leg is what shows the value still arrives through a per-call lookup rather than a
     /// load-time substitution. A built control keeps what it resolved at build time, so the probe has to be installed
     /// before the element is built for the reading to mean anything.
@@ -736,11 +738,15 @@ public sealed class AstraFrameworkNameResolutionTests : IDisposable
 
     private static Color ColorOf(object? brush) => Assert.IsType<SolidColorBrush>(brush).Color;
 
-    /// <summary>The foreground a <see cref="Label"/> this library never restyles resolves to, built under whatever
-    /// theme variant is currently applied (a built-but-not-shown element keeps what it resolved at build time).</summary>
+    /// <summary>The foreground a native <see cref="Label"/> carrying an explicit empty <see cref="Style"/> resolves
+    /// to, built under whatever theme variant is currently applied (a built-but-not-shown element keeps what it
+    /// resolved at build time). The empty style is load-bearing: Astra ships an implicit Label row that supplies
+    /// primary ink, and a local <c>Style = null</c> does not suppress this runtime's implicit lookup - the element
+    /// still builds with that template and that ink (spike/LabelInkProbe). An explicit style with no setters does
+    /// suppress it, which leaves the framework's own TextSecondary resolution as the only source of foreground.</summary>
     private static Brush? InkedForeground()
     {
-        var label = new Label { Content = "Reading" };
+        var label = new Label { Content = "Reading", Style = new Style(typeof(Label)) };
         PixelHarness.Build(label, 200, 40);
         return label.Foreground;
     }
