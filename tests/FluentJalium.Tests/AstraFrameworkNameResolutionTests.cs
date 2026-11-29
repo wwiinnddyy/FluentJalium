@@ -750,4 +750,77 @@ public sealed class AstraFrameworkNameResolutionTests : IDisposable
         PixelHarness.Build(label, 200, 40);
         return label.Foreground;
     }
+
+    /// <summary>
+    /// Whether a native type can be re-templated at all, measured on the shipped authority instead of inherited
+    /// from the reference tree. ContentControl.cs:388 there flips a plain ContentControl to template management
+    /// when a template is assigned; 26.11.0 does not. Handing a template to ContentControl, GroupItem or
+    /// NavigationViewItemHeader leaves UsesDirectContent true and builds no named part - the single unnamed
+    /// TextBlock two of them show is the direct content element, not the template. Only a subclass that calls
+    /// UseTemplateContentManagement builds it, which is why FluentNavigationHeader exists and why a template row
+    /// on these natives would be a dead row (audits/navigation.md §13). The opted-in probe is the positive half:
+    /// without it, "no named part" could just mean the walk cannot find parts at all.
+    /// </summary>
+    [Fact]
+    public void A_content_control_without_the_opt_in_stores_a_template_it_never_builds()
+    {
+        _fixture.Run(() =>
+        {
+            static ControlTemplate Template(string targetType) => (ControlTemplate)XamlReader.Parse(
+                $"<ControlTemplate xmlns='http://schemas.jalium.ui/2024' TargetType='{targetType}'>" +
+                "<TextBlock Name='ProbePart' Text='{TemplateBinding Content}' /></ControlTemplate>");
+
+            var plain = new ContentDirectProbe { Content = "x", Template = Template("ContentControl") };
+            var group = new GroupDirectProbe { Content = "x", Template = Template("GroupItem") };
+            var header = new HeaderDirectProbe { Content = "x", Template = Template("NavigationViewItemHeader") };
+            var optedIn = new OptedInProbe { Content = "x", Template = Template("ContentControl") };
+
+            foreach (var control in new ContentControl[] { plain, group, header, optedIn })
+            {
+                PixelHarness.Build(control, 200, 60);
+                PixelHarness.Settle(4);
+                Assert.NotNull(control.Template);
+            }
+
+            Assert.True(plain.Direct);
+            Assert.True(group.Direct);
+            Assert.True(header.Direct);
+            Assert.False(optedIn.Direct);
+
+            Assert.Null(PixelHarness.Named(plain, "ProbePart"));
+            Assert.Null(PixelHarness.Named(group, "ProbePart"));
+            Assert.Null(PixelHarness.Named(header, "ProbePart"));
+            Assert.NotNull(PixelHarness.Named(optedIn, "ProbePart"));
+
+            // The child the first two do show is direct content: an unnamed TextBlock, not the template's part.
+            foreach (var control in new ContentControl[] { plain, group })
+            {
+                Assert.Equal(1, VisualTreeHelper.GetChildrenCount(control));
+                var child = Assert.IsType<TextBlock>(VisualTreeHelper.GetChild(control, 0));
+                Assert.Equal(string.Empty, child.Name);
+            }
+            Assert.Equal(0, VisualTreeHelper.GetChildrenCount(header));
+        });
+    }
+
+    private sealed class ContentDirectProbe : ContentControl
+    {
+        public bool Direct => UsesDirectContent;
+    }
+
+    private sealed class GroupDirectProbe : GroupItem
+    {
+        public bool Direct => UsesDirectContent;
+    }
+
+    private sealed class HeaderDirectProbe : NavigationViewItemHeader
+    {
+        public bool Direct => UsesDirectContent;
+    }
+
+    private sealed class OptedInProbe : ContentControl
+    {
+        public OptedInProbe() => UseTemplateContentManagement();
+        public bool Direct => UsesDirectContent;
+    }
 }

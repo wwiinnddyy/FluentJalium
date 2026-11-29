@@ -112,3 +112,37 @@ E 段仍把 Ribbon 全族列在“Jalium 独有、这份范围不覆盖”里，
 `audits/gap-inventory.md` §6。当前代码未动；R0 探针、R1 样式、R2 Gallery/本地化、R3 回归均未交付。
 WinUI pinned commit 无 Ribbon 声明，故本批不声称 WinUI Ribbon parity；菜单派生分支自绘 ghost、
 基类隐式样式继承、KeyTip/group reduction 缺席与 CLR 属性不可主题化均待探针。
+
+## H. 2026-11-29 实测：A 段「纯模板，可完全覆盖」对 ContentControl 派生原生类型是错的
+
+排 GroupItem 批时先量了一遍，读数推翻了 A 段那一列对这一类的判断，也更正了 F 段的一句话。
+
+**规则（26.11.0 实测）**：没有调过 `UseTemplateContentManagement()` 的 `ContentControl` 派生原生类型，
+**把模板存下来但从不构建**。三个类型同一份读数：
+
+| 类型 | 赋模板后 `Template` | `UsesDirectContent` | 视觉子元素 | 模板部件 `ProbePart` |
+|---|---|---|---|---|
+| `ContentControl` | 非 null | **True** | 1（**无名** TextBlock） | **找不到** |
+| `GroupItem` | 非 null | **True** | 1（**无名** TextBlock） | **找不到** |
+| `NavigationViewItemHeader` | 非 null | **True** | 0 | **找不到** |
+| 调过 opt-in 的子类（对照） | 非 null | **False** | 建出模板 | **找得到** |
+
+那 1 个子元素是**直接内容元素**（字符串内容包出来的无名 TextBlock），不是模板部件——
+所以「有子元素」不等于「模板建了」，只看子元素个数会把这条规则量反。
+
+**兄弟源码不是权威**：参考树 `ContentControl.cs:388` 有
+`if (!_hasExplicitContentManagement) SetContentManagement(useDirect: newTemplate == null);`，
+即赋模板会自动切到模板管理；**26.11.0 没有这个切换**（普通 ContentControl 赋模板后 `UsesDirectContent` 仍是 True）。
+按源码形状推断就会得出「GroupItem 可以直接上模板」的错误结论。
+
+**更正 F 段**：那里写「这把锁开了没有在属性面上永远没有读数，只能看像素」。
+现在有了：`ContentControl.UsesDirectContent` 是 **protected bool**，一个探针子类就能读回，
+不需要像素。`UseTemplateContentManagement()` 本身仍是 void、不可读回，但**它的效果可读**。
+
+**对排批的后果**：
+- A 段里 `ContentControl` / `GroupItem` / `HeaderedContentControl` / `UserControl` 这些 ContentControl 派生项，
+  「纯模板，可完全覆盖」**先量再信**；很可能只能发**只设属性**的行（与原生 header 同一处理）。
+- `GroupItem` 尤其麻烦：它由框架的分组容器生成，**自有类型顶替不了它**（不像 NavigationView 那样可以整个换成自有宿主）。
+  所以给它发模板行就是发死行，而发只设属性的行能不能推动直接内容元素的墨，要另量。
+- **永久测试**：`AstraFrameworkNameResolutionTests.A_content_control_without_the_opt_in_stores_a_template_it_never_builds`
+  （含 opt-in 子类那半对照，否则「找不到部件」可能只是走查找本身坏了）。

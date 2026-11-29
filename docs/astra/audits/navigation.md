@@ -292,6 +292,12 @@ SolidColorBrush(#E4000000)`）。每一腿都打印测试工程输出目录里 `
 原生 `NavigationViewItem` 在 ctor 里调了它（`NavigationViewItem.cs:210`），header/separator 没有。
 `IsEnabled` 置真再 `ApplyTemplate()` 也是 0 → 0，与禁用无关。
 
+**这条规则后来在 GroupItem 批里被量得更准，见 `adaptation/05-native-control-vacuum.md` §H**：
+普通 `ContentControl` 与 `GroupItem` 赋模板后同样不建部件，它们那 1 个视觉子元素是**无名的直接内容 TextBlock**，
+不是模板部件——所以「有子元素」不等于「模板建了」。`UsesDirectContent`（protected bool）可以用探针子类读回，
+赋模板后仍是 True；参考树 `ContentControl.cs:388` 那个「赋模板自动切换」在 26.11.0 上**不存在**。
+永久测试：`AstraFrameworkNameResolutionTests.A_content_control_without_the_opt_in_stores_a_template_it_never_builds`。
+
 所以 `FluentNavigationHeader` 是**为这一行调用存在的自有类型**，符合"只在证明了行为缺口时加自有控件"。
 原生 header 的 Astra 行因此**只发属性**（Foreground/IsEnabled/IsTabStop/MinHeight/HorizontalContentAlignment），
 模板挂在自有类型上——给原生行发模板就是发死行。

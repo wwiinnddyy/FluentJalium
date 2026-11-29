@@ -5809,3 +5809,31 @@ top mode、HC 实测、真实硬件输入、返回动画与字形墨像素（#50
 像素 **PASS 14 pages x 3 variants, 0 offender(s)**；调色板 Light/Dark 各 83 源色 / 101 解析刷、
 HighContrast 101 映射键，三者 `checked=True`；keys.md 1487 行、known-gaps.md 1148 行、
 control-vacuum 57 生成 / 28 手写，末行 `All Astra gates passed.`
+
+## 排 GroupItem 之前先量：真空清单那一列对 ContentControl 派生是错的（2026-11-29）
+
+`adaptation/05-native-control-vacuum.md` §H。本批**只落证据与一条永久测试，不发 GroupItem 样式**。
+
+量的结果：普通 `ContentControl`、`GroupItem`、`NavigationViewItemHeader` 赋模板后**都不建模板部件**，
+`UsesDirectContent` 仍是 True；前两者那 1 个视觉子元素是**无名的直接内容 TextBlock**，不是模板部件。
+只看子元素个数会把这条规则量反（「有 1 个子元素」看着像模板建了）。opt-in 子类那半对照建得出部件，
+所以「找不到部件」不是走查找本身坏了。
+
+**兄弟源码不是权威**：参考树 `ContentControl.cs:388` 有「赋模板自动切到模板管理」，26.11.0 没有。
+按源码形状推断就会得出「GroupItem 可以直接上模板」的错误结论——这正是 `AstraFrameworkNameResolutionTests`
+这个文件存在的理由，现在多了一条腿。
+
+**顺带更正 §F 的一句话**：那里写「这把锁开了没有在属性面上永远没有读数，只能看像素」。
+`UseTemplateContentManagement()` 本身仍是 void 不可读回，但**它的效果可读**——
+`UsesDirectContent` 是 protected bool，探针子类就能读。
+
+**为什么不发 GroupItem 样式**：它由框架的分组容器生成，自有类型顶替不了它
+（不像 NavigationView 可以整个换成自有宿主），发模板行就是发死行；只设属性的行能不能推动
+直接内容元素的墨要另量，本批不猜。A 段里 `ContentControl`/`HeaderedContentControl`/`UserControl`
+同理，排到时先量再信那一列。
+
+门禁读数（`tools/Test-AstraGates.ps1 -Configuration Release`，本批一次跑绿）：
+构建 **0 警告 0 错误**；套件 **2065 通过 / 0 失败 / 0 跳过**（8 m 57 s）；
+像素 **PASS 14 pages x 3 variants, 0 offender(s)**；调色板三变体 `checked=True`；
+keys.md 1487 行、known-gaps.md 1148 行、control-vacuum **57 生成 / 54 手写**（H 节进手注区），
+末行 `All Astra gates passed.`

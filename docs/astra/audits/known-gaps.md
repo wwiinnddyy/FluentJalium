@@ -704,23 +704,23 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/navigation.md:145` - 8. **20 条 `x:Double` 度量值是字面量**，不是可覆盖的行；换主题不能改它们，应用侧也覆盖不了。
 - `audits/navigation.md:223` - 写进 Known Gaps。
 - `audits/navigation.md:235` - 不需要"找到元素"，也就没有树可走。换完反而把原来只能写进 Known Gap 的那一条解决了——**子树落过之后才换上去的图标
-- `audits/navigation.md:349` - - Known Gap: top mode 的横向 header 边距与竖分隔线未构建，`TopNavigationViewItemSeparatorForeground` 等行仍保留不发布。
-- `audits/navigation.md:350` - - Known Gap: 设置项与返回按钮实例仍未组合进 `FluentNavigationView`。
-- `audits/navigation.md:351` - - Known Gap: 原生 `NavigationViewItemHeader` 的直接内容管理缺口只由自有子类绕过，上游类型本身仍不建模板；本层不改框架。
-- `audits/navigation.md:352` - - Known Gap: header/separator 这一族在 HighContrast 下的实测读数一次都没量，只靠别名向下指到已重映射的 token。
-- `audits/navigation.md:353` - - Known Gap: 字形墨像素受 #50 限制，header 文字与分隔线都只有几何/刷实例读数，没有字形像素证据。
-- `audits/navigation.md:354` - - Known Gap: 真实鼠标/触摸/笔/键盘未验；键盘遍历那条用的是合成路由事件。
-- `audits/navigation.md:399` - - Known Gap: 设置项的标签与 ToolTip 是英文字面量，未接宿主本地化。
-- `audits/navigation.md:400` - - Known Gap: 上游设置项在 top mode 下的位置与溢出行为未构建（top mode 本身没有）。
-- `audits/navigation.md:401` - - Known Gap: 设置项在 HighContrast 下的读数未量。
-- `audits/navigation.md:402` - - Known Gap: 真实鼠标/触摸/笔未验；点击走的是自动化 peer 的 Invoke，键盘走合成路由事件。
-- `audits/navigation.md:403` - - Known Gap: 字形墨像素受 #50 限制，Setting 图标只有码点与实测 ink 表读数，没有本批的像素证据。
-- `audits/navigation.md:443` - - Known Gap: `IsBackButtonVisible` 是 bool，上游三态 `Auto` 未提供（本控件没有导航返回栈）。
-- `audits/navigation.md:444` - - Known Gap: 字形是 `E72B` 的 `FontIcon` fallback；运行时没有 `AnimatedIcon`/`AnimatedBackVisualSource`，返回动画、RTL 镜像与 `AnimatedIcon.State` 均未声称。
-- `audits/navigation.md:445` - - Known Gap: 返回按钮在 HighContrast 下的读数未量。
-- `audits/navigation.md:446` - - Known Gap: 真实鼠标/触摸/笔未验；点击走自动化 peer 的 Invoke。
-- `audits/navigation.md:447` - - Known Gap: 字形墨像素受 #50 限制，`E72B` 只有码点与样式读数，没有本批的像素证据。
-- `audits/navigation.md:448` - - Known Gap: 返回按钮与 top mode 的组合位置未构建（top mode 本身没有）。
+- `audits/navigation.md:355` - - Known Gap: top mode 的横向 header 边距与竖分隔线未构建，`TopNavigationViewItemSeparatorForeground` 等行仍保留不发布。
+- `audits/navigation.md:356` - - Known Gap: 设置项与返回按钮实例仍未组合进 `FluentNavigationView`。
+- `audits/navigation.md:357` - - Known Gap: 原生 `NavigationViewItemHeader` 的直接内容管理缺口只由自有子类绕过，上游类型本身仍不建模板；本层不改框架。
+- `audits/navigation.md:358` - - Known Gap: header/separator 这一族在 HighContrast 下的实测读数一次都没量，只靠别名向下指到已重映射的 token。
+- `audits/navigation.md:359` - - Known Gap: 字形墨像素受 #50 限制，header 文字与分隔线都只有几何/刷实例读数，没有字形像素证据。
+- `audits/navigation.md:360` - - Known Gap: 真实鼠标/触摸/笔/键盘未验；键盘遍历那条用的是合成路由事件。
+- `audits/navigation.md:405` - - Known Gap: 设置项的标签与 ToolTip 是英文字面量，未接宿主本地化。
+- `audits/navigation.md:406` - - Known Gap: 上游设置项在 top mode 下的位置与溢出行为未构建（top mode 本身没有）。
+- `audits/navigation.md:407` - - Known Gap: 设置项在 HighContrast 下的读数未量。
+- `audits/navigation.md:408` - - Known Gap: 真实鼠标/触摸/笔未验；点击走的是自动化 peer 的 Invoke，键盘走合成路由事件。
+- `audits/navigation.md:409` - - Known Gap: 字形墨像素受 #50 限制，Setting 图标只有码点与实测 ink 表读数，没有本批的像素证据。
+- `audits/navigation.md:449` - - Known Gap: `IsBackButtonVisible` 是 bool，上游三态 `Auto` 未提供（本控件没有导航返回栈）。
+- `audits/navigation.md:450` - - Known Gap: 字形是 `E72B` 的 `FontIcon` fallback；运行时没有 `AnimatedIcon`/`AnimatedBackVisualSource`，返回动画、RTL 镜像与 `AnimatedIcon.State` 均未声称。
+- `audits/navigation.md:451` - - Known Gap: 返回按钮在 HighContrast 下的读数未量。
+- `audits/navigation.md:452` - - Known Gap: 真实鼠标/触摸/笔未验；点击走自动化 peer 的 Invoke。
+- `audits/navigation.md:453` - - Known Gap: 字形墨像素受 #50 限制，`E72B` 只有码点与样式读数，没有本批的像素证据。
+- `audits/navigation.md:454` - - Known Gap: 返回按钮与 top mode 的组合位置未构建（top mode 本身没有）。
 
 ## audits/numberbox.md - 19 lines
 
@@ -1468,4 +1468,4 @@ Categorised summaries live in `ROADMAP.md`.
 - `ROADMAP.md:5648` - （它的基类是 `RibbonMenuButton : Menu`）。按它实际有的表面样式化，组合框外观记 Known Gap。
 - `ROADMAP.md:5657` - **另外三条上游事实**（都进了 Known Gaps，没有绕）：`ContextualTabGroups` 在 26.11.0 不存在，只有
 
-<!-- canonical-lines=1148 sha256=66a832c15b806307e6bb1911be3d7448b3551a563a34469885186261fce4fecd -->
+<!-- canonical-lines=1148 sha256=f4ed27360fdebb6b65d1ddf918011ccd7e65180baea2f1bffc9ffe85dac114a2 -->
