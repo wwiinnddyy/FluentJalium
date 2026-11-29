@@ -48,7 +48,7 @@ namespace FluentJalium.Tests;
 [Collection(AstraThemeRuntimeCollection.Name)]
 public sealed class AstraForegroundAuditTests : IDisposable
 {
-    /// <summary>The ten keys the attribute shape names: nine measured on 2026-09-21, plus the person picture's badge ink.</summary>
+    /// <summary>The eleven keys the attribute shape names, including the GroupItem default header's primary ink.</summary>
     private static readonly string[] AttributeKeys =
     [
         "BreadcrumbBarNormalForegroundBrush",
@@ -61,6 +61,7 @@ public sealed class AstraForegroundAuditTests : IDisposable
         "TabViewItemIconForeground",
         "TeachingTipSubtitleForegroundBrush",
         "TeachingTipTitleForegroundBrush",
+        "TextFillColorPrimaryBrush",
     ];
 
     private readonly AstraThemeRuntimeFixture _fixture;

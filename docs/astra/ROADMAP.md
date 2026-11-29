@@ -5837,3 +5837,39 @@ control-vacuum 57 生成 / 28 手写，末行 `All Astra gates passed.`
 像素 **PASS 14 pages x 3 variants, 0 offender(s)**；调色板三变体 `checked=True`；
 keys.md 1487 行、known-gaps.md 1148 行、control-vacuum **57 生成 / 54 手写**（H 节进手注区），
 末行 `All Astra gates passed.`
+
+## GroupItem 字符串头部：用 ContentTemplate 补上属性路线走不通的那一格（2026-11-29）
+
+`audits/base-controls.md` §3.7 与 `adaptation/05-native-control-vacuum.md` §H。上一节只留下了模板死路证据，
+这一节把第二轮测量落成产品默认样式：`AstraGroupItemStyle` + 隐式 `GroupItem` 行只设属性与默认
+`ContentTemplate`，**不发 `ControlTemplate`**。模板内的 `TextBlock#GroupHeaderText` 直接消费
+`TextFillColorPrimaryBrush`、14 DIP 与 NoWrap，因此主题翻转能更新实际头部笔刷。
+
+**测量推翻了两个想当然**：父 `Foreground`/`FontSize`（包括直接写 `TextBlock` DP）不到达自动生成的文本，
+DataTemplate 里的 `TemplateBinding` 也不桥接父值；但 `FontWeight` 会继承。另一个运行时事实是隐式样式
+生效时 `GroupItem.Style` 回读 null，所以测试钉 `ContentTemplate` 与命名部件，不钉 `BasedOn` 身份。
+
+正向回归覆盖默认头部、`IsTabStop=False`、Light→Dark、本地 `ContentTemplate` 覆盖与 UIElement 直接内容；
+负向回归保留白色 14 号原生文本与 Bold 字重，防止把「所有文本属性都不到达」写进文档。对
+`GroupHeaderText` 测试做过删隐式样式行的 A/B： mutant 1/1 失败，按字节恢复后 1/1 通过。Gallery Surfaces
+页展示字符串与可视内容两路，Catalog 标 `native-adaptation`。
+
+**上游证据也钉准了**：pinned WinUI 的 `generic.xaml:11888-11927` 与 `generic_perf2026.xaml:11992-12031`
+确有 GroupItem 默认样式，不是“上游没有文件”。它设 `IsTabStop=False`，模板分别建 `HeaderContent` 与
+`ItemsControl`；本批落下不依赖模板的 `IsTabStop`，不搬这两行模板。ModernWpf 的 `PART_Header`/`ItemsPresenter`
+是另一份 WPF 参考形状。
+
+边界不放宽：managed ItemsControl 不生成 GroupItem 容器，没有 WinUI `HeaderContent`/`ItemsControl` 或
+ModernWpf `PART_Header`/`ItemsPresenter` 分组布局，不声称嵌套组、虚拟化、WinUI key-for-key、完整 High Contrast
+或真实硬件输入。字形墨仍受 #50 限制，本批证据是属性、视觉树与主题笔刷身份。
+
+**门禁记录**：第一次完整串行 Release 闸口为 **2070 总计 / 2068 通过 / 2 失败 / 0 跳过**，两条红分别是
+`A_content_control_without_the_opt_in_stores_a_template_it_never_builds` 与
+`The_attribute_shape_names_exactly_the_keys_the_layer_publishes`。前者给 GroupItem 探针显式空 Style，压住新默认
+`ContentTemplate` 后继续验原生 direct-content 模板死路；后者把 `TextFillColorPrimaryBrush` 登记进属性形状的精确
+键集合。修复后聚焦 **7/7**。第二次门禁为 **2070 总计 / 2069 通过 / 1 失败 / 0 跳过**（12 m 42 s），
+红在既有 `The_two_buttons_of_the_strip_paint_on_borders_and_not_on_their_presenters`：共享像素宿主恰好在真实
+鼠标下，pointer-over 画刷 `#0FFFFFFF` 被误当成 resting 的 `#00FFFFFF`。测试现显式钉 resting 与 pointer-over
+两组画刷，单条连续 **3/3**，没有改 TabView 产品样式。第三次完整门禁实际打印 **2070 总计 / 2070 通过 /
+0 失败 / 0 跳过**（8 m 47 s），构建 0 警告 0 错误；14 页 × 三主题像素门禁 **0 offender**、调色板
+`checked=True`、三份库存检查均通过，最后打印 `All Astra gates passed.`。门禁前后 13 个冻结文件校验和全部 `OK`。

@@ -927,6 +927,14 @@
       "gaps": [ "property-only: the native Page paints its own background and presents Content directly", "a second template surface is deliberately avoided because it would double-paint the background", "no WinUI key-for-key transcription or hardware-input evidence is claimed" ]
     },
     {
+      "markup": "GroupItem",
+      "source": "Styles/BaseControls.jalxaml",
+      "page": "surfaces",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/base-controls.md", "tests/FluentJalium.Tests/AstraBaseControlTests.cs", "tests/FluentJalium.Tests/AstraFrameworkNameResolutionTests.cs" ],
+      "gaps": [ "string Content gets a themed default ContentTemplate, named header and IsTabStop=False, but no ControlTemplate: 26.11.0 stores that template without building it", "the managed ItemsControl does not generate GroupItem containers, so the WinUI HeaderContent/ItemsControl layout, ModernWpf PART_Header/ItemsPresenter layout, nesting and virtualization are not ported", "parent Foreground and FontSize do not reach the framework-generated text and TemplateBinding does not bridge them from the DataTemplate; FontWeight does inherit, so the default header owns its ink and size", "local ContentTemplate overrides the default and UIElement content bypasses it; no WinUI key-for-key transcription, full High Contrast pass or hardware-input evidence is claimed" ]
+    },
+    {
       "markup": "ToolBar",
       "source": "Styles/BaseControls.jalxaml",
       "page": "status",

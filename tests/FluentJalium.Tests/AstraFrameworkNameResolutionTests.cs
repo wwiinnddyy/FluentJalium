@@ -755,11 +755,12 @@ public sealed class AstraFrameworkNameResolutionTests : IDisposable
     /// Whether a native type can be re-templated at all, measured on the shipped authority instead of inherited
     /// from the reference tree. ContentControl.cs:388 there flips a plain ContentControl to template management
     /// when a template is assigned; 26.11.0 does not. Handing a template to ContentControl, GroupItem or
-    /// NavigationViewItemHeader leaves UsesDirectContent true and builds no named part - the single unnamed
-    /// TextBlock two of them show is the direct content element, not the template. Only a subclass that calls
-    /// UseTemplateContentManagement builds it, which is why FluentNavigationHeader exists and why a template row
-    /// on these natives would be a dead row (audits/navigation.md §13). The opted-in probe is the positive half:
-    /// without it, "no named part" could just mean the walk cannot find parts at all.
+    /// NavigationViewItemHeader leaves UsesDirectContent true and builds no named template part. GroupItem's
+    /// explicit empty Style suppresses Astra's implicit ContentTemplate so the child remains the framework's
+    /// unnamed direct-content TextBlock. Only a subclass that calls UseTemplateContentManagement builds the
+    /// template, which is why FluentNavigationHeader exists and why a template row on these natives would be a
+    /// dead row (audits/navigation.md §13). The opted-in probe is the positive half: without it, "no named part"
+    /// could just mean the walk cannot find parts at all.
     /// </summary>
     [Fact]
     public void A_content_control_without_the_opt_in_stores_a_template_it_never_builds()
@@ -771,7 +772,12 @@ public sealed class AstraFrameworkNameResolutionTests : IDisposable
                 "<TextBlock Name='ProbePart' Text='{TemplateBinding Content}' /></ControlTemplate>");
 
             var plain = new ContentDirectProbe { Content = "x", Template = Template("ContentControl") };
-            var group = new GroupDirectProbe { Content = "x", Template = Template("GroupItem") };
+            var group = new GroupDirectProbe
+            {
+                Content = "x",
+                Style = new Style(typeof(GroupItem)),
+                Template = Template("GroupItem"),
+            };
             var header = new HeaderDirectProbe { Content = "x", Template = Template("NavigationViewItemHeader") };
             var optedIn = new OptedInProbe { Content = "x", Template = Template("ContentControl") };
 
@@ -800,6 +806,46 @@ public sealed class AstraFrameworkNameResolutionTests : IDisposable
                 Assert.Equal(string.Empty, child.Name);
             }
             Assert.Equal(0, VisualTreeHelper.GetChildrenCount(header));
+        });
+    }
+
+    [Fact]
+    public void GroupItem_foreground_and_font_size_on_the_parent_do_not_reach_its_generated_text()
+    {
+        _fixture.Run(() =>
+        {
+            var ink = new SolidColorBrush(Color.FromRgb(0x12, 0x34, 0x56));
+            var controlStyle = new Style(typeof(GroupItem));
+            controlStyle.Setters.Add(new Setter(Control.ForegroundProperty, ink));
+            controlStyle.Setters.Add(new Setter(Control.FontSizeProperty, 31d));
+            controlStyle.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Bold));
+            var textStyle = new Style(typeof(GroupItem));
+            textStyle.Setters.Add(new Setter(TextBlock.ForegroundProperty, ink));
+            textStyle.Setters.Add(new Setter(TextBlock.FontSizeProperty, 31d));
+            textStyle.Setters.Add(new Setter(TextBlock.FontWeightProperty, FontWeights.Bold));
+            var groups = new[]
+            {
+                new GroupItem { Content = "Control properties", Style = controlStyle },
+                new GroupItem { Content = "TextBlock properties", Style = textStyle },
+            };
+
+            foreach (var group in groups)
+            {
+                PixelHarness.Build(group, 240, 60);
+                Assert.Equal(1, VisualTreeHelper.GetChildrenCount(group));
+                var text = Assert.IsType<TextBlock>(VisualTreeHelper.GetChild(group, 0));
+                Assert.Multiple(
+                    () => Assert.Equal(string.Empty, text.Name),
+                    () => Assert.Equal(Color.FromRgb(0xFF, 0xFF, 0xFF), Assert.IsType<SolidColorBrush>(text.Foreground).Color),
+                    () => Assert.Equal(14d, text.FontSize),
+                    () => Assert.Equal(FontWeights.Bold, text.FontWeight));
+            }
+
+            Assert.Same(controlStyle, groups[0].Style);
+            Assert.Same(textStyle, groups[1].Style);
+            Assert.Same(ink, groups[0].Foreground);
+            Assert.Same(ink, groups[0].GetValue(TextBlock.ForegroundProperty));
+            Assert.Same(ink, groups[1].GetValue(TextBlock.ForegroundProperty));
         });
     }
 

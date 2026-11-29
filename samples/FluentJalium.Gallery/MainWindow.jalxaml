@@ -826,6 +826,18 @@
                   <TextBlock Text="The header uses display type; the options stay at body size." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
+              <TextBlock Text="Group item" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <GroupItem x:Name="SampleGroupItem" Content="Section header" />
+                  <GroupItem x:Name="SampleVisualGroupItem" Margin="0,8,0,0">
+                    <Border Width="180" Height="28" Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="4">
+                      <TextBlock Text="Visual content" Style="{StaticResource BodyTextBlockStyle}" Margin="8,4" />
+                    </Border>
+                  </GroupItem>
+                  <TextBlock Text="String content receives the default header template; visual content stays direct. This runtime does not generate GroupItem containers for grouped ItemsControl data." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
               <TextBlock Text="Grid splitter" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">

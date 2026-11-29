@@ -9,14 +9,14 @@
 | Jalium public 具体 `Control` 类型 | 163 |
 | ModernWpf 承诺覆盖的控件名（并集） | 84 |
 | 其中 Jalium 有同名原生类型（可走样式层） | 56 |
-| 其中我们已声明隐式样式 | 42 |
-| **其中真空，且无自有类型顶替** | **10** |
+| 其中我们已声明隐式样式 | 43 |
+| **其中真空，且无自有类型顶替** | **9** |
 | 其中真空但已有自有类型顶替 | 4 |
 | ModernWpf 得自己写类型、Jalium 也无同名原生类型 | 28 |
 | Jalium 独有、不在这份范围内（只标注，不还原） | 75 |
 | 我们已样式、但 ModernWpf 无同名文件（按别名/内联实现） | 32 |
 
-## A. 真空：范围内、Jalium 有原生类型、我们还没有样式（10）
+## A. 真空：范围内、Jalium 有原生类型、我们还没有样式（9）
 
 绘制方式列只说明**能不能**靠模板解决；排批顺序仍以"底座先于叶子"为准（见 ROADMAP D 节）。
 
@@ -28,7 +28,6 @@
 | 控件 | 绘制方式 | ModernWpf 放在哪一层 |
 |---|---|---|
 | ContentControl | 纯模板，可完全覆盖 | Styles |
-| GroupItem | 纯模板，可完全覆盖 | Styles |
 | HeaderedContentControl | 纯模板，可完全覆盖 | Styles |
 | ItemsControl | 自绘，模板只能改外围 | Styles |
 | NavigationWindow | 纯模板，可完全覆盖 | Styles |
@@ -38,9 +37,9 @@
 | UserControl | 纯模板，可完全覆盖 | Styles |
 | Window | 自绘，模板只能改外围 | Styles |
 
-## B. 已上隐式样式（42）
+## B. 已上隐式样式（43）
 
-'Button' 'Calendar' 'CheckBox' 'ColorPicker' 'ComboBox' 'CommandBar' 'ContentDialog' 'ContextMenu' 'DataGrid' 'DatePicker' 'Expander' 'Frame' 'GridSplitter' 'GroupBox' 'HyperlinkButton' 'Label' 'ListBox' 'ListBoxItem' 'ListView' 'ListViewItem' 'Menu' 'MenuBar' 'MenuItem' 'NumberBox' 'PasswordBox' 'ProgressBar' 'RadioButton' 'RepeatButton' 'RichTextBox' 'ScrollViewer' 'Separator' 'Slider' 'SplitButton' 'StatusBar' 'TabControl' 'TextBox' 'TimePicker' 'ToggleButton' 'ToolBar' 'ToolTip' 'TreeView' 'TreeViewItem'
+'Button' 'Calendar' 'CheckBox' 'ColorPicker' 'ComboBox' 'CommandBar' 'ContentDialog' 'ContextMenu' 'DataGrid' 'DatePicker' 'Expander' 'Frame' 'GridSplitter' 'GroupBox' 'GroupItem' 'HyperlinkButton' 'Label' 'ListBox' 'ListBoxItem' 'ListView' 'ListViewItem' 'Menu' 'MenuBar' 'MenuItem' 'NumberBox' 'PasswordBox' 'ProgressBar' 'RadioButton' 'RepeatButton' 'RichTextBox' 'ScrollViewer' 'Separator' 'Slider' 'SplitButton' 'StatusBar' 'TabControl' 'TextBox' 'TimePicker' 'ToggleButton' 'ToolBar' 'ToolTip' 'TreeView' 'TreeViewItem'
 
 ## C. 真空但已有自有类型顶替（4）
 
@@ -75,7 +74,7 @@
 
 'AppBarButton' 'AppBarSeparator' 'AppBarToggleButton' 'AutoCompleteBox' 'ComboBoxItem' 'DataGridCell' 'DataGridColumnHeader' 'DataGridRow' 'DataGridRowHeader' 'MenuBarItem' 'MenuFlyoutItem' 'MenuFlyoutSeparator' 'MenuFlyoutSubItem' 'NavigationViewItemHeader' 'NavigationViewItemSeparator' 'RibbonApplicationMenu' 'RibbonApplicationMenuItem' 'RibbonApplicationSplitMenuItem' 'RibbonButton' 'RibbonCheckBox' 'RibbonComboBox' 'RibbonMenuButton' 'RibbonMenuItem' 'RibbonSeparator' 'RibbonSplitButton' 'RibbonSplitMenuItem' 'RibbonTextBox' 'RibbonToggleButton' 'StatusBarItem' 'TabItem' 'ToggleMenuFlyoutItem' 'TreeDataGrid'
 
-<!-- generated-lines=57 sha256=379c048bac5893b70166d6234ab8285b8aac8b1c4d009722cc981dc46d69e6bc -->
+<!-- generated-lines=56 sha256=b5867aa9c7acd289e2557833f4681d0419123703012eac94f98300b07690d333 -->
 
 <!-- hand notes: 生成器（tools/Report-Control-Vacuum.ps1）原样保留这一行往下的一切内容 -->
 
@@ -139,10 +138,28 @@ WinUI pinned commit 无 Ribbon 声明，故本批不声称 WinUI Ribbon parity�
 现在有了：`ContentControl.UsesDirectContent` 是 **protected bool**，一个探针子类就能读回，
 不需要像素。`UseTemplateContentManagement()` 本身仍是 void、不可读回，但**它的效果可读**。
 
+**GroupItem 的第二轮读数：属性路线不完整，ContentTemplate 路线可用。**
+
+| 路线 | 字符串头部读数 | 结论 |
+|---|---|---|
+| 父 `Control.Foreground` / `FontSize` | 白 `#FFFFFFFF` / 14 | 不到达 |
+| 父对象直接写 `TextBlock.Foreground` / `FontSize` DP | 白 `#FFFFFFFF` / 14 | 仍不到达 |
+| 父 `Control.FontWeight` 或 `TextBlock.FontWeight` | Bold | **会继承** |
+| DataTemplate 内 `TemplateBinding Foreground/FontSize` | secondary 墨 / 14 | 不桥接父值 |
+| Style 默认 `ContentTemplate` | 模板内的主题主墨 / 14 / NoWrap | **可用**；Light→Dark 跟随主题翻转 |
+| 本地 `ContentTemplate` | 调用方模板替换默认头部 | 覆盖权保留 |
+| UIElement `Content` | 原视觉元素直接成为子元素 | 绕过字符串模板 |
+
+隐式样式生效时 `GroupItem.Style` 仍回读 null，但 `ContentTemplate` 非 null 且命名头部已建出；判据取实际模板值与视觉树，
+不取 `Style`/`BasedOn` 身份。永久正向测试在 `AstraBaseControlTests`，负向属性路线在
+`AstraFrameworkNameResolutionTests.GroupItem_foreground_and_font_size_on_the_parent_do_not_reach_its_generated_text`。
+
 **对排批的后果**：
-- A 段里 `ContentControl` / `GroupItem` / `HeaderedContentControl` / `UserControl` 这些 ContentControl 派生项，
-  「纯模板，可完全覆盖」**先量再信**；很可能只能发**只设属性**的行（与原生 header 同一处理）。
-- `GroupItem` 尤其麻烦：它由框架的分组容器生成，**自有类型顶替不了它**（不像 NavigationView 那样可以整个换成自有宿主）。
-  所以给它发模板行就是发死行，而发只设属性的行能不能推动直接内容元素的墨，要另量。
+- A 段里 `ContentControl` / `HeaderedContentControl` / `UserControl` 这些 ContentControl 派生项，
+  「纯模板，可完全覆盖」**先量再信**；不能按 WPF 模板形状直接搬。
+- `GroupItem` 由框架的分组容器生成，**自有类型顶替不了它**，且 managed ItemsControl 当前不生成这种容器。
+  pinned WinUI 的 `generic.xaml:11888-11927` 与 `generic_perf2026.xaml:11992-12031` 确有默认样式：
+  `IsTabStop=False` + `HeaderContent`/`ItemsControl` 两行模板。本批因此只落下不依赖模板的 `IsTabStop` 与
+  字符串头部默认 `ContentTemplate`，不发死 `ControlTemplate`；不声称完整 grouped presentation。
 - **永久测试**：`AstraFrameworkNameResolutionTests.A_content_control_without_the_opt_in_stores_a_template_it_never_builds`
   （含 opt-in 子类那半对照，否则「找不到部件」可能只是走查找本身坏了）。

@@ -104,14 +104,14 @@ Categorised summaries live in `ROADMAP.md`.
 
 ### 7. Known Gaps / 不声称
 
-- `audits/base-controls.md:158` - 1. 不声称完整 WinUI parity：pinned WinUI 没有 Label、ToolBar、StatusBar、TabControl 控件声明或模板。
-- `audits/base-controls.md:159` - 2. 不声称 Frame/Page 已移植 WinUI 导航 UI；Frame 只保留 Jalium direct content，Page 只接属性。
-- `audits/base-controls.md:160` - 3. Label 不声称 AccessKeyManager 注册或真实 Alt+键输入完整；pointer focus 不等于键盘通路。
-- `audits/base-controls.md:161` - 4. ToolBar 不声称通用模板、overflow popup 像素或 WinUI toolbar 几何。
-- `audits/base-controls.md:162` - 5. StatusBarItem 不声称普通 style foreground 压过原生 `TextSecondary` resolver，也不声称自定义 item template。
-- `audits/base-controls.md:163` - 6. TabControl retemplating 无效；不声称 swipe、drag/reorder、close button 或 WinUI TabControl 几何。
-- `audits/base-controls.md:164` - 7. HeaderedContentControl、GroupItem、Hyperlink、WrapPanel 与 CommandBarFlyout 的 no-op/substitution 决定不等于视觉或 API parity。
-- `audits/base-controls.md:165` - 8. 不声称高对比逐键一致、触控完整、真实硬件输入或 Gallery 卡片已完成屏幕像素验收。
+- `audits/base-controls.md:170` - 1. 不声称完整 WinUI parity：pinned WinUI 没有 Label、ToolBar、StatusBar、TabControl 控件声明或模板。
+- `audits/base-controls.md:171` - 2. 不声称 Frame/Page 已移植 WinUI 导航 UI；Frame 只保留 Jalium direct content，Page 只接属性。
+- `audits/base-controls.md:172` - 3. Label 不声称 AccessKeyManager 注册或真实 Alt+键输入完整；pointer focus 不等于键盘通路。
+- `audits/base-controls.md:173` - 4. ToolBar 不声称通用模板、overflow popup 像素或 WinUI toolbar 几何。
+- `audits/base-controls.md:174` - 5. StatusBarItem 不声称普通 style foreground 压过原生 `TextSecondary` resolver，也不声称自定义 item template。
+- `audits/base-controls.md:175` - 6. TabControl retemplating 无效；不声称 swipe、drag/reorder、close button 或 WinUI TabControl 几何。
+- `audits/base-controls.md:176` - 7. GroupItem 只适配字符串头部与 `IsTabStop=False`：没有 ControlTemplate、GroupItem 容器生成、WinUI `HeaderContent`/`ItemsControl` 或 ModernWpf `PART_Header`/`ItemsPresenter` 分组布局、嵌套组或虚拟化；父前景/字号不到达自动文本。HeaderedContentCon...
+- `audits/base-controls.md:177` - 8. 不声称高对比逐键一致、触控完整、真实硬件输入或 Gallery 卡片已完成屏幕像素验收。
 
 ## audits/breadcrumb-bar.md - 17 lines
 
@@ -1468,4 +1468,4 @@ Categorised summaries live in `ROADMAP.md`.
 - `ROADMAP.md:5648` - （它的基类是 `RibbonMenuButton : Menu`）。按它实际有的表面样式化，组合框外观记 Known Gap。
 - `ROADMAP.md:5657` - **另外三条上游事实**（都进了 Known Gaps，没有绕）：`ContextualTabGroups` 在 26.11.0 不存在，只有
 
-<!-- canonical-lines=1148 sha256=f4ed27360fdebb6b65d1ddf918011ccd7e65180baea2f1bffc9ffe85dac114a2 -->
+<!-- canonical-lines=1148 sha256=7a5cec8d39707ef998ed31b3fe261830292f537cf5561ce339f616c3e5a6b6b9 -->

@@ -392,6 +392,11 @@ internal static class GalleryText
         Add("Grid splitter", "网格分隔条");
         Add("Details", "详细信息");
         Add("Drag the divider, or focus it and use the arrow keys.", "拖动分隔条，或聚焦后使用方向键。");
+        Add("Group item", "分组项");
+        Add("Section header", "章节标题");
+        Add("Visual content", "可视内容");
+        Add("String content receives the default header template; visual content stays direct. This runtime does not generate GroupItem containers for grouped ItemsControl data.",
+            "字符串内容使用默认头部模板；可视内容保持直接呈现。本运行时不会为分组的 ItemsControl 数据生成 GroupItem 容器。");
         Add("Native base controls", "原生基础控件");
         Add("Label, Frame and Page use the implicit styles.", "Label、Frame 和 Page 使用隐式样式。");
         Add("Frame content", "帧内容");

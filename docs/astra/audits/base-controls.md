@@ -1,18 +1,18 @@
-# Base Controls 审计（2026-11-25）
+# Base Controls 审计（2026-11-25；GroupItem 增补 2026-11-29）
 
 ## 0. 权威与结论
 
-- 运行时权威：NuGet Jalium.UI **26.11.0**，对应 sibling source commit `c14d1a8f42ce1355ab37c60333c3729a6b9c72ab`。
+- 运行时权威：NuGet Jalium.UI **26.11.0**。sibling source 只作参考且可能更新；本文件 blob 是源码证据快照，不是 NuGet 包来源声明。
 - WinUI 参考：`../microsoft-ui-xaml` @ `19e3bdc3ccf3361393d623d3a5d2667cb8f33229`，只读。
 - 适配方法参考：`../ModernWpf` @ `23555a6c00623b2f80e67f20d7f1df49a1d28ad8`，只读。
-- 结论：`ContentControl` 与 `ItemsControl` 保持 keyed opt-in；八个叶族采用隐式样式。只有 `Label` 使用原生要求的 `LabelBorder` 模板，`Frame`、`Page`、`ToolBar`、`StatusBar`、`StatusBarItem`、`TabControl`、`TabItem` 均保持 property-only。
+- 结论：`ContentControl` 与 `ItemsControl` 保持 keyed opt-in；九个叶族采用隐式样式。`Label` 使用原生要求的 `LabelBorder` 模板；`GroupItem` 使用默认 `ContentTemplate` 适配字符串头部；`Frame`、`Page`、`ToolBar`、`StatusBar`、`StatusBarItem`、`TabControl`、`TabItem` 保持 property-only。
 - Catalog 将本批标为 `native-adaptation`：它证明本宿主的属性或部件读取路径，不表示 WinUI API、模板或几何的逐键转录。
 
 ## 1. 上游文件证据
 
 ### 1.1 Jalium 原生权威
 
-以下路径均相对于 `Jalium.UI`，blob 取自 pinned commit `c14d1a8`。
+以下路径均相对于 `Jalium.UI`，blob 取自源码证据快照 `c14d1a8`；运行时行为仍以 NuGet 26.11.0 实测为准。
 
 | 文件 | blob(8) | 本批用途 |
 |---|---|---|
@@ -50,6 +50,8 @@ Frame 的唯一可引用模板位于：
 
 两个 Frame 模板都只是绑定内容、背景、边框、padding、对齐与内容模板的 `ContentPresenter`。Jalium Frame 在 direct-content 模式下不消费该模板，因此本批不安装它。
 
+GroupItem 的默认样式也在同一对字典中：`generic.xaml:11888-11927` 与 `generic_perf2026.xaml:11992-12031`。两者均设 `IsTabStop=False`，模板用两行 `Grid` 分开 `ContentControl#HeaderContent`（绑定 `Content`/`ContentTemplate`/`ContentTemplateSelector` 与 padding）和 `ItemsControl#ItemsControl`（绑定 `GroupItems`，带 tab navigation 与 item transitions）。这不是“WinUI 没有 GroupItem 样式”；不搬模板的原因是 Jalium 的 direct-content 与容器生成实测，不是上游缺席。`IsTabStop=False` 不依赖模板，本批按上游契约落下。
+
 ### 1.3 ModernWpf 适配参考
 
 | 文件 | blob(8) | 采用方式 |
@@ -62,6 +64,7 @@ Frame 的唯一可引用模板位于：
 | `ModernWpf/Styles/ToolBar.xaml` | `44715feb` | 对照 WPF toolbar 结构；不套用到原生 overflow panel |
 | `ModernWpf/Styles/StatusBar.xaml` | `e92af9bc` | 对照 WPF status 家族；不绕过原生水平面板 |
 | `ModernWpf/Styles/TabControl.xaml` | `62103750` | 只作方法参考；Jalium 的 retemplating 实测无效 |
+| `ModernWpf/Styles/GroupItem.xaml` | `6fbf385b` | 记录 WPF 的 `PART_Header`/`ItemsPresenter` 形状；Jalium 不构建该 ControlTemplate，且不生成 GroupItem 容器，故不搬用 |
 
 ## 2. 基类边界
 
@@ -129,10 +132,18 @@ TabItem 构造器调用 `UseTemplateContentManagement()`，没有 visual childre
 
 决定：两者均 keyed + implicit property-only，不设模板。状态面与 indicator 使用 Astra 语义 token；不把资源解析顺序说成 WinUI visual-state storyboard。
 
+### 3.7 GroupItem
+
+`GroupItem : ContentControl`，没有自己的 DP。它与普通 ContentControl 一样保留 direct-content 模式：赋 `ControlTemplate` 只存值，不构建模板；managed ItemsControl 当前也不生成 GroupItem 容器。因此 ModernWpf 的 `PART_Header` + `ItemsPresenter` 模板既不会被构建，也没有分组容器入口。
+
+属性路线实测不完整：父 `Foreground`/`FontSize`（包括直接写 `TextBlock` DP）不到达字符串生成的 TextBlock，DataTemplate 内 `TemplateBinding` 也不桥接父值；`FontWeight` 会继承。隐式样式生效时 `Style` 属性仍回读 null，不能据此判定样式未生效。
+
+决定：发布 keyed `AstraGroupItemStyle` 与隐式行，设前景、14 DIP 字号、`IsTabStop=False` 和默认 `ContentTemplate`，不设 `Template`。默认模板创建 `TextBlock#GroupHeaderText`，直接消费 `TextFillColorPrimaryBrush`、14 DIP 与 NoWrap；主题资源在模板内可随 Light/Dark 更新。本地 `ContentTemplate` 优先，UIElement 内容绕过字符串模板。WinUI 的 `HeaderContent`/`ItemsControl` 两行模板与 ModernWpf 的 `PART_Header`/`ItemsPresenter` 形状都不声称已移植。
+
 ## 4. 明确不重模板或不新增类型
 
 - `HeaderedContentControl`：Header 只进入 logical tree，direct-content 模式会阻止普通 Header+Content 模板。隐式样式会波及 FluentTabViewItem、GroupBox 与 Expander，本批不动。
-- `GroupItem`：没有自己的 DP；managed ItemsControl 不生成 GroupItem 容器。只记录 grouped presentation 缺口，不发布无效基础样式。
+- `GroupItem`：不安装已实测不构建的 `ControlTemplate`，也不新增顶替类型；只适配字符串头部，完整 grouped presentation 仍是缺口。
 - `Hyperlink`：是 Span，不是 Control；构造器设置本地 foreground，且没有背景/边框/模板/容器。只保留行为，不发布样式。
 - `WrapPanel`：没有模板或容器；继承 Panel 的背景/CSS 边框绘制。它可能是 items host，本批不隐式改背景，只验证 orientation、固定 item size、spacing 与 reflow。
 - `CommandBarFlyout`：没有 `Style` / `ControlTemplate`；`CreatePresenter()` 创建原生 CommandBar。继续复用 `Styles/AppBar.jalxaml`，不新增第二套 popup/menu/scroll 机制。
@@ -141,16 +152,17 @@ TabItem 构造器调用 `UseTemplateContentManagement()`，没有 visual childre
 
 - 新产品：`src/FluentJalium/Styles/BaseControls.jalxaml`。
 - 加载位置：`src/FluentJalium/Themes/Manifest.txt`，紧跟 `Styles/Common.jalxaml`。
-- 隐式 TargetType：Label、Frame、Page、ToolBar、StatusBar、StatusBarItem、TabControl、TabItem。
+- 隐式 TargetType：Label、Frame、Page、ToolBar、StatusBar、StatusBarItem、TabControl、TabItem、GroupItem。
 - keyed-only：ContentControl、ItemsControl。
 - 不发布 `FocusVisualMargin`、`UseSystemFocusVisuals` 或无法 round-trip 的 `x:Double` 资源。
-- Gallery 增加 Navigation、Surfaces、Status 三处原生示例，并使用现有统一本地化遍历。
+- Gallery 增加 Navigation、Surfaces、Status 三处原生示例；Surfaces 的 GroupItem 同时展示字符串头部与直接视觉内容，并使用现有统一本地化遍历。
 
 ## 6. 四类证据（分开记）
 
-- **编译**：产品、Localization、Gallery、Launcher 与 tests 的聚焦 Debug 构建已执行。基础控件、Gallery Catalog 与 LocalizationCoverage 组合 **28/28 通过、0 skip**；加入 SelectorBar、AppBar、Menu、Picker、Calendar、RichTextBox 与 AutoSuggestBox 的跨族回归 **506/506 通过、0 skip**。完整串行 Release 闸口尚未运行，不补写完整闸口结论。
-- **行为 / 读回**：覆盖 keyed content/items 基类边界、template selector、ItemsPanel、ItemContainerStyle、Label 部件/透明面/pointer focus、Frame 导航内容、Page 单层背景、ToolBar overflow 属性、StatusBar 水平条目/顶边/条目 padding、Tab 选择/indicator、未重模板类型、WrapPanel reflow、CommandBarFlyout 开闭，以及 Gallery 中英往返。
-- **像素**：Page 原生背景无第二层模板面；ToolBar 背景 token 到达原生表面；StatusBar 背景与顶部规则到达像素；Tab selected surface 与 indicator 到达像素。离屏字形墨不构成证据。
+- **编译**：产品、Localization、Gallery、Launcher 与 tests 的聚焦 Debug 构建已执行。基础控件、Gallery Catalog 与 LocalizationCoverage 组合 **28/28 通过、0 skip**；加入 SelectorBar、AppBar、Menu、Picker、Calendar、RichTextBox 与 AutoSuggestBox 的跨族回归 **506/506 通过、0 skip**。GroupItem 增补后的同口径组合 **33/33 通过、0 skip**（12.1510 s）。完整串行 Release 闸口前两次未通过，构建都是 0 警告 0 错误：第一次 **2070 总计 / 2068 通过 / 2 失败 / 0 跳过**，红在 GroupItem 直接内容探针被新默认头部模板干扰、以及前景属性键精确集合未登记新键；修复后聚焦 **7/7**。第二次 **2070 总计 / 2069 通过 / 1 失败 / 0 跳过**（12 m 42 s），红在既有 TabView 按钮测试把真实鼠标下的 pointer-over 画刷误当 resting；该测试已改为显式钉两态，单条连续 **3/3**，产品 TabView 样式未改。第三次完整门禁实际打印 **2070 总计 / 2070 通过 / 0 失败 / 0 跳过**（8 m 47 s），构建 0 警告 0 错误；后续 14 页 × Light/Dark/High Contrast 像素门禁为 **0 offender**，调色板 `checked=True`，三份库存检查通过，最后打印 `All Astra gates passed.`。门禁前后 13 个冻结文件的 SHA-256 全部 `OK`。
+- **行为 / 读回**：覆盖 keyed content/items 基类边界、template selector、ItemsPanel、ItemContainerStyle、Label 部件/透明面/pointer focus、Frame 导航内容、Page 单层背景、ToolBar overflow 属性、StatusBar 水平条目/顶边/条目 padding、Tab 选择/indicator、未重模板类型、WrapPanel reflow、CommandBarFlyout 开闭，以及 Gallery 中英往返。GroupItem 另覆盖默认字符串头部、`IsTabStop=False`、主题翻转、本地模板覆盖、UIElement 直呈，以及父前景/字号不到达而字重到达的负向事实。默认头部测试做过删隐式样式行的 A/B：1/1 失败，按字节恢复后 1/1 通过，因此它不是一条删了产品样式仍能绿的假断言。
+- **像素**：Page 原生背景无第二层模板面；ToolBar 背景 token 到达原生表面；StatusBar 背景与顶部规则到达像素；Tab selected surface 与 indicator 到达像素。GroupItem 只验证属性、视觉树与笔刷身份，离屏字形墨不构成证据。
+- **宿主冒烟**：`tools/Test-AstraGallerySmoke.ps1 -Page surfaces` 实测标题 `FluentJalium Gallery`，**10.2 秒**内关闭，退出码 0，无残留 Gallery 进程；只证明页面可构造与窗口关闭，不等于 GroupItem 已完成屏幕像素验收。
 - **硬件输入**：**0 条**。Label pointer 行为来自 synthetic routed mouse；没有真实鼠标、触摸、pen、键盘、IME 或混合 DPI 证据。
 
 ## 7. Known Gaps / 不声称
@@ -161,5 +173,5 @@ TabItem 构造器调用 `UseTemplateContentManagement()`，没有 visual childre
 4. ToolBar 不声称通用模板、overflow popup 像素或 WinUI toolbar 几何。
 5. StatusBarItem 不声称普通 style foreground 压过原生 `TextSecondary` resolver，也不声称自定义 item template。
 6. TabControl retemplating 无效；不声称 swipe、drag/reorder、close button 或 WinUI TabControl 几何。
-7. HeaderedContentControl、GroupItem、Hyperlink、WrapPanel 与 CommandBarFlyout 的 no-op/substitution 决定不等于视觉或 API parity。
+7. GroupItem 只适配字符串头部与 `IsTabStop=False`：没有 ControlTemplate、GroupItem 容器生成、WinUI `HeaderContent`/`ItemsControl` 或 ModernWpf `PART_Header`/`ItemsPresenter` 分组布局、嵌套组或虚拟化；父前景/字号不到达自动文本。HeaderedContentControl、Hyperlink、WrapPanel 与 CommandBarFlyout 的 no-op/substitution 决定同样不等于视觉或 API parity。
 8. 不声称高对比逐键一致、触控完整、真实硬件输入或 Gallery 卡片已完成屏幕像素验收。

@@ -1,3 +1,4 @@
+using System.Reflection;
 using FluentJalium.Controls;
 using FluentJalium.Themes;
 using FluentJalium.Tests.Pixel;
@@ -310,12 +311,28 @@ public sealed class AstraTabViewTests : IDisposable
             var tab = Tab(view, 0);
             var close = (Button)Part(tab, "CloseButton");
             var addPaint = (Button)Part(view, "AddButton");
+            var closeRoot = Assert.IsType<Border>(Part(close, "ContentRoot"));
+            var addRoot = Assert.IsType<Border>(Part(addPaint, "ContentRoot"));
+
+            // The shared host can sit under the real cursor; pin both states instead of inheriting desktop hover.
+            SetMouseOver(close, false);
+            SetMouseOver(addPaint, false);
             Assert.Multiple(
-                () => Assert.IsType<Border>(Part(close, "ContentRoot")),
-                () => Assert.Same(Resource("TabViewItemHeaderCloseButtonBackground"), ((Border)Part(close, "ContentRoot")).Background),
-                () => Assert.Same(Resource("TabViewButtonBackground"), ((Border)Part(addPaint, "ContentRoot")).Background),
+                () => Assert.False(close.IsMouseOver),
+                () => Assert.False(addPaint.IsMouseOver),
+                () => Assert.Same(Resource("TabViewItemHeaderCloseButtonBackground"), closeRoot.Background),
+                () => Assert.Same(Resource("TabViewButtonBackground"), addRoot.Background),
                 () => Assert.Same(Resource("TabViewItemHeaderCloseButtonForeground"), close.Foreground),
-                () => Assert.Equal(new CornerRadius(4, 4, 4, 4), ((Border)Part(close, "ContentRoot")).CornerRadius));
+                () => Assert.Equal(new CornerRadius(4, 4, 4, 4), closeRoot.CornerRadius));
+
+            SetMouseOver(close, true);
+            SetMouseOver(addPaint, true);
+            Assert.Multiple(
+                () => Assert.True(close.IsMouseOver),
+                () => Assert.True(addPaint.IsMouseOver),
+                () => Assert.Same(Resource("TabViewItemHeaderCloseButtonBackgroundPointerOver"), closeRoot.Background),
+                () => Assert.Same(Resource("TabViewButtonBackgroundPointerOver"), addRoot.Background),
+                () => Assert.Same(Resource("TabViewItemHeaderCloseButtonForegroundPointerOver"), close.Foreground));
         });
     }
 
@@ -520,6 +537,13 @@ public sealed class AstraTabViewTests : IDisposable
     }
 
     private static void Invoke(Button button) => ((IInvokeProvider)new ButtonAutomationPeer(button)).Invoke();
+
+    private static void SetMouseOver(UIElement element, bool value)
+    {
+        var setter = typeof(UIElement).GetMethod("SetIsMouseOver", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("The native mouse-over tracker is unavailable.");
+        setter.Invoke(element, [value]);
+    }
 }
 
 /// <summary>A command with no body, for the + button's wiring.</summary>

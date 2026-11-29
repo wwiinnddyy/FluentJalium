@@ -50,6 +50,7 @@ public sealed class AstraBaseControlTests
                 () => Assert.Null(items.Style),
                 () => Assert.Null(items.Template),
                 () => Assert.NotNull(FluentThemeManager.GetStyle("AstraContentControlStyle")),
+                () => Assert.NotNull(FluentThemeManager.GetStyle("AstraGroupItemStyle")),
                 () => Assert.NotNull(FluentThemeManager.GetStyle("AstraItemsControlStyle")),
                 () => Assert.NotNull(FluentThemeManager.GetStyle("AstraLabelStyle")),
                 () => Assert.NotNull(FluentThemeManager.GetStyle("AstraFrameStyle")),
@@ -136,6 +137,88 @@ public sealed class AstraBaseControlTests
                 Assert.Equal(new Thickness(3), container.Margin);
                 Assert.Equal(18d, Assert.IsType<TextBlock>(PixelHarness.Descendant<TextBlock>(container)).FontSize);
             });
+        });
+    }
+
+    [Fact]
+    public void GroupItem_implicit_style_builds_a_themed_header_without_a_control_template()
+    {
+        _fixture.Run(() =>
+        {
+            var group = new GroupItem { Content = "Section" };
+            PixelHarness.Build(group, 240, 40);
+
+            var header = Assert.IsType<TextBlock>(PixelHarness.Named(group, "GroupHeaderText"));
+            Assert.Multiple(
+                () => Assert.Null(group.Template),
+                () => Assert.NotNull(group.ContentTemplate),
+                () => Assert.False(group.IsTabStop),
+                () => Assert.Equal("Section", header.Text),
+                () => Assert.Same(Resource("TextFillColorPrimaryBrush"), header.Foreground),
+                () => Assert.Equal(14d, header.FontSize),
+                () => Assert.Equal(TextWrapping.NoWrap, header.TextWrapping));
+        });
+    }
+
+    [Fact]
+    public void GroupItem_default_header_follows_the_theme_flip()
+    {
+        _fixture.Run(() =>
+        {
+            var group = new GroupItem { Content = "Section" };
+            PixelHarness.Build(group, 240, 40);
+            var header = Assert.IsType<TextBlock>(PixelHarness.Named(group, "GroupHeaderText"));
+            var light = ColorOf(header.Foreground);
+
+            FluentThemeManager.ApplyTheme(FluentThemeVariant.Dark);
+            try
+            {
+                PixelHarness.Build(group, 240, 40);
+                var dark = ColorOf(header.Foreground);
+                Assert.Multiple(
+                    () => Assert.NotEqual(light, dark),
+                    () => Assert.Equal(ColorOf(Resource("TextFillColorPrimaryBrush")), dark));
+            }
+            finally
+            {
+                FluentThemeManager.ApplyTheme(FluentThemeVariant.Light);
+            }
+        });
+    }
+
+    [Fact]
+    public void GroupItem_local_content_template_replaces_the_default_header()
+    {
+        _fixture.Run(() =>
+        {
+            var group = new GroupItem
+            {
+                Content = "Section",
+                ContentTemplate = Template("<TextBlock Name='CustomGroupText' Text='{Binding}' FontSize='23' Foreground='#FF123456' />"),
+            };
+            PixelHarness.Build(group, 240, 40);
+
+            var header = Assert.IsType<TextBlock>(PixelHarness.Named(group, "CustomGroupText"));
+            Assert.Multiple(
+                () => Assert.Null(PixelHarness.Named(group, "GroupHeaderText")),
+                () => Assert.Equal("Section", header.Text),
+                () => Assert.Equal(23d, header.FontSize),
+                () => Assert.Equal(SurfaceSentinel, ColorOf(header.Foreground)));
+        });
+    }
+
+    [Fact]
+    public void GroupItem_visual_content_bypasses_the_default_string_template()
+    {
+        _fixture.Run(() =>
+        {
+            var content = new Border { Name = "VisualGroupContent", Width = 80, Height = 20 };
+            var group = new GroupItem { Content = content };
+            PixelHarness.Build(group, 240, 40);
+
+            Assert.Multiple(
+                () => Assert.Same(content, VisualTreeHelper.GetChild(group, 0)),
+                () => Assert.Null(PixelHarness.Named(group, "GroupHeaderText")));
         });
     }
 
@@ -345,12 +428,11 @@ public sealed class AstraBaseControlTests
     }
 
     [Fact]
-    public void HeaderedContentControl_GroupItem_Hyperlink_and_WrapPanel_are_not_implicitly_retemplated()
+    public void HeaderedContentControl_Hyperlink_and_WrapPanel_are_not_implicitly_retemplated()
     {
         _fixture.Run(() =>
         {
             var headered = new HeaderedContentControl { Header = "header", Content = "content" };
-            var group = new GroupItem();
             var hyperlink = new Hyperlink(new Run("link"));
             var wrap = new WrapPanel();
             PixelHarness.Build(headered, 160, 40);
@@ -359,7 +441,6 @@ public sealed class AstraBaseControlTests
             Assert.Multiple(
                 () => Assert.Null(headered.Style),
                 () => Assert.Null(headered.Template),
-                () => Assert.Null(group.Style),
                 () => Assert.Null(wrap.Style),
                 () => Assert.Equal("link", hyperlink.Inlines.OfType<Run>().Single().Text));
         });
@@ -436,9 +517,15 @@ public sealed class AstraBaseControlTests
                 var label = GalleryControl<Label>(window, "SampleBaseLabel");
                 var frame = GalleryControl<Frame>(window, "SampleFrame");
                 var page = GalleryControl<Page>(window, "SamplePage");
+                var group = GalleryControl<GroupItem>(window, "SampleGroupItem");
+                var visualGroup = GalleryControl<GroupItem>(window, "SampleVisualGroupItem");
                 var toolbar = GalleryControl<ToolBar>(window, "SampleToolBar");
                 var status = GalleryControl<StatusBar>(window, "SampleStatusBar");
                 var tabs = GalleryControl<TabControl>(window, "SampleTabControl");
+                PixelHarness.Build(group, 240, 40);
+                PixelHarness.Build(visualGroup, 240, 60);
+                var groupHeader = Assert.IsType<TextBlock>(PixelHarness.Named(group, "GroupHeaderText"));
+                var visualContent = Assert.IsType<Border>(visualGroup.Content);
 
                 Assert.Multiple(
                     () => Assert.Equal("Display name", label.Content),
@@ -447,6 +534,10 @@ public sealed class AstraBaseControlTests
                     () => Assert.Null(frame.Template),
                     () => Assert.Equal("Page content", Assert.IsType<TextBlock>(page.Content).Text),
                     () => Assert.Null(page.Template),
+                    () => Assert.Equal("Section header", groupHeader.Text),
+                    () => Assert.NotNull(group.ContentTemplate),
+                    () => Assert.Null(group.Template),
+                    () => Assert.Same(visualContent, VisualTreeHelper.GetChild(visualGroup, 0)),
                     () => Assert.Single(toolbar.Items),
                     () => Assert.Null(toolbar.Template),
                     () => Assert.Equal(2, status.Items.Count),
@@ -459,6 +550,7 @@ public sealed class AstraBaseControlTests
                     () => Assert.Equal("显示名称", label.Content),
                     () => Assert.Equal("帧内容", Assert.IsType<TextBlock>(frame.Content).Text),
                     () => Assert.Equal("页面内容", Assert.IsType<TextBlock>(page.Content).Text),
+                    () => Assert.Equal("章节标题", Assert.IsType<TextBlock>(PixelHarness.Named(group, "GroupHeaderText")).Text),
                     () => Assert.Equal("详细信息", Assert.IsType<TextBlock>(tabs.SelectedContent).Text));
             }
             finally

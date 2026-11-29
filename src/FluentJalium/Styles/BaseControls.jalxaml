@@ -5,6 +5,19 @@
     <Setter Property="FontSize" Value="14" />
   </Style>
 
+  <Style x:Key="AstraGroupItemStyle" TargetType="GroupItem">
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="ContentTemplate">
+      <DataTemplate>
+        <TextBlock Name="GroupHeaderText" Text="{Binding}" Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                   FontSize="14" TextWrapping="NoWrap" />
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style TargetType="GroupItem" BasedOn="{StaticResource AstraGroupItemStyle}" />
+
   <Style x:Key="AstraItemsControlStyle" TargetType="ItemsControl">
     <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
     <Setter Property="Background" Value="Transparent" />
