@@ -10,7 +10,7 @@
   where they are asserted from a histogram - docs/astra/adaptation/06 records why a screenshot is not
   evidence in this runtime, so this script deliberately captures no image.
 
-  Pages come from Catalog.json: overview, buttons, inputs, selection, navigation, surfaces, menus, settings.
+  Page ids follow Catalog.json; pass one or a comma-separated list to mount and close each page.
 #>
 [CmdletBinding()]
 param(

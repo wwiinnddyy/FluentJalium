@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:FluentJalium.Controls;assembly=FluentJalium">
+  <Style x:Key="DefaultFluentItemsRepeaterStyle" TargetType="local:FluentItemsRepeater"
+         BasedOn="{StaticResource AstraItemsControlStyle}" />
+  <Style TargetType="local:FluentItemsRepeater" BasedOn="{StaticResource DefaultFluentItemsRepeaterStyle}" />
+</ResourceDictionary>

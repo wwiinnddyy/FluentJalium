@@ -355,6 +355,57 @@ public sealed class AstraNavigationTests
         });
     }
 
+    [Theory]
+    [InlineData("NavigationViewButtonBackgroundPointerOver", "SubtleFillColorSecondaryBrush")]
+    [InlineData("NavigationViewButtonBackgroundPressed", "SubtleFillColorTertiaryBrush")]
+    [InlineData("NavigationViewButtonForegroundPointerOver", "TextFillColorPrimaryBrush")]
+    [InlineData("NavigationViewButtonForegroundPressed", "TextFillColorSecondaryBrush")]
+    [InlineData("NavigationViewButtonForegroundDisabled", "TextFillColorDisabledBrush")]
+    [InlineData("NavigationViewBackButtonBackground", "SubtleFillColorTransparentBrush")]
+    public void The_public_back_button_rows_alias_their_upstream_tokens(string key, string target)
+    {
+        _fixture.Run(() => Assert.Same(Brush(target), Resource(key)));
+    }
+
+    [Fact]
+    public void The_named_back_button_styles_keep_the_upstream_geometry_and_disabled_ink()
+    {
+        _fixture.Run(() =>
+        {
+            var normal = Assert.IsType<Style>(Resource("NavigationBackButtonNormalStyle"));
+            var small = Assert.IsType<Style>(Resource("NavigationBackButtonSmallStyle"));
+            Assert.Equal(typeof(Button), normal.TargetType);
+            Assert.Equal(typeof(Button), small.TargetType);
+            Assert.Same(normal, small.BasedOn);
+            object Value(string property) => normal.Setters.Cast<object>().OfType<Setter>()
+                .Single(setter => setter.Property?.Name == property).Value!;
+            Assert.Equal(40d, Convert.ToDouble(Value("Width")), 0.01);
+            Assert.Equal(36d, Convert.ToDouble(Value("Height")), 0.01);
+
+            var button = new Button { Style = normal };
+            PixelHarness.Build(button, 40, 36);
+            PixelHarness.Settle(4);
+            Assert.Equal(40d, button.Width, 0.01);
+            Assert.Equal(36d, button.Height, 0.01);
+            Assert.Equal(new Thickness(4, 2, 4, 2), button.Margin);
+            Assert.Equal("\uE72B", button.Content);
+            Assert.Same(Brush("NavigationViewBackButtonBackground"), button.Background);
+            Assert.Same(Brush("NavigationViewItemForeground"), button.Foreground);
+
+            var root = Assert.IsType<Border>(PixelHarness.Named(button, "RootGrid"));
+            var glyph = Assert.IsType<FontIcon>(PixelHarness.Named(button, "BackGlyph"));
+            Assert.Equal("\uE72B", glyph.Glyph);
+            Assert.Equal(16d, glyph.ActualWidth, 0.01);
+            Assert.Equal(16d, glyph.ActualHeight, 0.01);
+            Assert.Same(button.Foreground, glyph.Foreground);
+
+            button.IsEnabled = false;
+            PixelHarness.Settle(4);
+            Assert.Same(Brush("NavigationViewButtonForegroundDisabled"), glyph.Foreground);
+            Assert.Same(Brush("NavigationViewBackButtonBackground"), root.Background);
+        });
+    }
+
     /// <summary>
     /// Upstream rows this library deliberately does not publish, each for a reason that is about a surface the
     /// control does not build rather than about a number it cannot read. audits/navigation.md §2 carries the
@@ -379,13 +430,6 @@ public sealed class AstraNavigationTests
     [InlineData("NavigationViewItemBorderBrushSelectedPointerOver")]
     [InlineData("NavigationViewItemBorderBrushSelectedPressed")]
     [InlineData("NavigationViewItemBorderBrushSelectedDisabled")]
-    // Read by NavigationBackButton.xaml:26-52, and this control builds no back button.
-    [InlineData("NavigationViewButtonBackgroundPointerOver")]
-    [InlineData("NavigationViewButtonBackgroundPressed")]
-    [InlineData("NavigationViewButtonBackgroundDisabled")]
-    [InlineData("NavigationViewButtonForegroundPointerOver")]
-    [InlineData("NavigationViewButtonForegroundPressed")]
-    [InlineData("NavigationViewButtonForegroundDisabled")]
     // The top pane, which this control does not build at all - all thirteen rows.
     [InlineData("TopNavigationViewItemForeground")]
     [InlineData("TopNavigationViewItemForegroundPointerOver")]
@@ -400,6 +444,8 @@ public sealed class AstraNavigationTests
     [InlineData("TopNavigationViewItemBackgroundSelectedPointerOver")]
     [InlineData("TopNavigationViewItemBackgroundSelectedPressed")]
     [InlineData("TopNavigationViewItemSeparatorForeground")]
+    // The back-button template never reads its disabled background; publishing it would be a dead key.
+    [InlineData("NavigationViewButtonBackgroundDisabled")]
     // Upstream gives the icon box a background of its own; ours is a bare presenter with nothing to fill.
     [InlineData("NavigationViewItemIconBackground")]
     // Surfaces this template does not have: a material pane backdrop, a header, a separator.

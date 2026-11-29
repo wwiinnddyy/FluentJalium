@@ -1,0 +1,118 @@
+<!-- WinUI 3 controls/dev/AnnotatedScrollBar/AnnotatedScrollBar.xaml @19e3bdc3ccf3361393d623d3a5d2667cb8f33229
+     (MIT), blob 5e84a8dfe4481d88b8fabec7602990ddb3e0a9e5, and AnnotatedScrollBar_themeresources.xaml, blob
+     dd312445431351223d46afdf1006bd87de06ea0a. Adaptations are recorded in
+     docs/astra/audits/annotated-scrollbar.md: x:Double rows are inline; VSM is template triggers;
+     WrapWholeWords is Wrap; FontIcon arrows are Path chevrons; theme aliases name their palette source directly;
+     accessibility properties and HighContrastAdjustment are omitted because the runtime has no matching surface. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:FluentJalium.Controls.Navigation;assembly=FluentJalium">
+  <!-- ScrollButtonStyle (upstream :42-92). This runtime has no SymbolThemeFontFamily row that survives
+       parsing, so each button draws the upstream chevron and states change its Stroke instead of a glyph's
+       Foreground. The Path is deliberately not named PART_Arrow: native RepeatButton owns arrow animation. -->
+  <Style x:Key="AnnotatedScrollBarScrollButtonStyle" TargetType="RepeatButton"
+         BasedOn="{StaticResource DefaultRepeatButtonStyle}">
+    <Setter Property="MinWidth" Value="16" />
+    <Setter Property="MinHeight" Value="16" />
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="{ThemeResource SubtleFillColorTransparentBrush}" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{ThemeResource SubtleFillColorTransparentBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border Name="ContentRoot" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}" CornerRadius="{TemplateBinding CornerRadius}">
+            <Path Name="Chevron" Data="M 0,6.5 L 5,1.5 L 10,6.5" Width="8" Height="8" Stretch="Uniform"
+                  Stroke="{TemplateBinding Foreground}" StrokeThickness="1.25"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Chevron" Property="Stroke" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Chevron" Property="Stroke" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Chevron" Property="Stroke" Value="{ThemeResource TextFillColorDisabledBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="DefaultAnnotatedScrollBarStyle" TargetType="controls:FluentAnnotatedScrollBar">
+    <Setter Property="MinWidth" Value="44" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="LabelTemplate">
+      <Setter.Value>
+        <DataTemplate>
+          <Border MinWidth="44">
+            <TextBlock Margin="0,-5,0,-2" HorizontalAlignment="Right" TextAlignment="Right"
+                       Style="{StaticResource BodyTextBlockStyle}" Text="{Binding Content}" TextWrapping="NoWrap" />
+          </Border>
+        </DataTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:FluentAnnotatedScrollBar">
+          <Grid Name="PART_RootGrid" Background="{TemplateBinding Background}">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <RepeatButton Name="PART_VerticalIncrementRepeatButton" Grid.Row="0"
+                          Style="{StaticResource AnnotatedScrollBarScrollButtonStyle}"
+                          HorizontalAlignment="Right" IsTabStop="False" />
+            <Grid Name="PART_VerticalGrid" Grid.Row="1">
+              <Grid Name="PART_LabelsGrid" Background="Transparent" HorizontalAlignment="Center" MinWidth="44" />
+              <Border Name="PART_ToolTipRail" HorizontalAlignment="Right" Width="1">
+                <Border.ToolTip>
+                  <ToolTip Name="PART_DetailLabelToolTip" Placement="Top" MaxWidth="360" MinHeight="40"
+                           VerticalContentAlignment="Center" HorizontalAlignment="Right">
+                    <ContentPresenter Name="PART_TooltipContentPresenter">
+                      <ContentPresenter.ContentTemplate>
+                        <DataTemplate>
+                          <Border>
+                            <TextBlock Margin="0,0,0,2" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Style="{StaticResource BaseTextBlockStyle}" Text="{Binding}" TextWrapping="Wrap" />
+                          </Border>
+                        </DataTemplate>
+                      </ContentPresenter.ContentTemplate>
+                    </ContentPresenter>
+                  </ToolTip>
+                </Border.ToolTip>
+              </Border>
+              <Border Name="PART_VerticalThumbGhost" Visibility="Collapsed" Width="30" Height="3"
+                      CornerRadius="1.5" Background="{ThemeResource AccentFillColorDisabledBrush}"
+                      VerticalAlignment="Top" HorizontalAlignment="Right" />
+              <Border Name="PART_VerticalThumb" Width="30" Height="3" CornerRadius="1.5"
+                      Background="{ThemeResource AccentFillColorDefaultBrush}"
+                      VerticalAlignment="Top" HorizontalAlignment="Right" />
+            </Grid>
+            <RepeatButton Name="PART_VerticalDecrementRepeatButton" Grid.Row="2"
+                          Style="{StaticResource AnnotatedScrollBarScrollButtonStyle}"
+                          HorizontalAlignment="Right" IsTabStop="False" RenderTransformOrigin="0.5,0.5">
+              <RepeatButton.RenderTransform><ScaleTransform ScaleY="-1" /></RepeatButton.RenderTransform>
+            </RepeatButton>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="controls:FluentAnnotatedScrollBar" BasedOn="{StaticResource DefaultAnnotatedScrollBarStyle}" />
+</ResourceDictionary>

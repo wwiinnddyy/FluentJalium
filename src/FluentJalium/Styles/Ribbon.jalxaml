@@ -1,0 +1,88 @@
+<!-- Ribbon: the native Jalium.UI.Controls.Ribbon family, styled where a probe proved the surface reaches pixels.
+     There is no upstream to transcribe. The pinned WinUI commit (19e3bdc) declares no `runtimeclass Ribbon`, and
+     ModernWpf carries no Ribbon style of its own - its FluentRibbonSample hosts the third-party Fluent.Ribbon
+     11.0.2. So every row here is an Astra-native adaptation of a measured native surface, not a key transcription.
+
+     What spike/RibbonProbe measured on the shipped 26.11.0 binary (docs/astra/adaptation/s6u-ribbon-raw.txt):
+
+       G template reach - Astra's implicit rows already arrive on the derived template bases, with part names
+         identical to their plain base: RibbonButton and RibbonToggleButton build Grid > Border#Surface >
+         ContentPresenter, RibbonCheckBox builds Grid#CheckRoot > Border#CheckSurface + ContentPresenter#CheckLabel,
+         RibbonTextBox builds Border#OuterBorder > Grid#PART_ContentHost + Border#BottomEdge. The keyed rows below
+         make that arrival explicit and pinnable rather than leaving it to base-type lookup.
+       G RibbonComboBox is the exception: its base is RibbonMenuButton : Menu, so it receives Menu's
+         Border#LayoutRoot > ItemsPresenter, NOT Astra's ComboBox template. It is styled as the menu surface it
+         actually has; the combo look is a Known Gap, not a claim.
+       C ghost A/B - a ControlTemplate on RibbonMenuItem is stored (Template non-null) and never instantiated:
+         visual children stay 0 and the capture paints 0 pixels, while a colour-only style paints all 6400. The
+         menu-item rows below therefore inherit the colour-only MenuItem contract and publish no template.
+       F colour levers - on the bare shell, Foreground/Background/FontSize on Ribbon, RibbonTab and RibbonGroup
+         move no pixels at all, and neither does Foreground on RibbonButton or RibbonMenuItem. Background on
+         RibbonButton, RibbonMenuItem and RibbonSeparator does move them, and RibbonSeparator.StrokeBrush lands
+         the exact brush colour (1640 pixels of #0078D4). Only the levers that moved are published.
+       H shell template - an ItemsPresenter template on Ribbon/RibbonTab/RibbonGroup does realize the native
+         containers and keeps selection synchronization, and its Background then paints. But the capture holds
+         0 dark ink pixels: the header and content text path under a host template is unproven. No shell template
+         is published until that reading exists, so Ribbon, RibbonTab, RibbonGroup, RibbonQuickAccessToolBar,
+         RibbonGallery, RibbonGalleryCategory, RibbonGalleryItem and RibbonContextualTabGroup carry no row here.
+
+     Two upstream quirks the probe found and this file deliberately does not paper over:
+       RibbonContextualTabGroup declares `new IsVisibleProperty` registered under the name "IsGroupVisible", and
+         its CLR `new IsVisible` forwards to IsGroupVisible - so the type shadows UIElement.IsVisible with
+         something that is not visibility. A setter on IsVisible here would not mean what it says.
+       RibbonMenuButton has no CheckedBackground dependency property (RibbonSplitButton and RibbonMenuItem do).
+     Neither is worked around with a second property system, and neither is reflected into. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- ============ template bases: the Astra row already reaches them ============ -->
+  <Style x:Key="DefaultRibbonButtonStyle" TargetType="RibbonButton" BasedOn="{StaticResource DefaultButtonStyle}" />
+  <Style TargetType="RibbonButton" BasedOn="{StaticResource DefaultRibbonButtonStyle}" />
+
+  <Style x:Key="DefaultRibbonToggleButtonStyle" TargetType="RibbonToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}" />
+  <Style TargetType="RibbonToggleButton" BasedOn="{StaticResource DefaultRibbonToggleButtonStyle}" />
+
+  <Style x:Key="DefaultRibbonCheckBoxStyle" TargetType="RibbonCheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}" />
+  <Style TargetType="RibbonCheckBox" BasedOn="{StaticResource DefaultRibbonCheckBoxStyle}" />
+
+  <Style x:Key="DefaultRibbonTextBoxStyle" TargetType="RibbonTextBox" BasedOn="{StaticResource DefaultTextBoxStyle}" />
+  <Style TargetType="RibbonTextBox" BasedOn="{StaticResource DefaultRibbonTextBoxStyle}" />
+
+  <!-- ============ menu bases: Menu's surface, not ComboBox's ============ -->
+  <Style x:Key="DefaultRibbonMenuButtonStyle" TargetType="RibbonMenuButton" BasedOn="{StaticResource DefaultMenuStyle}" />
+  <Style TargetType="RibbonMenuButton" BasedOn="{StaticResource DefaultRibbonMenuButtonStyle}" />
+
+  <Style x:Key="DefaultRibbonSplitButtonStyle" TargetType="RibbonSplitButton" BasedOn="{StaticResource DefaultRibbonMenuButtonStyle}" />
+  <Style TargetType="RibbonSplitButton" BasedOn="{StaticResource DefaultRibbonSplitButtonStyle}" />
+
+  <Style x:Key="DefaultRibbonApplicationMenuStyle" TargetType="RibbonApplicationMenu" BasedOn="{StaticResource DefaultRibbonMenuButtonStyle}" />
+  <Style TargetType="RibbonApplicationMenu" BasedOn="{StaticResource DefaultRibbonApplicationMenuStyle}" />
+
+  <!-- Measured, not assumed: this type builds Menu's LayoutRoot template. Styling it as a ComboBox would publish
+       setters its template never reads. -->
+  <Style x:Key="DefaultRibbonComboBoxStyle" TargetType="RibbonComboBox" BasedOn="{StaticResource DefaultRibbonMenuButtonStyle}" />
+  <Style TargetType="RibbonComboBox" BasedOn="{StaticResource DefaultRibbonComboBoxStyle}" />
+
+  <!-- ============ menu items: colour only, the template is stored and never built ============ -->
+  <Style x:Key="DefaultRibbonMenuItemStyle" TargetType="RibbonMenuItem" BasedOn="{StaticResource DefaultMenuItemStyle}" />
+  <Style TargetType="RibbonMenuItem" BasedOn="{StaticResource DefaultRibbonMenuItemStyle}" />
+
+  <Style x:Key="DefaultRibbonSplitMenuItemStyle" TargetType="RibbonSplitMenuItem" BasedOn="{StaticResource DefaultRibbonMenuItemStyle}" />
+  <Style TargetType="RibbonSplitMenuItem" BasedOn="{StaticResource DefaultRibbonSplitMenuItemStyle}" />
+
+  <Style x:Key="DefaultRibbonApplicationMenuItemStyle" TargetType="RibbonApplicationMenuItem" BasedOn="{StaticResource DefaultRibbonMenuItemStyle}" />
+  <Style TargetType="RibbonApplicationMenuItem" BasedOn="{StaticResource DefaultRibbonApplicationMenuItemStyle}" />
+
+  <Style x:Key="DefaultRibbonApplicationSplitMenuItemStyle" TargetType="RibbonApplicationSplitMenuItem" BasedOn="{StaticResource DefaultRibbonSplitMenuItemStyle}" />
+  <Style TargetType="RibbonApplicationSplitMenuItem" BasedOn="{StaticResource DefaultRibbonApplicationSplitMenuItemStyle}" />
+
+  <!-- ============ the divider: its own stroke, measured exact ============ -->
+  <!-- Same two rows as Styles/Divider.jalxaml, for the same reason: the native Separator draws its own line and
+       honours StrokeBrush/StrokeThickness. RibbonSeparator adds no dependency property of its own, so there is
+       nothing further to set. No keyed Divider style exists to inherit from - that file publishes an implicit
+       row only - so the two setters are written here rather than duplicated as a template. -->
+  <Style x:Key="DefaultRibbonSeparatorStyle" TargetType="RibbonSeparator">
+    <Setter Property="StrokeBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+    <Setter Property="StrokeThickness" Value="1" />
+  </Style>
+  <Style TargetType="RibbonSeparator" BasedOn="{StaticResource DefaultRibbonSeparatorStyle}" />
+</ResourceDictionary>

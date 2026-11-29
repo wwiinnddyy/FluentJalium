@@ -35,11 +35,13 @@ internal static class GalleryText
         RegisterButtons();
         RegisterInputs();
         RegisterSelection();
+        RegisterCollections();
         RegisterNavigation();
         RegisterSurfaces();
         RegisterStatus();
         RegisterMenus();
         RegisterCommandBar();
+        RegisterRibbon();
         RegisterSettings();
         RegisterRuntimeText();
     }
@@ -296,6 +298,28 @@ internal static class GalleryText
             "拖动宽度滑块，把路径开头收进省略号之后。");
     }
 
+    private static void RegisterCollections()
+    {
+        Add("Collections", "集合");
+        Add("Non-virtualizing layouts and the native items pipeline.", "非虚拟布局与原生条目管线。");
+        Add("Stack layout", "堆叠布局");
+        Add("Uniform grid", "均匀网格");
+        Add("Flow layout", "流式布局");
+        Add("Items repeater", "条目重复器");
+        Add("Items view", "条目视图");
+        Add("{0} items selected.", "已选中 {0} 个条目。");
+        Add("{0} items selected; {1} invoked.", "已选中 {0} 个条目；已调用「{1}」。");
+        Add("Item one", "条目一");
+        Add("Item two", "条目二");
+        Add("Item three", "条目三");
+        Add("Item four", "条目四");
+        Add("Item five", "条目五");
+        Add("Item six", "条目六");
+        Add("{0} elements prepared.", "已准备 {0} 个元素。");
+        Add("Every item is realized; this foundation does not recycle viewport elements.",
+            "每个条目都会实例化；此基础实现不回收视口元素。");
+    }
+
     private static void RegisterNavigation()
     {
         Add("Navigation", "导航");
@@ -308,6 +332,38 @@ internal static class GalleryText
         Add("Resize below 800 DIPs or use the pane toggle.", "把窗口缩到 800 DIP 以下，或使用窗格切换按钮。");
         Add("Native tabs", "原生选项卡");
         Add("The native strip keeps its selected content and indicator.", "原生选项卡条保留其选中内容与指示器。");
+        Add("Back button", "返回按钮");
+        Add("The named styles use a static back glyph.", "这两个命名样式使用静态返回字形。");
+        Add("Two-pane view", "双窗格视图");
+        Add("Navigation pane", "导航窗格");
+        Add("Content pane", "内容窗格");
+        Add("Two-pane mode: {0}.", "双窗格模式：{0}。");
+        Add("Resize the window to switch between wide, tall, and single-pane modes.",
+            "调整窗口大小，在宽、高和单窗格模式之间切换。");
+        Add("Split view", "拆分视图");
+        Add("Display mode", "显示模式");
+        Add("Overlay", "覆盖");
+        Add("Inline", "内联");
+        Add("Compact overlay", "紧凑覆盖");
+        Add("Compact inline", "紧凑内联");
+        Add("Split view: {0}; pane open.", "拆分视图：{0}；窗格已打开。");
+        Add("Split view: {0}; pane closed.", "拆分视图：{0}；窗格已关闭。");
+        Add("Annotated scroll bar", "标注滚动条");
+        Add("Scroll content", "滚动内容");
+        Add("Scroll offset: {0}.", "滚动偏移：{0}。");
+        Add("Offset {0}", "偏移 {0}");
+        Add("Pager control", "分页控件");
+        Add("Input", "输入方式");
+        Add("Pages", "页数");
+        Add("Auto", "自动");
+        Add("ComboBox", "ComboBox");
+        Add("NumberBox", "NumberBox");
+        Add("Button panel", "按钮面板");
+        Add("Infinite", "无限");
+        Add("Hide edge buttons", "隐藏边缘按钮");
+        Add("Keep first and last pages", "保留首页和末页");
+        Add("Switch inputs without losing the selection. Infinite mode removes the total and last-page button.",
+            "切换输入方式不会丢失选中页。无限模式会隐藏总页数和末页按钮。");
     }
 
     private static void RegisterSurfaces()
@@ -459,6 +515,28 @@ internal static class GalleryText
             "用下方按钮打开溢出区、紧凑化命令栏并清除勾选。");
     }
 
+    private static void RegisterRibbon()
+    {
+        Add("Ribbon", "功能区");
+        Add("Paste", "粘贴");
+        Add("Keep source", "保留源格式");
+        Add("Find", "查找");
+        Add("File", "文件");
+        Add("Option", "选项");
+        Add("New", "新建");
+        Add("Segoe UI", "Segoe UI");
+        Add("Calibri", "Calibri");
+        Add("Ribbon button invoked.", "已调用功能区按钮。");
+        Add("Ribbon toggle checked.", "功能区切换钮已勾选。");
+        Add("Ribbon toggle unchecked.", "功能区切换钮已取消勾选。");
+        Add("Ribbon check checked.", "功能区复选框已勾选。");
+        Add("Ribbon menu item invoked.", "已调用功能区菜单项。");
+        Add("Ribbon split option invoked.", "已调用功能区拆分钮选项。");
+        Add("Ribbon application item invoked.", "已调用功能区应用程序菜单项。");
+        Add("Each row wears the Fluent surface of the control it derives from. The shell, tab and group hosts carry no style: their colour setters move no pixels.",
+            "每一行都套用其派生自的控件的 Fluent 表面。外壳、选项卡与分组宿主没有样式：它们的颜色 setter 推不动任何像素。");
+    }
+
     private static void RegisterSettings()
     {
         Add("Settings", "设置");
@@ -563,6 +641,12 @@ internal static class GalleryText
         Add("Horizontal", "水平");
         Add("Adaptive pane", "自适应窗格");
         Add("Wrapping notes", "换行说明");
+        Add("Page", "页");
+        Add("of", "/");
+        Add("Pager", "分页器");
+        Add("Page {0}", "第 {0} 页");
+        Add("infinite", "无限");
+        Add("Page {0} of {1}; {2}.", "第 {0} 页，共 {1} 页；{2}。");
 
         // Captions and paragraphs the earlier sections did not claim, filled in by the coverage gate.
         Add("Astra styles", "Astra 样式");

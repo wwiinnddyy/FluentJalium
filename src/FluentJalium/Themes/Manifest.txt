@@ -75,17 +75,32 @@ Styles/ColorPicker.jalxaml
 Styles/Selection.jalxaml
 Styles/ListBoxes.jalxaml
 Styles/ListViews.jalxaml
+# The non-virtualizing repeater keeps the native items pipeline and inherits the Astra ItemsControl surface.
+Styles/Collections.jalxaml
+# ItemsView uses that pipeline with a code-driven selection surface and a native ScrollViewer.
+Styles/ItemsView.jalxaml
 # The radio-button list: its panel and spacing come from code, its two foreground rows and its header margin do not.
 Styles/RadioButtons.jalxaml
 Styles/TreeViews.jalxaml
 Styles/Navigation.jalxaml
+# SplitView owns pane geometry and dismissal; the dictionary supplies only its native content and button parts.
+Styles/SplitView.jalxaml
+# The annotated scrollbar keeps native repeat-button activation and draws its chevrons with paths.
+Styles/AnnotatedScrollBar.jalxaml
+# TwoPaneView uses native Grid geometry and ScrollViewer parts; its own type chooses the pane order and lengths.
+Styles/TwoPaneView.jalxaml
 # The pip pager: the control generates its own pip buttons, so this file also carries the six styles upstream
 # publishes next to its token rows (the footprints those styles read are x:Double rows this reader cannot parse).
 Styles/PipsPager.jalxaml
+# The pager uses native ComboBox, NumberBox and Button parts; display and edge states are code-driven.
+Styles/PagerControl.jalxaml
 Styles/Surfaces.jalxaml
 # The splitter keeps native resize geometry; this dictionary supplies its WPF Fluent surface and state triggers.
 Styles/GridSplitter.jalxaml
 Styles/Menus.jalxaml
+# The native Ribbon family. Reads the button, toggle, check, text and menu rows above, so it follows them; the
+# shell types carry no row because spike/RibbonProbe measured their colour setters moving no pixels.
+Styles/Ribbon.jalxaml
 Styles/AppBar.jalxaml
 Styles/ContentDialog.jalxaml
 Styles/TeachingTip.jalxaml

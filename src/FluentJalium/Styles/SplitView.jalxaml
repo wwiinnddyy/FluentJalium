@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WinUI SplitView_themeresources.xaml @19e3bdc3c (MIT): native parts only; FluentSplitView owns state and geometry. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:FluentJalium.Controls.Navigation;assembly=FluentJalium">
+  <Style x:Key="DefaultSplitViewStyle" TargetType="controls:FluentSplitView">
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="PaneBackground" Value="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="FocusVisualStyle" Value="{ThemeResource FocusVisualRingStyle}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="controls:FluentSplitView">
+        <Grid x:Name="PART_RootGrid" Background="Transparent" ClipToBounds="True">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+
+          <Grid x:Name="PART_ContentRoot" Grid.ColumnSpan="2" Background="Transparent">
+            <ContentPresenter x:Name="PART_ContentPresenter" ContentSource="Content"
+                              HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+            <Button x:Name="PART_LightDismissButton" Background="{ThemeResource SmokeFillColorDefaultBrush}"
+                    BorderThickness="0" Padding="0" CornerRadius="0" MinWidth="0" MinHeight="0"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Focusable="False" IsTabStop="False" Visibility="Collapsed" />
+          </Grid>
+
+          <Border x:Name="PART_PaneRoot" Grid.ColumnSpan="2" VerticalAlignment="Stretch"
+                  Background="{TemplateBinding PaneBackground}" BorderThickness="0"
+                  Focusable="True" Visibility="Collapsed">
+            <Grid Background="Transparent">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="40" />
+              </Grid.RowDefinitions>
+              <ContentPresenter x:Name="PART_PanePresenter" HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch" />
+              <Button x:Name="PART_CloseButton" Grid.Row="1" Content="&#xE8BB;"
+                      FontFamily="Segoe Fluent Icons" FontSize="16"
+                      Background="{ThemeResource SubtleFillColorTransparentBrush}"
+                      Foreground="{TemplateBinding Foreground}" BorderThickness="0" Padding="0"
+                      CornerRadius="{StaticResource ControlCornerRadius}" MinWidth="0" MinHeight="0"
+                      Height="40" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                      Visibility="Collapsed" />
+              <Border x:Name="PART_PaneBorder" Width="1" VerticalAlignment="Stretch"
+                      HorizontalAlignment="Right" Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+                      Visibility="Collapsed" />
+            </Grid>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style TargetType="controls:FluentSplitView" BasedOn="{StaticResource DefaultSplitViewStyle}" />
+</ResourceDictionary>

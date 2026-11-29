@@ -2,12 +2,27 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:fluent="clr-namespace:FluentJalium.Controls;assembly=FluentJalium"
         xmlns:nav="clr-namespace:FluentJalium.Controls.Navigation;assembly=FluentJalium"
+        xmlns:ribbon="clr-namespace:Jalium.UI.Controls.Ribbon;assembly=Jalium.UI.Managed"
         x:Class="FluentJalium.Gallery.MainWindow"
         Title="FluentJalium Gallery" Width="1100" Height="820" MinWidth="560" MinHeight="480"
         WindowStartupLocation="CenterScreen" ResizeMode="CanResize" ShowInTaskbar="True"
         AllowsTransparency="False" SystemBackdrop="None" UseLayoutRounding="True"
         Background="{StaticResource SolidBackgroundFillColorBaseBrush}"
         Foreground="{StaticResource TextFillColorPrimaryBrush}">
+  <Window.Resources>
+    <Style x:Key="CollectionTileStyle" TargetType="Border">
+      <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+      <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <DataTemplate x:Key="RepeaterSampleTemplate">
+      <Border Style="{StaticResource CollectionTileStyle}">
+        <TextBlock Text="{Binding}" Style="{StaticResource BodyTextBlockStyle}" />
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
   <!-- The pane owns the whole client height. A window-level band above the NavigationView stacked a second
        header on top of the title bar and pushed the first item to 126 DIP from the client top, where WinUI's
        pane reaches it at ~52; the header belongs to the content column, over the page. -->
@@ -33,6 +48,9 @@
           <fluent:FluentNavigationItem.Icon><SymbolIcon Symbol="Edit" /></fluent:FluentNavigationItem.Icon>
         </fluent:FluentNavigationItem>
         <fluent:FluentNavigationItem x:Name="SelectionItem" Content="Selection" Style="{StaticResource FluentNavigationItemStyle}">
+          <fluent:FluentNavigationItem.Icon><SymbolIcon Symbol="List" /></fluent:FluentNavigationItem.Icon>
+        </fluent:FluentNavigationItem>
+        <fluent:FluentNavigationItem x:Name="CollectionsItem" Content="Collections" Style="{StaticResource FluentNavigationItemStyle}">
           <fluent:FluentNavigationItem.Icon><SymbolIcon Symbol="List" /></fluent:FluentNavigationItem.Icon>
         </fluent:FluentNavigationItem>
         <fluent:FluentNavigationItem x:Name="NavigationItem" Content="Navigation" Style="{StaticResource FluentNavigationItemStyle}">
@@ -522,6 +540,34 @@
               <TextBlock Text="The first column is the tree; expanding here is API-driven." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,12,0,0" />
             </StackPanel>
 
+            <StackPanel x:Name="CollectionsPage">
+              <TextBlock Text="Collections" Style="{StaticResource TitleTextBlockStyle}" />
+              <TextBlock Text="Non-virtualizing layouts and the native items pipeline." Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+              <TextBlock Text="Stack layout" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border x:Name="StackLayoutHost" Style="{StaticResource CardBorderStyle}" MinHeight="96" />
+              <TextBlock Text="Uniform grid" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border x:Name="UniformGridHost" Style="{StaticResource CardBorderStyle}" MinHeight="160" />
+              <TextBlock Text="Flow layout" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border x:Name="FlowLayoutHost" Style="{StaticResource CardBorderStyle}" MinHeight="160" />
+              <TextBlock Text="Items repeater" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <Border x:Name="RepeaterHost" MinHeight="140" />
+                  <TextBlock x:Name="RepeaterReadout" Text="" Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
+                  <TextBlock Text="Every item is realized; this foundation does not recycle viewport elements." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Items view" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <fluent:FluentItemsView x:Name="SampleItemsView" Height="180" SelectionMode="Multiple"
+                                         IsItemInvokedEnabled="True" ItemTemplate="{StaticResource RepeaterSampleTemplate}" />
+                  <TextBlock x:Name="ItemsViewReadout" Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
+                  <TextBlock Text="Every item is realized; this foundation does not recycle viewport elements." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+
             <StackPanel x:Name="NavigationPage">
               <TextBlock Text="Navigation" Style="{StaticResource TitleTextBlockStyle}" />
               <TextBlock Text="Keyboard focus, selection, and the adaptive pane." Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
@@ -551,6 +597,62 @@
                   </StackPanel>
                   <Button x:Name="TogglePaneButton" Content="Toggle pane" Style="{StaticResource DefaultButtonStyle}" VerticalAlignment="Center" />
                 </fluent:FluentSettingsRow>
+              </Border>
+              <TextBlock Text="Back button" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <WrapPanel>
+                    <Button x:Name="NavigationBackButton" Style="{StaticResource NavigationBackButtonNormalStyle}" Margin="0,0,12,8" />
+                    <Button x:Name="NavigationBackSmallButton" Style="{StaticResource NavigationBackButtonSmallStyle}" Margin="0,0,12,8" />
+                    <Button x:Name="NavigationBackDisabledButton" Style="{StaticResource NavigationBackButtonNormalStyle}" IsEnabled="False" Margin="0,0,12,8" />
+                  </WrapPanel>
+                  <TextBlock Text="The named styles use a static back glyph." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Two-pane view" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <nav:FluentTwoPaneView x:Name="SampleTwoPaneView" Height="220" MinWideModeWidth="0" MinTallModeHeight="0">
+                    <nav:FluentTwoPaneView.Pane1>
+                      <Border Background="{StaticResource LayerFillColorDefaultBrush}" Padding="16">
+                        <TextBlock Text="Navigation pane" Style="{StaticResource BodyTextBlockStyle}" />
+                      </Border>
+                    </nav:FluentTwoPaneView.Pane1>
+                    <nav:FluentTwoPaneView.Pane2>
+                      <Border Background="{StaticResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                        <TextBlock Text="Content pane" Style="{StaticResource BodyTextBlockStyle}" />
+                      </Border>
+                    </nav:FluentTwoPaneView.Pane2>
+                  </nav:FluentTwoPaneView>
+                  <TextBlock x:Name="TwoPaneReadout" Text="" Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
+                  <TextBlock Text="Resize the window to switch between wide, tall, and single-pane modes." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Split view" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <WrapPanel>
+                    <ComboBox x:Name="SplitViewDisplay" Header="Display mode" SelectedIndex="3" Width="180" Margin="0,0,8,8">
+                      <ComboBoxItem Content="Overlay" />
+                      <ComboBoxItem Content="Inline" />
+                      <ComboBoxItem Content="Compact overlay" />
+                      <ComboBoxItem Content="Compact inline" />
+                    </ComboBox>
+                    <Button x:Name="SplitViewToggle" Content="Toggle pane" Style="{StaticResource DefaultButtonStyle}" Margin="0,0,8,8" />
+                  </WrapPanel>
+                  <nav:FluentSplitView x:Name="SampleSplitView" Height="220" DisplayMode="CompactInline"
+                                       OpenPaneLength="220" CompactPaneLength="48" IsPaneOpen="True">
+                    <nav:FluentSplitView.Pane>
+                      <Border Background="{StaticResource LayerFillColorDefaultBrush}" Padding="16">
+                        <TextBlock Text="Navigation pane" Style="{StaticResource BodyTextBlockStyle}" />
+                      </Border>
+                    </nav:FluentSplitView.Pane>
+                    <Border Background="{StaticResource CardBackgroundFillColorDefaultBrush}" Padding="16">
+                      <TextBlock Text="Content pane" Style="{StaticResource BodyTextBlockStyle}" />
+                    </Border>
+                  </nav:FluentSplitView>
+                  <TextBlock x:Name="SplitViewReadout" Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
+                </StackPanel>
               </Border>
               <TextBlock Text="Selector bar" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
@@ -610,6 +712,18 @@
                   <TextBlock Text="The native strip keeps its selected content and indicator." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
+              <TextBlock Text="Annotated scroll bar" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <Grid Height="240">
+                    <Border Background="{StaticResource LayerFillColorDefaultBrush}" Padding="16">
+                      <TextBlock Text="Scroll content" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+                    </Border>
+                    <nav:FluentAnnotatedScrollBar x:Name="SampleAnnotatedScrollBar" Width="96" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBlock x:Name="AnnotatedScrollBarReadout" Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
               <TextBlock Text="Pips pager" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">
@@ -623,6 +737,28 @@
                                           HorizontalAlignment="Center" Margin="0,12,0,0" />
                   <TextBlock x:Name="PagerReadout" Text="Page 1." Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
                   <TextBlock Text="Ten pages in a five-pip window. The arrows move one page and disable at the ends; clicking a pip selects it." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Pager control" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <WrapPanel>
+                    <ComboBox x:Name="PagerControlDisplay" Header="Input" SelectedIndex="0" Width="160" Margin="0,0,8,8">
+                      <ComboBoxItem Content="Auto" />
+                      <ComboBoxItem Content="ComboBox" />
+                      <ComboBoxItem Content="NumberBox" />
+                      <ComboBoxItem Content="Button panel" />
+                    </ComboBox>
+                    <NumberBox x:Name="PagerControlPageCount" Header="Pages" Value="5" Minimum="1" Maximum="200"
+                               DecimalPlaces="0" SmallChange="1" Width="140" Margin="0,0,8,8" />
+                    <CheckBox x:Name="PagerControlInfinite" Content="Infinite" Margin="0,0,8,8" />
+                    <CheckBox x:Name="PagerControlHideEdges" Content="Hide edge buttons" Margin="0,0,8,8" />
+                    <CheckBox x:Name="PagerControlKeepEnds" Content="Keep first and last pages" IsChecked="True" Margin="0,0,8,8" />
+                  </WrapPanel>
+                  <nav:FluentPagerControl x:Name="SamplePagerControl" NumberOfPages="5" Width="520" Height="64"
+                                          HorizontalAlignment="Center" Margin="0,12,0,0" />
+                  <TextBlock x:Name="PagerControlReadout" Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
+                  <TextBlock Text="Switch inputs without losing the selection. Infinite mode removes the total and last-page button." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
               <TextBlock Text="Breadcrumb bar" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
@@ -931,6 +1067,24 @@
                   </WrapPanel>
                   <TextBlock Text="Use the buttons below to open the overflow, compact the bar, and clear the check." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
                   <TextBlock x:Name="CommandBarReadout" Text="Nothing invoked yet." Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
+                </StackPanel>
+              </Border>
+              <TextBlock Text="Ribbon" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <WrapPanel>
+                    <ribbon:RibbonButton x:Name="RibbonSampleButton" Label="Paste" Content="Paste" Margin="0,0,8,8" />
+                    <ribbon:RibbonToggleButton x:Name="RibbonSampleToggle" Content="Bold" Margin="0,0,8,8" />
+                    <ribbon:RibbonCheckBox x:Name="RibbonSampleCheck" Content="Keep source" Margin="0,0,8,8" />
+                    <ribbon:RibbonTextBox x:Name="RibbonSampleText" Text="Find" Width="120" Margin="0,0,8,8" />
+                    <ribbon:RibbonMenuButton x:Name="RibbonSampleMenu" Label="More" Margin="0,0,8,8" />
+                    <ribbon:RibbonSplitButton x:Name="RibbonSampleSplit" Label="Split" Margin="0,0,8,8" />
+                    <ribbon:RibbonComboBox x:Name="RibbonSampleCombo" Width="140" Margin="0,0,8,8" />
+                    <ribbon:RibbonApplicationMenu x:Name="RibbonSampleFileMenu" Label="File" Margin="0,0,8,8" />
+                  </WrapPanel>
+                  <ribbon:RibbonSeparator Margin="0,8" />
+                  <TextBlock x:Name="RibbonReadout" Text="Nothing invoked yet." Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
+                  <TextBlock Text="Each row wears the Fluent surface of the control it derives from. The shell, tab and group hosts carry no style: their colour setters move no pixels." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
             </StackPanel>

@@ -1,0 +1,161 @@
+# R0 raw output - spike/RibbonProbe, Jalium.UI 26.11.0 shipped binary, Release build.
+# Commands: RibbonProbe.exe census | absence | all | levers | template | shelltemplate
+# The 'all' block below is trimmed to its C/D/E sections; A/B are the census and absence blocks.
+
+ASSEMBLY 0.0.0.0 26.11.0
+theme dictionaries=87
+
+=== A. census: base chain, default style key, template parts ===
+TYPE Ribbon: [Ribbon <- Selector <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonTab: [RibbonTab <- HeaderedItemsControl <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonGroup: [RibbonGroup <- HeaderedItemsControl <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonButton: [RibbonButton <- Button <- ButtonBase <- ContentControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=True parts=[] ownRender=False
+TYPE RibbonToggleButton: [RibbonToggleButton <- ToggleButton <- ButtonBase <- ContentControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonCheckBox: [RibbonCheckBox <- CheckBox <- ToggleButton <- ButtonBase <- ContentControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=True parts=[] ownRender=False
+TYPE RibbonTextBox: [RibbonTextBox <- TextBox <- TextBoxBase <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=True parts=[] ownRender=False
+TYPE RibbonSeparator: [RibbonSeparator <- Separator <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonMenuButton: [RibbonMenuButton <- Menu <- MenuBase <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonSplitButton: [RibbonSplitButton <- RibbonMenuButton <- Menu <- MenuBase <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonComboBox: [RibbonComboBox <- RibbonMenuButton <- Menu <- MenuBase <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonMenuItem: [RibbonMenuItem <- MenuItem <- HeaderedItemsControl <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonSplitMenuItem: [RibbonSplitMenuItem <- RibbonMenuItem <- MenuItem <- HeaderedItemsControl <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonApplicationMenu: [RibbonApplicationMenu <- RibbonMenuButton <- Menu <- MenuBase <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonApplicationMenuItem: [RibbonApplicationMenuItem <- RibbonMenuItem <- MenuItem <- HeaderedItemsControl <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonApplicationSplitMenuItem: [RibbonApplicationSplitMenuItem <- RibbonSplitMenuItem <- RibbonMenuItem <- MenuItem <- HeaderedItemsControl <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonQuickAccessToolBar: [RibbonQuickAccessToolBar <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonContextualTabGroup: [RibbonContextualTabGroup <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonGallery: [RibbonGallery <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonGalleryCategory: [RibbonGalleryCategory <- HeaderedItemsControl <- ItemsControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+TYPE RibbonGalleryItem: [RibbonGalleryItem <- ContentControl <- Control <- FrameworkElement <- UIElement <- Visual <- DependencyObject <- DispatcherObject] sealed=False parts=[] ownRender=False
+
+=== A2. dependency property vs plain CLR, per advertised member ===
+MEMBER Ribbon: Title=DP(declared=Ribbon) IsMinimized=DP(declared=Ribbon) IsDropDownOpen=DP(declared=Ribbon) IsCollapsed=DP(declared=Ribbon) ApplicationMenu=DP(declared=Ribbon) QuickAccessToolBar=DP(declared=Ribbon) TabHeaderStyle=DP(declared=Ribbon) TabHeaderTemplate=DP(declared=Ribbon) MouseOverBackground=DP(declared=Ribbon) PressedBackground=DP(declared=Ribbon) CheckedBackground=DP(declared=Ribbon) FocusedBackground=DP(declared=Ribbon) WindowIconVisibility=DP(declared=Ribbon) HelpPaneContent=DP(declared=Ribbon)
+MEMBER RibbonTab: IsSelected=DP(declared=RibbonTab) KeyTip=DP(declared=RibbonTab) GroupSizeReductionOrder=DP(declared=RibbonTab) HeaderStyle=DP(declared=RibbonTab) ContextualTabGroupHeader=DP(declared=RibbonTab)
+MEMBER RibbonGroup: SmallImageSource=DP(declared=RibbonGroup) LargeImageSource=DP(declared=RibbonGroup)
+MEMBER RibbonButton: Label=DP(declared=RibbonButton) SmallImageSource=CLR(declared=RibbonButton) LargeImageSource=CLR(declared=RibbonButton) KeyTip=CLR(declared=RibbonButton) ToolTipTitle=CLR(declared=RibbonButton) ToolTipDescription=CLR(declared=RibbonButton)
+MEMBER RibbonToggleButton: Label=CLR(declared=RibbonToggleButton) SmallImageSource=CLR(declared=RibbonToggleButton) LargeImageSource=CLR(declared=RibbonToggleButton) KeyTip=CLR(declared=RibbonToggleButton)
+MEMBER RibbonTextBox: Label=CLR(declared=RibbonTextBox) SmallImageSource=CLR(declared=RibbonTextBox) KeyTip=CLR(declared=RibbonTextBox)
+MEMBER RibbonCheckBox: Label=CLR(declared=RibbonCheckBox) SmallImageSource=CLR(declared=RibbonCheckBox) KeyTip=CLR(declared=RibbonCheckBox)
+MEMBER RibbonMenuButton: Label=DP(declared=RibbonMenuButton) IsDropDownOpen=DP(declared=RibbonMenuButton) DropDownHeight=DP(declared=RibbonMenuButton) SmallImageSource=DP(declared=RibbonMenuButton) LargeImageSource=DP(declared=RibbonMenuButton) KeyTip=DP(declared=RibbonMenuButton) MouseOverBackground=DP(declared=RibbonMenuButton) PressedBackground=DP(declared=RibbonMenuButton) CheckedBackground=ABSENT FocusedBackground=DP(declared=RibbonMenuButton) IsInQuickAccessToolBar=DP(declared=RibbonMenuButton)
+MEMBER RibbonSplitButton: Command=DP(declared=RibbonSplitButton) CommandParameter=DP(declared=RibbonSplitButton) IsCheckable=DP(declared=RibbonSplitButton) IsChecked=DP(declared=RibbonSplitButton) LabelPosition=DP(declared=RibbonSplitButton) CheckedBackground=DP(declared=RibbonSplitButton)
+MEMBER RibbonComboBox: IsEditable=DP(declared=RibbonComboBox) IsReadOnly=DP(declared=RibbonComboBox) Text=DP(declared=RibbonComboBox) StaysOpenOnEdit=DP(declared=RibbonComboBox) SelectionBoxWidth=DP(declared=RibbonComboBox) SelectionBoxItem=DP(declared=RibbonComboBox)
+MEMBER RibbonMenuItem: ImageSource=DP(declared=RibbonMenuItem) KeyTip=DP(declared=RibbonMenuItem) MouseOverBackground=DP(declared=RibbonMenuItem) PressedBackground=DP(declared=RibbonMenuItem) CheckedBackground=DP(declared=RibbonMenuItem) DropDownHeight=DP(declared=RibbonMenuItem)
+MEMBER RibbonQuickAccessToolBar: IsCustomizeMenuButtonVisible=CLR(declared=RibbonQuickAccessToolBar) IsOverflowOpen=CLR(declared=RibbonQuickAccessToolBar) CustomizeMenuItems=CLR(declared=RibbonQuickAccessToolBar)
+MEMBER RibbonContextualTabGroup: Header=DP(declared=RibbonContextualTabGroup) Background=CLR(declared=RibbonContextualTabGroup) IsGroupVisible=CLR(declared=RibbonContextualTabGroup) IsVisible=DP(declared=RibbonContextualTabGroup)
+MEMBER RibbonGallery: SelectedItem=DP(declared=RibbonGallery) SelectedValue=DP(declared=RibbonGallery) MinColumnCount=CLR(declared=RibbonGallery) MaxColumnCount=CLR(declared=RibbonGallery) CanUserFilter=CLR(declared=RibbonGallery)
+MEMBER RibbonGalleryCategory: MinColumnCount=CLR(declared=RibbonGalleryCategory) MaxColumnCount=CLR(declared=RibbonGalleryCategory)
+MEMBER RibbonGalleryItem: IsSelected=DP(declared=RibbonGalleryItem) KeyTip=CLR(declared=RibbonGalleryItem)
+
+ASSEMBLY 0.0.0.0 26.11.0
+theme dictionaries=87
+
+=== B. absence assertions ===
+ABSENT-CHECK RibbonWindow: absent
+ABSENT-CHECK RibbonControlGroup: absent
+ABSENT-CHECK RibbonTwoLineText: absent
+ABSENT-CHECK RibbonControlService: absent
+ABSENT-CHECK KeyTipService: absent
+ABSENT-CHECK RibbonKeyTipService: absent
+KEYTIP types in assembly: []
+REDUCTION methods on RibbonTab: [get_GroupSizeReductionOrder, set_GroupSizeReductionOrder, get_FontSize, set_FontSize, add_SizeChanged, remove_SizeChanged, OnSizeChanged, ApplyLayoutTransformToDesiredSize, OnRenderSizeChanged, get_DesiredSize, get_RenderSize, set_RenderSize, get_PreviousAvailableSize, OnChildDesiredSizeChanged]
+REDUCTION order DP present=True; readers=get_GroupSizeReductionOrder, set_GroupSizeReductionOrder
+CONTEXTUAL ContextualTabGroupsProperty=False; ContextualTabGroupsSourceProperty=True
+
+=== C. RibbonMenuItem ghost A/B (self-painted base) ===
+PARSE colourOnly=True templated=True
+GHOST bare: frames=6 style=False template=False size=200x32 visualChildren=0 colours=1 painted=0 top=[#000000:6400]
+GHOST bare tree: RibbonMenuItem
+GHOST colour-only: frames=6 style=True template=False size=200x32 visualChildren=0 colours=1 painted=6400 top=[#202020:6400]
+GHOST colour-only tree: RibbonMenuItem
+GHOST content-template: frames=6 style=True template=True size=200x32 visualChildren=0 colours=1 painted=0 top=[#000000:6400]
+GHOST content-template tree: RibbonMenuItem
+
+=== D. mount each type under FluentThemeManager: does an implicit style arrive? ===
+MOUNT Ribbon: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=1 background=null
+MOUNT RibbonTab: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=1 background=null
+MOUNT RibbonGroup: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=1 background=null
+MOUNT RibbonButton: frames=4 style=False template=True defaultStyleKey=null size=220x40 visualChildren=1 background=#0FFFFFFF
+MOUNT RibbonToggleButton: frames=4 style=False template=True defaultStyleKey=null size=220x40 visualChildren=1 background=#0FFFFFFF
+MOUNT RibbonCheckBox: frames=4 style=False template=True defaultStyleKey=null size=220x40 visualChildren=1 background=#00FFFFFF
+MOUNT RibbonTextBox: frames=4 style=False template=True defaultStyleKey=null size=220x40 visualChildren=1 background=#0FFFFFFF
+MOUNT RibbonSeparator: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=0 background=null
+MOUNT RibbonMenuButton: frames=4 style=False template=True defaultStyleKey=null size=220x40 visualChildren=1 background=#00FFFFFF
+MOUNT RibbonSplitButton: frames=4 style=False template=True defaultStyleKey=null size=220x40 visualChildren=1 background=#00FFFFFF
+MOUNT RibbonComboBox: frames=4 style=False template=True defaultStyleKey=null size=220x40 visualChildren=1 background=#00FFFFFF
+MOUNT RibbonMenuItem: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=0 background=#00FFFFFF
+MOUNT RibbonSplitMenuItem: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=0 background=#00FFFFFF
+MOUNT RibbonApplicationMenu: frames=4 style=False template=True defaultStyleKey=null size=220x40 visualChildren=1 background=#00FFFFFF
+MOUNT RibbonApplicationMenuItem: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=0 background=#00FFFFFF
+MOUNT RibbonApplicationSplitMenuItem: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=0 background=#00FFFFFF
+MOUNT RibbonQuickAccessToolBar: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=1 background=null
+MOUNT RibbonContextualTabGroup: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=0 background=null
+MOUNT RibbonGallery: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=1 background=null
+MOUNT RibbonGalleryCategory: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=1 background=null
+MOUNT RibbonGalleryItem: frames=4 style=False template=False defaultStyleKey=null size=220x40 visualChildren=1 background=null
+
+=== E. bare Ribbon shell ===
+SHELL frames=10 style=False template=False size=820x260 visualChildren=1 colours=19 painted=10503 top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+SHELL selectedIndex=0 selectedItem=RibbonTab
+SHELL tab0 isSelected=True tab1 isSelected=False tabRibbon=True
+SHELL tree: Ribbon(StackPanel(RibbonTab(StackPanel(RibbonGroup(…), RibbonGroup(…))), RibbonTab(StackPanel(RibbonGroup(…)))))
+SHELL minimized: IsMinimized=True IsCollapsed=False height=260 visualChildren=1
+SHELL after select 1: selectedIndex=1 tab0=False tab1=True
+SHELL restored colours=19 painted=10503
+
+ASSEMBLY 0.0.0.0 26.11.0
+theme dictionaries=87
+
+=== F. colour levers on the bare shell: what moves pixels ===
+LEVER baseline colours=19 painted=10503 top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER ribbon.Foreground: colours=19 painted=10503 moved=False top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER ribbon.Background: colours=19 painted=10503 moved=False top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER ribbon.FontSize: colours=19 painted=10503 moved=False top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER tab.Foreground: colours=19 painted=10503 moved=False top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER tab.Background: colours=19 painted=10503 moved=False top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER group.Background: colours=19 painted=10503 moved=False top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER group.Foreground: colours=19 painted=10503 moved=False top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER button.Foreground: colours=19 painted=10503 moved=False top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER button.Background: colours=23 painted=10503 moved=True top=[#000000:202697 #FFFFFF:8379 #F3F3F3:1852 #F5F5F5:148 #F6F6F6:56]
+LEVER textbox.Foreground: colours=20 painted=10503 moved=True top=[#000000:202697 #FFFFFF:8555 #FEFEFE:1856 #F5F5F5:28 #D4D4D4:12]
+LEVER separator.Background: colours=20 painted=10503 moved=True top=[#000000:202697 #FFFFFF:8771 #1483D7:1640 #F5F5F5:28 #D4D4D4:12]
+LEVER separator.StrokeBrush: colours=20 painted=10503 moved=True top=[#000000:202697 #FFFFFF:8771 #0078D4:1640 #F5F5F5:28 #D4D4D4:12]
+LEVER separator.StrokeThickness: colours=19 painted=12963 moved=True top=[#000000:200237 #FFFFFF:12871 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER menuButton.Foreground: colours=19 painted=10503 moved=False top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER menuItem.Foreground: colours=19 painted=10503 moved=False top=[#000000:202697 #FFFFFF:10411 #F5F5F5:28 #D4D4D4:12 #C2C2C2:12]
+LEVER menuItem.Background: colours=20 painted=12780 moved=True top=[#000000:200420 #FFFFFF:10411 #F3F3F3:2277 #F5F5F5:28 #D4D4D4:12]
+
+ASSEMBLY 0.0.0.0 26.11.0
+theme dictionaries=87
+
+=== G. template reach: derived Ribbon type vs its plain base ===
+REACH Button/derived: template=True tree=RibbonButton(Grid(Border#Surface(ContentPresenter(…))))
+REACH Button/plain: template=True tree=Button(Grid(Border#Surface(ContentPresenter(…))))
+REACH ToggleButton/derived: template=True tree=RibbonToggleButton(Grid(Border#Surface(ContentPresenter(…))))
+REACH ToggleButton/plain: template=True tree=ToggleButton(Grid(Border#Surface(ContentPresenter(…))))
+REACH CheckBox/derived: template=True tree=RibbonCheckBox(Grid#CheckRoot(Border#CheckSurface(Grid(…, …)), ContentPresenter#CheckLabel(TextBlock)))
+REACH CheckBox/plain: template=True tree=CheckBox(Grid#CheckRoot(Border#CheckSurface(Grid(…, …)), ContentPresenter#CheckLabel(TextBlock)))
+REACH TextBox/derived: template=True tree=RibbonTextBox(Grid(Border#OuterBorder(Grid#PART_ContentHost(…)), Border#BottomEdge))
+REACH TextBox/plain: template=True tree=TextBox(Grid(Border#OuterBorder(Grid#PART_ContentHost(…)), Border#BottomEdge))
+REACH Menu/derived: template=True tree=RibbonMenuButton(Border#LayoutRoot(ItemsPresenter(StackPanel)))
+REACH Menu/plain: template=True tree=Menu(Border#LayoutRoot(ItemsPresenter(StackPanel)))
+REACH ComboBox/derived: template=True tree=RibbonComboBox(Border#LayoutRoot(ItemsPresenter(StackPanel)))
+REACH ComboBox/plain: template=True tree=ComboBox(Grid(Border#HighlightBackground, Border#PART_MainBorder, ContentPresenter#PART_SelectionPresenter(TextBlock), TextBox#PART_EditableTextBox(Grid(…, …)), Border#DropDownOverlay, Grid#PART_DropDownArea(ToggleButton#PART_ToggleButton(…)), Popup#PART_Popup))
+
+ASSEMBLY 0.0.0.0 26.11.0
+theme dictionaries=87
+
+=== H. shell with an ItemsPresenter template ===
+PARSE shellTemplates=True
+SHELLTPL frames=12 size=820x260 colours=14 painted=213200 top=[#F3F3F3:205364 #F4F4F4:7178 #DBDBDB:296 #F5F5F5:144 #F6F6F6:90]
+SHELLTPL all colours: #DBDBDB:296 #DEDEDE:4 #E0E0E0:2 #E2E2E2:12 #E3E3E3:2 #E9E9E9:2 #EAEAEA:12 #ECECEC:4 #EFEFEF:2 #F3F3F3:205364 #F4F4F4:7178 #F5F5F5:144 #F6F6F6:90 #F8F8F8:88
+SHELLTPL dark ink pixels=0
+SHELLTPL tree: Ribbon(Border#ProbeShellRoot(ItemsPresenter(StackPanel(RibbonTab(Border#ProbeTabRoot(DockPanel(ContentPresenter(TextBlock), ItemsPresenter(StackPanel(RibbonGroup(…), RibbonGroup(…)))))), RibbonTab(Border#ProbeTabRoot(DockPanel(ContentPresenter(TextBlock), ItemsPresenter(StackPanel(RibbonGroup(…))))))))))
+SHELLTPL tab 'Home': size=812x333.9 children=1 fg=#E4000000
+SHELLTPL   group 'Clipboard': size=808x166.34 children=1 fg=#E4000000 items=5
+SHELLTPL   group 'Font': size=808x143.78 children=1 fg=#E4000000 items=3
+SHELLTPL tab 'Insert': size=812x127.56 children=1 fg=#E4000000
+SHELLTPL   group 'Gallery': size=808x103.78 children=1 fg=#E4000000 items=1
+SHELLTPL selection: index=0 tab0=True tab1=False tabRibbon=True
+SHELLTPL after select 1: index=1 tab0=False tab1=True
+SHELLTPL background lever: colours=72 painted=213200 top=[#0078D4:204022 #0F80D7:5834 #077CD5:930 #0E7FD6:886 #006CBF:294]
+SHELLTPL minimized: IsMinimized=True IsCollapsed=False height=260

@@ -139,6 +139,15 @@
   </Style>
   <Style TargetType="ToggleMenuFlyoutItem" BasedOn="{StaticResource DefaultToggleMenuFlyoutItemStyle}" />
 
+  <!-- WinUI RadioMenuFlyoutItem_themeresources.xaml:4-16 uses the toggle row's shape but starts from
+       MenuFlyoutItemBackground rather than ToggleMenuFlyoutItem's Transparent. The native toggle style is
+       still the correct host base: it carries the one surface/icon template and the label state cells, while
+       the radio control itself paints the check mark. No lookalike native RadioMenuFlyoutItem is implied. -->
+  <Style x:Key="DefaultFluentRadioMenuFlyoutItemStyle" TargetType="fluent:FluentRadioMenuFlyoutItem" BasedOn="{StaticResource DefaultToggleMenuFlyoutItemStyle}">
+    <Setter Property="Background" Value="{ThemeResource MenuFlyoutItemBackground}" />
+  </Style>
+  <Style TargetType="fluent:FluentRadioMenuFlyoutItem" BasedOn="{StaticResource DefaultFluentRadioMenuFlyoutItemStyle}" />
+
   <!-- ============ MenuFlyoutSubItem ============ -->
   <Style x:Key="DefaultMenuFlyoutSubItemStyle" TargetType="MenuFlyoutSubItem">
     <Setter Property="Background" Value="{ThemeResource MenuFlyoutSubItemBackground}" />
@@ -343,4 +352,10 @@
     </Style.Triggers>
   </Style>
   <Style TargetType="MenuItem" BasedOn="{StaticResource DefaultMenuItemStyle}" />
+
+  <!-- ModernWpf RadioMenuItem keeps MenuItem's self-painted row and changes only its selection behavior.
+       This derived style therefore inherits the same colour-only contract; it must not invent a Template that
+       the native MenuItem would store but never instantiate. -->
+  <Style x:Key="DefaultFluentRadioMenuItemStyle" TargetType="fluent:FluentRadioMenuItem" BasedOn="{StaticResource DefaultMenuItemStyle}" />
+  <Style TargetType="fluent:FluentRadioMenuItem" BasedOn="{StaticResource DefaultFluentRadioMenuItemStyle}" />
 </ResourceDictionary>

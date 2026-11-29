@@ -1,0 +1,173 @@
+<!-- WinUI 3 PagerControl.xaml / PagerControl_themeresources.xaml @19e3bdc3ccf3361393d623d3a5d2667cb8f33229 (MIT).
+     PagerControl.xaml blob 4606b2611013238bf0f5f557a79681feba7eac3a; theme-resources blob
+     33a364a33dd5ab24d2c2c3f5b7c1f660d40951cc. This adaptation uses native Jalium Button, ComboBox and
+     NumberBox parts. Display, edge and infinite states are written by FluentPagerControl because this runtime
+     has no VisualStateManager. NumberPanelItemsRepeater deliberately retains the upstream part name but is a
+     non-virtualized StackPanel; there is no ItemsRepeater in Jalium.UI 26.11.0. Pager-specific x:Double/x:String
+     rows are not introduced: dimensions are literals and the existing general Fluent brushes are referenced. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:FluentJalium.Controls.Navigation;assembly=FluentJalium">
+  <!-- Upstream PagerControlPageNavigationButtonStyle: 40x40, transparent at rest, general Fluent state brushes. -->
+  <Style x:Key="PagerControlPageNavigationButtonStyle" TargetType="Button">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border Name="RootGrid" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+            <ContentPresenter Name="Content" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+              <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter Property="Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+              <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+              <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+              <Setter Property="BorderThickness" Value="1" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Background" Value="{ThemeResource SubtleFillColorDisabledBrush}" />
+              <Setter Property="Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Upstream PagerControlNumberPanelButtonStyle: 32 minimum width, 20 minimum height. -->
+  <Style x:Key="PagerControlNumberPanelButtonStyle" TargetType="Button">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="MinWidth" Value="32" />
+    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="Padding" Value="4,0,4,0" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border Name="RootGrid" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter Property="Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+              <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+              <Setter Property="BorderThickness" Value="1" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Background" Value="{ThemeResource SubtleFillColorDisabledBrush}" />
+              <Setter Property="Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Upstream uses SymbolIcon.More. A TextBlock avoids the measured FontIcon ink gap and is not focusable. -->
+  <Style x:Key="PagerControlNumberPanelEllipsisStyle" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    <Setter Property="Width" Value="32" />
+    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+
+  <Style x:Key="DefaultPagerControlStyle" TargetType="controls:FluentPagerControl">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="FirstButtonStyle" Value="{StaticResource PagerControlPageNavigationButtonStyle}" />
+    <Setter Property="PreviousButtonStyle" Value="{StaticResource PagerControlPageNavigationButtonStyle}" />
+    <Setter Property="NextButtonStyle" Value="{StaticResource PagerControlPageNavigationButtonStyle}" />
+    <Setter Property="LastButtonStyle" Value="{StaticResource PagerControlPageNavigationButtonStyle}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:FluentPagerControl">
+          <Grid Name="RootGrid" Background="{TemplateBinding Background}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+              <Button Name="FirstPageButton" Style="{TemplateBinding FirstButtonStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Path Data="M 5,1 L 2,4.5 L 5,8 M 9,1 L 6,4.5 L 9,8" Width="10" Height="10" Stretch="Uniform"
+                      StrokeThickness="1.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+              </Button>
+              <Button Name="PreviousPageButton" Style="{TemplateBinding PreviousButtonStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Path Data="M 3,1 L 0,4.5 L 3,8" Width="8" Height="10" Stretch="Uniform"
+                      StrokeThickness="1.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+              </Button>
+            </StackPanel>
+
+            <StackPanel Name="BoxPanels" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center"
+                        VerticalAlignment="Center" Visibility="Collapsed">
+              <TextBlock Text="{TemplateBinding PrefixText}" VerticalAlignment="Center" Margin="5,0,5,0" />
+              <NumberBox Name="NumberBoxDisplay" HorizontalAlignment="Center" VerticalAlignment="Center"
+                         Minimum="1" SmallChange="1" LargeChange="5" Visibility="Collapsed" />
+              <ComboBox Name="ComboBoxDisplay" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+              <TextBlock Name="SuffixTextLabel" Text="{TemplateBinding SuffixText}" VerticalAlignment="Center" Margin="5,0,0,0" />
+              <TextBlock Name="TotalNumberOfPagesLabel" VerticalAlignment="Center" Margin="5,0,5,0" />
+            </StackPanel>
+
+            <!-- The name is upstream's; the implementation is intentionally not an ItemsRepeater. -->
+            <StackPanel Name="NumberPanelItemsRepeater" Grid.Column="1" Orientation="Horizontal"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+            <Rectangle Name="NumberPanelCurrentPageIndicator" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                       Fill="{ThemeResource AccentFillColorDefaultBrush}" RadiusX="1" RadiusY="1" Height="2"
+                       IsHitTestVisible="False" Visibility="Collapsed" />
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+              <Button Name="NextPageButton" Style="{TemplateBinding NextButtonStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Path Data="M 1,1 L 4,4.5 L 1,8" Width="8" Height="10" Stretch="Uniform"
+                      StrokeThickness="1.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+              </Button>
+              <Button Name="LastPageButton" Style="{TemplateBinding LastButtonStyle}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Path Data="M 1,1 L 4,4.5 L 1,8 M 5,1 L 8,4.5 L 5,8" Width="10" Height="10" Stretch="Uniform"
+                      StrokeThickness="1.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+              </Button>
+            </StackPanel>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="controls:FluentPagerControl" BasedOn="{StaticResource DefaultPagerControlStyle}" />
+</ResourceDictionary>

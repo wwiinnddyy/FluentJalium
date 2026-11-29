@@ -8,9 +8,52 @@
 <ResourceDictionary xmlns="http://schemas.jalium.ui/2024"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:FluentJalium.Controls;assembly=FluentJalium">
-  <!-- The pane toggle keeps the generic subtle rows. Upstream's six NavigationViewButton* names are not this
-       button's: they are read by NavigationBackButton.xaml:26-52, and this control builds no back button, so
-       publishing them here would name a surface nobody draws (audits/navigation.md §2). -->
+  <!-- The pane toggle is not NavigationBackButton and keeps the generic subtle rows. The two public back-button
+       styles below publish NavigationView's five consumed NavigationViewButton* state names for its own template. -->
+  <!-- WinUI NavigationBackButton.xaml:6-75. The runtime has no AnimatedIcon or AnimatedBackVisualSource, so the
+       fallback E72B glyph is the whole visual; pointer/pressed animation and RTL icon mirroring are not claimed. -->
+  <Style x:Key="NavigationBackButtonNormalStyle" TargetType="Button">
+    <Setter Property="FocusVisualStyle" Value="{ThemeResource FocusVisualRingStyle}" />
+    <Setter Property="Background" Value="{ThemeResource NavigationViewBackButtonBackground}" />
+    <Setter Property="Foreground" Value="{ThemeResource NavigationViewItemForeground}" />
+    <Setter Property="FontFamily" Value="Segoe Fluent Icons" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Width" Value="40" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Content" Value="&#xE72B;" />
+    <Setter Property="Margin" Value="4,2" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="Button">
+        <Border Name="RootGrid" Shape="RoundedRectangle" Background="{TemplateBinding Background}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <FontIcon Name="BackGlyph" Glyph="&#xE72B;" FontFamily="Segoe Fluent Icons"
+                    FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
+                    Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter TargetName="RootGrid" Property="Background" Value="{ThemeResource NavigationViewButtonBackgroundPointerOver}" />
+            <Setter TargetName="BackGlyph" Property="Foreground" Value="{ThemeResource NavigationViewButtonForegroundPointerOver}" />
+          </Trigger>
+          <Trigger Property="IsPressed" Value="True">
+            <Setter TargetName="RootGrid" Property="Background" Value="{ThemeResource NavigationViewButtonBackgroundPressed}" />
+            <Setter TargetName="BackGlyph" Property="Foreground" Value="{ThemeResource NavigationViewButtonForegroundPressed}" />
+          </Trigger>
+          <Trigger Property="IsEnabled" Value="False">
+            <Setter TargetName="BackGlyph" Property="Foreground" Value="{ThemeResource NavigationViewButtonForegroundDisabled}" />
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style x:Key="NavigationBackButtonSmallStyle" TargetType="Button" BasedOn="{StaticResource NavigationBackButtonNormalStyle}">
+    <Setter Property="Margin" Value="4,2,0,2" />
+  </Style>
+
   <Style x:Key="FluentNavigationPaneToggleButtonStyle" TargetType="Button">
     <Setter Property="FocusVisualStyle" Value="{ThemeResource FocusVisualRingStyle}" />
     <!-- PaneToggleButtonWidth=40 / PaneToggleButtonHeight=36 are upstream's own numbers, but x:Double rows are

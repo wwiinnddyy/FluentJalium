@@ -281,6 +281,18 @@
     </Style.Triggers>
   </Style>
 
+  <!-- WinUI Flyout_partial.cpp:77-100 creates a presenter, forwards Content and applies FlyoutPresenterStyle.
+       Jalium 26.11.0 exposes only FlyoutBase.CreatePresenter, so FluentFlyout's private ContentControl takes
+       this keyed style. The native base already owns the one popup and its outer Border (radius 8, padding 4);
+       this style deliberately adds no second surface, no popup and no public presenter type. -->
+  <Style x:Key="DefaultFluentFlyoutPresenterStyle" TargetType="ContentControl">
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{ThemeResource FocusVisualRingStyle}" />
+    <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+  </Style>
+
   <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}" />
   <Style TargetType="RepeatButton" BasedOn="{StaticResource DefaultRepeatButtonStyle}" />
   <Style TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}" />

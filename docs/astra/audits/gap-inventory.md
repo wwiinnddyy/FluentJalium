@@ -1,116 +1,135 @@
-# Astra 缺口清点（四类：控件 / 样式 / 动画 / 布局）
+# Astra 完整缺口与落地批次清单（2026-11-25）
 
 <!-- 手写的横向清点，不是生成物，也不在闸口里。每个数都写清是哪一天算的、用什么命令当场重算。
-     读数日期 2026-11-25，树 `6c4da1d` + 未提交工作树。运行时权威 NuGet Jalium.UI 26.11.0；上游权威
-     microsoft-ui-xaml @`19e3bdc3c`——参考仓只读不改。§3/§4 的键差集与动效原始测量仍保留 2026-09-25
-     的历史读数，未冒充本批重量。 -->
+     读数日期 2026-11-25，树 `3c0490a` + 未提交工作树。运行时权威 NuGet Jalium.UI 26.11.0；上游权威
+     microsoft-ui-xaml @`19e3bdc3c`——参考仓只读不改。§3/§4 的键差集与动效原始测量保留历史读数，
+     未冒充本批重量。Ribbon 已从“范围外素外观”提升为计划批，落地契约见 `audits/ribbon.md`。 -->
 
-这份文档只做一件事：把散在 `audits/*.md`、`adaptation/*.md` 与 `ROADMAP.md` 里的"还差什么"排成一张可清点的表。
-它**不新增任何主张**——某个控件的某一行能不能上屏、某个状态有没有驱动器，判据一律在那些文件里，
-这里只给指针；三条生成物（`audits/keys.md`、`audits/known-gaps.md`、`adaptation/05-native-control-vacuum.md`）
-仍然是权威，本文件与它们冲突时以它们为准。
+这份文档把散在 `audits/*.md`、`adaptation/*.md` 与 `ROADMAP.md` 里的“还差什么”排成一张可执行清单。
+它**不新增任何主张**：某个控件的某一行能不能上屏、某个状态有没有驱动器，判据一律在那些文件里；
+这里只给指针与批次顺序。三条生成物（`audits/keys.md`、`audits/known-gaps.md`、
+`adaptation/05-native-control-vacuum.md`）仍然是权威，本文件与它们冲突时以它们为准。
 
-## 1. 四个数
+## 1. 当前读数与重算命令
 
 | 量 | 读数 | 怎么重算 |
 |---|---|---|
-| 样式宇宙 | 78 条 Catalog = **52 audited / 14 own-type / 4 no-upstream-control / 8 native-adaptation / 0 ported**，13 页 Gallery | `node -e "const c=require('./samples/FluentJalium.Gallery/Catalog.json');const t={};for(const e of c.controls)t[e.parity]=(t[e.parity]||0)+1;console.log(c.controls.length,t)"` |
-| 控件真空 | 原生 163 类型 / 范围 84 名 / 可走样式层 56 / **已上隐式样式 42** / **真空且无替身 11** / 已有替身 3 / 需自有类型 28 / 范围外未样式 90 | `powershell -File tools/Report-Control-Vacuum.ps1 -Check` |
+| Gallery / Catalog | **14 页 / 87 控件**：52 audited / 23 own-type / 4 no-upstream-control / 8 native-adaptation / 0 ported | `node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('samples/FluentJalium.Gallery/Catalog.json','utf8').replace(/^\uFEFF/,''));const t={};for(const e of c.controls)t[e.parity]=(t[e.parity]||0)+1;console.log(c.pages.length,c.controls.length,t)"` |
+| 控件真空 | 原生 163 类型 / ModernWpf 范围 84 名 / 可走样式层 56 / 已上隐式样式 42 / **真空且无替身 10** / 已有替身 4 / 需自有类型快照 28 / 范围外未样式 90 | `powershell -File tools/Report-Control-Vacuum.ps1 -Check` |
+| 我们的键 | `audits/keys.md` **1453** canonical 行 / 89 份字典（368 调色板、859 令牌、226 样式），另有 101 条高对比映射；SHA-256 `231af6dd6f162fbe012a0385795d74b9b710f97f56d937d36915751b37e050b3` | `powershell -File tools/Report-AstraResourceKeys.ps1 -Check` |
+| 缺口标记库存 | `audits/known-gaps.md` 的 canonical-lines / sections / documents / sha256 以生成尾部为准；本文件新增缺口标记后必须重跑生成器 | `powershell -File tools/Report-AstraKnownGaps.ps1 -Check` |
 | 上游主题键（历史） | 2026-09-25：`controls/dev/**/*_themeresources.xaml` 共 **2903** 个 `x:Key` 名；当时我们发布 1063 个名字；**重合 798，未转录 2105**。本批未重跑差集 | `bash spike/GapInventory/keys-diff.sh`（旧读数存 `spike/GapInventory/keys-diff-raw.txt`） |
-| 我们的键 | `audits/keys.md` **1422** canonical 行 / 83 份字典（368 调色板、853 令牌、201 样式），另有 101 条高对比映射 | `powershell -File tools/Report-AstraResourceKeys.ps1 -Check` |
+
+完整串行 Release 首轮读数：构建 0 warning / 0 error；全量测试 **2003 通过 / 4 失败 / 2007 总计**。
+四个失败中三个已修（重复 `InvalidateVisual`、NavigationView 死键、foreground TemplateBinding 计数）；
+剩余一个是原生 Label 的 `TextSecondary` 探针恢复后实例不一致，聚焦回归 **150/151**。
+在探针修复并重跑完整门禁前，不得把首轮失败后的局部绿写成当前完整验收。
 
 ## 2. 差什么控件
 
-### 2.1 原生有类型、仍无隐式样式（11）
+### 2.1 本批已交付的自有类型与薄叶
 
-`Report-Control-Vacuum.ps1` 的 A 段就是这 11 行。它们不再等于"补样式就能解决"：本批已按原生契约把底座、外壳和无效模板分开判定。
+下列控件已有产品实现、主题清单、Gallery 接入与行为回归；“已交付”不等于完整 WinUI API/视觉/硬件 parity，
+剩余能力在 §2.5 与各自审计里：
+
+- 列表/布局基座：`FluentLayoutPanel`、`FluentStackLayout`、`FluentUniformGridLayout`、`FluentFlowLayout`、
+  `FluentItemsRepeater`、`FluentItemContainer`、`FluentItemsView`、`FluentPagerControl`。
+- 导航/外壳：`FluentSplitView`、`FluentTwoPaneView`、`FluentAnnotatedScrollBar`。
+- 弹层/菜单薄叶：`FluentFlyout`、`FluentRadioMenuItem`、`FluentRadioMenuFlyoutItem`。
+- 导航别名：`NavigationBackButtonNormalStyle` / `NavigationBackButtonSmallStyle` 是 keyed Button 样式，
+  不是独立控件类型；`FluentNavigationView` 本身仍不组合返回按钮实例。
+
+### 2.2 原生有类型、仍无隐式样式（10）
+
+`Report-Control-Vacuum.ps1` A 段当前 10 行。它们不等于“补样式就能解决”：
 
 | 分类 | 名单 | 当前判定 |
 |---|---|---|
 | 已有 keyed opt-in 样式 | `ContentControl`、`ItemsControl` | 不挂隐式样式；前者保留 direct-content，后者提供显式 `Border > ItemsPresenter` 模板，避免污染内部 items host |
-| 实测模板/样式不足以改变外观 | `HeaderedContentControl`、`GroupItem`、`ScrollBar`、`Thumb` | 见 `audits/base-controls.md`、`audits/scrollbar.md`；不靠假模板充数 |
+| 实测模板/样式不足以改变外观 | `HeaderedContentControl`、`GroupItem`、`Thumb` | 见 `audits/base-controls.md`；不靠假模板充数 |
 | 窗口/外壳素外观 | `NavigationWindow`、`TitleBar`、`UserControl`、`Window` | 保留原生外壳；TitleBar 只承接框架公开钩子，不声称完整 WinUI 标题栏 |
 | 原生网格附件 | `ResizeGrip` | 与 Thumb 同族，保留输入职责；未补隐式外观 |
 
-`TabControl`、`TabItem`、`Label`、`Frame`、`Page`、`ToolBar`、`StatusBar`、`StatusBarItem` 已进入 Base Controls；
-`Calendar`、`DatePicker`、`TimePicker`、`ColorPicker`、`RichTextBox`、`GridSplitter`、`GroupBox` 已分别结批。
-`MenuFlyout`、`CommandBarFlyout`、`GridView`、`Hyperlink`、`Page`、`WrapPanel` 的类型存在性也已复核：
-`Page` 已有隐式属性样式，`CommandBarFlyout` 复用 AppBar 样式，`Hyperlink`/`WrapPanel` 是无模板职责的 no-op；
-`GridView` 是 WPF `ViewBase`，不是 WinUI 列表控件，不能按同名样式冒充。
+`ScrollBar` 在真空清单里被 `FluentAnnotatedScrollBar` 顶替，但**这不是通用 ScrollBar 的完整替身**：
+拇指宽度动画、滚动条状态格与覆盖式滚动仍见 `audits/scrollbar.md` 与 §5.3。
 
-### 2.2 原生没类型：已交付与剩余队列
+### 2.3 明确不造同名类型 / 名称替代
 
-`adaptation/05` 的 D 段仍是按名字匹配的 28 行快照，不能直接读成"还缺 28 个控件"。`CommandBarFlyout`、
-`MenuFlyout`、`Page`、`WrapPanel`、`Hyperlink` 已证实是原生类型；`GridView` 是 WPF `ViewBase`，不是 WinUI 列表控件。
-Catalog 现有 **14 个 own-type 条目**：`BreadcrumbBar`、`BreadcrumbBarItem`、`DropDownButton`、`InfoBadge`、
-`PersonPicture`、`PipsPager`、`ProgressRing`、`RadioButtons`、`RatingControl`、`SelectorBar`、`SelectorBarItem`、
-`TeachingTip`、`ToggleSwitch`、`InfoBar`。`TabView` 等其它自有实现按 audited 口径另列，不重复计数。
-
-剩余可执行队列按依赖排序：
-
-| 类别 | 名单 | 当前落点 |
+| 名字 | 决定 | 判据 |
 |---|---|---|
-| 列表/布局基座 | `LayoutPanel`、`StackLayout`、`UniformGridLayout`、`FlowLayout`、`ItemsRepeater`、`ItemContainer`、`ItemsView`、`PagerControl` | 26.11.0 整层缺失；先非虚拟化 layout/repeater，再容器选择，再 pager |
-| 导航与外壳 | `SplitView`、`TwoPaneView`、`AnnotatedScrollBar` | 自有类型；不得用 ScrollViewer 改名冒充 |
-| 导航别名 | `NavigationBackButton` | 不是独立控件类型；落 keyed `Button` 样式 |
-| 弹层与菜单 | `Flyout`、`RadioMenuItem`、`RadioMenuFlyoutItem` | 薄 `FlyoutBase` 实现与 radio 分组行为 |
-| 明确替代 | `SplitMenuFlyoutItem`、`MenuScroller`、`MenuScrollViewer` | 前者两行主项/子项替代，后两者复用原生菜单滚动，不造同名空壳 |
-| 名称替代 | `AutoSuggestBox` | 当前是 `AutoCompleteBox` 适配；查询事件、Header/QueryIcon 等成为实测需求后再起自有子类 |
+| `SplitMenuFlyoutItem` | 不造同名空壳；主项/子项两行替代 | `audits/menu-flyout.md` §6 |
+| `MenuScroller` / `MenuScrollViewer` | 不造同名空壳；复用原生菜单滚动 | `audits/menu-flyout.md` §6 |
+| `AutoSuggestBox` | 当前是 `AutoCompleteBox` 适配；查询事件、Header/QueryIcon 等成为实测需求后再起自有子类 | `audits/autosuggestbox.md` |
+| `GridView` | 原生是 WPF `ViewBase`，不是 WinUI 列表控件；不能按同名样式冒充 | `audits/base-controls.md`、§F 复测 |
+| `Card` / `CardAction` / `CardGroup` / `CardElement` | 已判定不起自有类型 | ROADMAP 阶段 4/5 决定 |
+| `Hyperlink` / `WrapPanel` / `Page` | 原生类型存在但职责不同：Span / 无模板面板 / 已有属性样式；不假模板 | `audits/base-controls.md` |
 
-`Card` 已判定不起自有类型；`PipsPager` 与 `Divider` 已交付但不在 ModernWpf 的原始分母里。
-剩余队列的契约与顺序见 ROADMAP 2026-11-25 各节，完成状态以 Catalog、审计和测试为准。
+### 2.4 Ribbon：R0/R1/R3 已交付，外壳族按实测留在范围外
 
-### 2.3 范围之外、会露框架素外观的 90 个
+`adaptation/05` E 段仍把 Ribbon 全族列在“Jalium 独有、ModernWpf 范围不覆盖”的名字里，
+因为生成器按 ModernWpf 文件/目录名锚定范围。**产品决定已改变**：Ribbon 的 13 个可样式化类型已落地，
+外壳族八个类型则按实测留在范围外。
 
-Jalium 独有、ModernWpf 名单里没有：`Ribbon` 全族、图表全族（`BarChart`/`PieChart`/`Sparkline`/…）、
-`Markdown`/`FlowDocument`/`JsonTreeViewer`/`Terminal`/`HexEditor`/`QRCode`/`MapView`，
-以及 `SwipeControl`、`RangeSlider` 等。`TabItem` 已进入 Base Controls，不再属于这一档。
-本层的规矩仍是"Gallery 里出现任何一个都必须显式标未样式化"（`adaptation/05` E 段）。
+- 落地契约与实测读数：`audits/ribbon.md` §0/§6/§7，原始输出 `adaptation/s6u-ribbon-raw.txt`，探针 `spike/RibbonProbe`。
+- 已交付：`Styles/Ribbon.jalxaml`（13 keyed + 13 implicit，Manifest 已登记）、
+  `AstraRibbonTests`（39 条）、Catalog 13 条 `native-adaptation`、Gallery CommandBar 页的 Ribbon 一节与中英目录。
+- 原生事实：21 个 public 具体 Ribbon 类型在 26.11.0 导出；无默认 Ribbon 样式；
+  WinUI pinned commit 无 Ribbon 声明；ModernWpf 自身无 Ribbon 样式，只有第三方 Fluent.Ribbon interop 样例。
+- 实测改掉的三条假设：①菜单派生支的模板**存而不用**（0 视觉子元素 / 0 绘制像素），不是 ghost 而是死路；
+  ②`RibbonButton`/`RibbonToggleButton`/`RibbonCheckBox`/`RibbonTextBox`/`RibbonMenuButton` **确实继承** Astra 基类隐式行，
+  部件名逐字相同；③`RibbonComboBox` 拿到的是 **Menu** 的 LayoutRoot，不是 ComboBox 的模板。
+- 外壳族不发布行的判据：裸外壳上 ribbon/tab/group 的 Foreground、Background、FontSize 与 button/menuItem 的
+  Foreground **推不动任何像素**；挂 ItemsPresenter 模板后容器与选择同步都通、Background 也铺满，
+  但深色墨像素为 0，文字通路未证。
+- Catalog parity：`native-adaptation`，不是 `audited`，也不是 `own-type`。
+- 仍开：独立 `ribbon` 页（现在只有 CommandBar 页上一节，像素闸未增腿）、外壳模板的文字通路、
+  popup chrome 归属、HighContrast 与真实硬件输入。
+
+### 2.5 已交付控件里仍开着的控制能力
+
+| 控件/族 | 仍缺什么 | 判据 |
+|---|---|---|
+| `FluentItemsRepeater` / `FluentItemsView` | 非虚拟化；没有 cache/recycle/虚拟化承诺；ItemsView 选择是基础行为，不是完整 WinUI API | `audits/items-repeater.md`、`audits/itemsview.md` |
+| `FluentNavigationView` | top mode、header/separator/settings、返回按钮实例；条目 checked 态不存在 | `audits/navigation.md` §2/§6/§12 |
+| 通用 `ScrollBar` | 拇指 8↔12 动画、完整状态格、覆盖式滚动；AnnotatedScrollBar 不替代这些 | `audits/scrollbar.md` |
+| `FluentSplitView` / `FluentTwoPaneView` | 基础显示模式/阈值已有；视觉像素、真实硬件输入、完整 WinUI 状态动画未声明 | `audits/splitview.md`、`audits/twopaneview.md` |
+| `FluentAnnotatedScrollBar` | 非虚拟化标注基础已有；完整滚动虚拟化/硬件输入/像素 parity 未声明 | `audits/annotated-scrollbar.md` |
+| `FluentPagerControl` | 四种显示模式与页码跳转已有；完整视觉/硬件输入未声明 | `audits/pager-control.md` |
+| `FluentFlyout` / radio 菜单叶 | 原生 `Hide()` 一次 Closing 两次 Closed 的限制保留；radio mark 仍是 check glyph，不是 WinUI radio dot | `audits/menu-flyout.md` §6 |
+| `CommandBar` / `SplitButton` / DataGrid / TabView | 开放态/溢出、FlyoutOpen/TouchPressed/Checked、十七格状态矩阵、禁用格预测等仍开 | §3.2 |
+
+### 2.6 范围之外、会露框架素外观的其余名字
+
+除 Ribbon 已提升为计划批外，Jalium 独有、ModernWpf 名单里没有的其余类型仍不做 Fluent 还原：
+图表全族（`BarChart`/`PieChart`/`Sparkline`/…）、`Markdown`/`FlowDocument`/`JsonTreeViewer`/
+`Terminal`/`HexEditor`/`QRCode`/`MapView`，以及 `SwipeControl`、`RangeSlider` 等。
+本层规矩仍是：Gallery 里出现任何一个都必须显式标“未样式化”（`adaptation/05` E 段）。
+若未来要把其中某族提升为计划批，必须像 Ribbon 一样先写落地审计、探针与验收闸口。
 
 ## 3. 差什么样式
 
-本节保留 2026-09-25 的键差集测量，用于解释未转录行的构成；它不是 26.11.0 当前发布键数。
-当前发布数以 `audits/keys.md` 的 1422 行为准。
+### 3.1 历史键差集（不是当前发布数）
+
+本节保留 2026-09-25 的测量，用于解释未转录行的构成。当前发布数以 `audits/keys.md` 1453 行为准。
 
 按行类型看那 2105 个未转录的上游名（同一名字在两份文件里有两种行类型时会重复入桶，桶和 2187 > 2105）：
 
 | 上游行类型 | 上游条数 | 我们没发 | 为什么 |
 |---|---|---|---|
-| `StaticResource` 别名 | 1520 | **913** | 绝大多数属 §2 里没排到的控件族；已排到的族按"没有 DP 就没有格子"逐条给过理由不发 |
+| `StaticResource` 别名 | 1520 | **913** | 绝大多数属未排到控件族；已排到的族按“没有 DP 就没有格子”逐条给过理由不发 |
 | `SolidColorBrush` | 499 | 462 | 同上，另含 elevation 渐变那一族（本层改实底并有标注） |
-| `Style` | 178 | **120** | 见 §3.1 |
-| `Thickness` | 334 | 230 | 能发但没消费点的一律不发（闸口判红死键）；其余属未排到的族 |
-| `x:Double` | 285 | **283** | **运行时载不动**：`x:Double` 行让整份字典解析失败，`sys:Double` 读回恒 0（`ROADMAP.md:923-929`） |
+| `Style` | 178 | **120** | 见 §3.3 |
+| `Thickness` | 334 | 230 | 能发但没消费点的一律不发（闸口判红死键）；其余属未排到族 |
+| `x:Double` | 285 | **283** | **运行时载不动**：`x:Double` 行让整份字典解析失败，`sys:Double` 读回恒 0 |
 | `x:String` | 48 | 47 | 时长/曲线串：本运行时没有 Storyboard 吃它（§4） |
-| `AcrylicBrush` | 44 | 43 | **运行时没有 `AcrylicBrush` 类型**（`audits/flyout-presenter.md:85`） |
+| `AcrylicBrush` | 44 | 43 | **运行时没有 `AcrylicBrush` 类型** |
 | `Color` / `FontWeight` / `ControlTemplate` / `x:Boolean` / 对齐枚举 | 31/13/13/7/10 | 31/13/13/7/10 | 多为模板内联件与未排到族的资源 |
-| `CornerRadius` | 25 | 13 | 含 `CornerRadiusFilterConverter` 一族（本层靠模板里手写四角，如 `Surfaces.jalxaml:91`） |
+| `CornerRadius` | 25 | 13 | 含 `CornerRadiusFilterConverter` 一族（本层靠模板里手写四角） |
 
 未转录名里含 acrylic/reveal/smoke/mica 的共 **284** 条；按控件族最多的是
 `AppBar` 135、`Calendar` 104、`NavigationView` 76、`ListView` 69、`ToggleSwitch` 62、`Menu` 58、
 `GridView` 52、`DatePicker` 47、`TitleBar` 46、`ToggleButton` 45、`TimePicker` 43、`CommandBarFlyout` 42、
 `Slider` 41、`TabView` 37。
-
-### 3.1 命名 Style（历史差集）：上游 178 条，当时同名只发 58 条
-
-（"58"是 178 减去下表那 120 条之差，不是"我们一共只有 58 条样式"。当前 `audits/keys.md` 的
-201 style rows 是 26.11.0 工作树按层切的口径，包含隐式样式，不能与历史同名差集互相引用。）
-
-没发的那 120 条里最要紧的三簇（完整名单在 `spike/GapInventory/keys-diff-raw.txt`）：
-
-1. **Reveal hover 整族 26 条**——`ButtonRevealStyle`、`AppBarButtonRevealStyle`、`ListViewItemRevealStyle`、
-   `GridViewItemRevealStyle`、`MenuFlyoutItemRevealStyle`、`ComboBoxItemRevealStyle`、`SplitButtonRevealStyle`…
-   运行时没有 `RevealBrush` 类型（Gallery Materials 页 :128 已把这句话写进界面文案），
-   所以这一簇不是"忘了抄"，是**这条通路在 26.10.9 上不存在**。它该在账上有自己一条整族账，现在只有散在各族的说法。
-2. **NavigationView 的条目呈现样式 11 条**——`MUX_NavigationViewItemPresenterStyleWhenOnLeftPane`／
-   `…WhenOnTopPane`／`…WithRevealFocus`、`NavigationViewPaneSearchButtonStyle`、
-   `NavigationViewOverflowButtonStyleWhenPaneOnTop`、`PaneToggleButtonStyle`。
-   自有 `FluentNavigationView` 目前只有左栏静息一态：**顶栏模式（Top nav）整条没有**。
-3. **`Default*Style` 一族**——`DefaultToggleSwitchStyle`、`DefaultProgressBarStyle`、`DefaultScrollBarStyle`、
-   `DefaultSplitViewStyle`、`DefaultGridViewItemStyle`、`DefaultFlyoutPresenterStyle`、
-   `DefaultRadioMenuFlyoutItemStyle`、`DefaultSplitMenuFlyoutItemStyle`、`DefaultRichEditBoxStyle`、
-   `DefaultAutoSuggestBoxStyle`、`SplitButtonCommandBarStyle`（`audits/app-bar.md:89` 第 6 条点名的就是它）、
-   `InfoBarCloseButtonStyle`、`ExpanderHeaderDownStyle`/`UpStyle`、`ItemContainerSelectionCheckboxStyle`。
 
 ### 3.2 已覆盖控件里欠着的状态格
 
@@ -120,151 +139,131 @@ Jalium 独有、ModernWpf 名单里没有：`Ribbon` 全族、图表全族（`Ba
 | `SplitButton` 的 `FlyoutOpen`/`TouchPressed` + 九条 Checked | `audits/splitbutton.md` 缺口 1 |
 | 菜单族 11 行撤回（框架自绘只读运行时自己那张调色板）、子菜单进程内开不出 | `audits/menu-flyout.md:141` |
 | DataGrid 的十七格状态矩阵、行头四枚 gripper | `audits/datagrid.md` §5 |
-| `TabView.jalxaml:38` 那行禁用格（载体只在溢出时实现，至今是预测不是读数） | `audits/foreground.md` 7.6、`ROADMAP.md:4296` |
-| 逐控件高对比视觉态：只有 101 键映射，一条 HC 状态格都没移植 | `adaptation/04`、不声称清单 `ROADMAP.md:930` |
-| 间距/度量逐控件量化：只有 InfoBar、Menu 条目、命令栏条目、`ComboBoxItem`、`Slider` 五处对过数 | `ROADMAP.md:917` |
+| `TabView.jalxaml:38` 那行禁用格（载体只在溢出时实现，至今是预测不是读数） | `audits/foreground.md` 7.6 |
+| 逐控件高对比视觉态：只有 101 键映射，一条 HC 状态格都没移植 | `adaptation/04` |
+| 间距/度量逐控件量化：只有 InfoBar、Menu 条目、命令栏条目、`ComboBoxItem`、`Slider` 五处对过数 | ROADMAP 不声称清单 |
 
-## 4. 差什么动画
+### 3.3 命名 Style 历史差集
 
-本节记录 26.10.9 的首轮机制测量；26.11.0 的 SelectorBar、RichTextBox、Calendar 等新批继续验证了
-"无 VSM、无数值资源动画时钟"的限制，但没有重跑整张上游键表，因此下表仍是历史证据而非新测量。
+上游 178 条命名 Style，当时同名只发 58 条。没发的 120 条里最要紧的三簇
+（完整名单在 `spike/GapInventory/keys-diff-raw.txt`）：
 
-### 4.1 三条把整块判死的实测
+1. **Reveal hover 整族 26 条**：运行时没有 `RevealBrush` 类型，不是“忘了抄”，是通路不存在。
+2. **NavigationView 条目呈现样式 11 条**：顶栏模式整条没有；左栏 presenter 与 reveal focus 未移植。
+3. **`Default*Style` 一族**：含 `DefaultSplitViewStyle`、`DefaultFlyoutPresenterStyle`、
+   `DefaultRadioMenuFlyoutItemStyle`、`DefaultAutoSuggestBoxStyle`、`SplitButtonCommandBarStyle`、
+   `InfoBarCloseButtonStyle`、`ExpanderHeaderDownStyle`/`UpStyle`、`ItemContainerSelectionCheckboxStyle` 等。
+   其中部分已随本批自有类型/薄叶落地，剩余以当前 `keys.md` 与各族审计为准。
+
+## 4. 差什么动画与材质
+
+### 4.1 机制级限制（历史测量，26.11.0 新批继续验证但未重跑整张键表）
 
 | 机制 | 读数 | 后果 |
 |---|---|---|
-| 没有 `VisualStateManager` 通路 | 标记里写 `VisualStateManager.VisualStateGroups` **两种写法都抛**（`adaptation/00:16`，S0-d 补强 :520-528：`Jalium.UI.Controls.VisualStateManager` 在已加载程序集里不存在；`Jalium.UI.VisualStateManager` 这个名字在 `s0v` 名单里有，但没人查状态组） | 上游 VSM 里所有 Storyboard **一条都搬不过来** |
-| 变换不参与动画时钟 | 静态赋值的 `RotateTransform` 生效，同一 `Angle` 挂 `Forever` 的 `DoubleAnimation` 三个采样点仍是 0（`adaptation/00:1808-1811`）；markup `Storyboard` 水合为 0 子元素 | 要动只能**帧循环直写属性**；本层只有两台：`Motion/NavigationIndicatorAnimator.cs`、`Motion/ProgressRingAnimator.cs` |
-| 数值/时长行载不动 | `x:Double` 整份字典失败、`sys:Double`/`sys:TimeSpan` 恒默认值（`ROADMAP.md:923-929`）；`x:String` 时长行交付的是 180 ms 框架默认值（`audits/motion.md:44-57`） | 上游 13 条时长键只转录 3 条 `<Duration>`；模板侧 21 处过渡全吃这 3 个键（`audits/motion.md:64,84`） |
+| 没有 `VisualStateManager` 通路 | 标记里写 `VisualStateManager.VisualStateGroups` 两种写法都抛 | 上游 VSM 里所有 Storyboard 一条都搬不过来 |
+| 变换不参与动画时钟 | 静态 `RotateTransform` 生效，同一 Angle 挂 Forever 的 DoubleAnimation 三采样点仍是 0；markup Storyboard 水合为 0 子元素 | 要动只能帧循环直写属性；本层只有 NavigationIndicatorAnimator 与 ProgressRingAnimator 两台 |
+| 数值/时长行载不动 | `x:Double` 整份字典失败、`sys:Double`/`sys:TimeSpan` 恒默认值 | 上游 13 条时长键只转录 3 条 `<Duration>`；模板侧过渡全吃这 3 个键 |
 
-没有 `KeySpline` 可放（`TransitionTimingFunction` 是枚举），所以上游那条
-`ControlFastOutSlowInKeySpline` 永远只是枚举近似。
+没有 `KeySpline` 可放（`TransitionTimingFunction` 是枚举），上游 `ControlFastOutSlowInKeySpline` 永远只是枚举近似。
 
 ### 4.2 具体缺哪些动效
 
 | 上游有的 | 我们现在的 | 判据 |
 |---|---|---|
-| `AnimatedIcon` + `AnimatedAcceptVisualSource`（勾选逐帧）、`AnimatedChevronUpDownSmallVisualSource`、按钮状态换帧 | 全族没有（26.10.9 的 61 个 dll 查无此名），折角用 `Path` + 固定 +90° | `audits/button.md:43,190`、`audits/checkbox-radiobutton.md:36`、`audits/expander.md:76` |
-| ProgressBar 两段不定指示器滑移 | **不定进度是静图**（只交付宿主给的静态 1/3 段），无 `TemplateSettings` 可转录 | `audits/progress-bar.md:80,84,87` |
-| ScrollBar 拇指 8↔12 与 0.167 s 关键帧、`AnnotatedScrollBar` | 部件宽度与动画都拿不到 | `audits/scrollbar.md:93` |
-| Slider 拇指挤压 `ScaleX/Y` 0.86/1.167 | 改成 `Width/Height` 12→14→10→12 的近似，**没有过程证据** | `audits/slider.md:81` |
-| `ThemeShadow`（TeachingTip 的 300/200 ms 位移 + 阴影） | 运行时没有 `ThemeShadow` | `audits/teachingtip.md:116`、`audits/numberbox.md:78` |
-| 真指针 hover/press 的时长与换色过程 | 只在一次性探针里过（`SetCursorPos`），**不进常跑闸口**；触摸与笔从未真机验证 | `ROADMAP.md:1034`、#13、#73 |
-| `ReduceMotion` 的覆盖 | 只管**下一次**过渡；ProgressRing 自转按上游证据故意不受门 | `audits/motion.md:85,87-92` |
+| `AnimatedIcon` + VisualSource 全族 | 全族没有；折角用 Path + 固定角度 | `audits/button.md`、`audits/checkbox-radiobutton.md`、`audits/expander.md` |
+| ProgressBar 两段不定指示器滑移 | 不定进度是静图，无 `TemplateSettings` 可转录 | `audits/progress-bar.md` |
+| ScrollBar 拇指 8↔12 与 0.167 s 关键帧 | 部件宽度与动画都拿不到 | `audits/scrollbar.md` |
+| Slider 拇指挤压 ScaleX/Y | 改成 Width/Height 近似，没有过程证据 | `audits/slider.md` |
+| `ThemeShadow` | 运行时没有 `ThemeShadow` | `audits/teachingtip.md`、`audits/numberbox.md` |
+| 真指针 hover/press 时长与换色过程 | 只在一次性探针里过，不进常跑闸口；触摸与笔从未真机验证 | ROADMAP #13/#73 |
+| `ReduceMotion` 覆盖 | 只管下一次过渡；ProgressRing 自转按上游证据故意不受门 | `audits/motion.md` |
 
-### 4.3 这一族里从未进过账的那批
+### 4.3 材质工作流
 
-下列名字在 `docs/astra/**` 与 `src/FluentJalium/**` 里的命中数是 0 或 1，也就是说**连"做不到"都没写过**：
+`src/FluentJalium` 里 `BackdropEffect`/`AcrylicEffect`/`MicaEffect`/`DropShadowEffect` 命中数是 **0**；
+`SystemBackdrop` 只出现在 Gallery 窗口的 `SystemBackdrop="None"`。窗口级背衬是真的
+（`WindowBackdropType` 五档，Settings 页有开关），元素级材质没有类型可用。
+C1 层语义映射表、C2 背衬可调参数、C3 elevation 真渐变三条都未结；
+现在除 `TabViewSelectedItemBorderBrush` 一处手写渐变外全是实底替代。
+
+### 4.4 从未进账的动画/机制名字
+
+下列名字在 `docs/astra/**` 与 `src/FluentJalium/**` 里的命中数是 0 或 1，也就是说连“做不到”都没写过：
 `ContentThemeTransition`、`AdditionRemoveThemeTransition`、`RepositionThemeTransition`、
 `EntranceThemeTransition`、`PopupThemeTransition`、`ConnectedAnimation`、`MotionController`、
-`ParallaxView`、`PullToRefresh`/`RefreshContainer`、`UniformGridLayout`、`FlowLayout`、`InkToolbar`。
-`known-gaps.md` 自己写明"这份计数是坦率的地板、不是完备性证明"——§8 就是照着这句话补的第一批。
+`ParallaxView`、`PullToRefresh`/`RefreshContainer`、`InkToolbar`。
+`UniformGridLayout`/`FlowLayout` 已随本批布局基座交付，不再属于缺席名单。
+`known-gaps.md` 自己写明“这份计数是坦率的地板、不是完备性证明”。
 
-## 5. 差什么布局
+## 5. 差什么布局与外壳
 
-### 5.1 运行时没有那一层布局基座
+### 5.1 布局基座现状
 
-26.11.0 仍缺 `LayoutPanel`、`StackLayout`、`UniformGridLayout`、`FlowLayout`、`ItemsRepeater`、
-`ItemsView`、`ItemContainer`、`PagerControl`、`SplitView`、`TwoPaneView`、`AnnotatedScrollBar`；
-`PersonPicture` 与 `SelectorBar` 已由 Astra 自有类型交付，不再属于缺席名单。`WrapPanel` 有原生类型，
-但它是无模板职责的布局面板，不挂隐式背景样式；`GridView` 是 WPF `ViewBase`，不能当 WinUI 列表控件。
-
-后果说白：WinUI 那套"虚拟化 + 可换布局 + 条目容器与控件解耦"的列表基座仍**整块缺失**，
-本层当前只有 `VirtualizingStackPanel` 与框架自带的 `ListBox`/`ListView`/`TreeView`/`DataGrid`/`TreeDataGrid`；
-`NavigationView` 的面板在上游是 `SplitView`，我们的 `FluentNavigationView` 只能自造 `PART_PaneRoot`。
-下一批先交非虚拟化 layout/repeater，再补 ItemsView/Pager；不发布尚未实现的 cache、recycle 或虚拟化承诺。
+26.11.0 原生仍缺 `LayoutPanel`、`StackLayout`、`UniformGridLayout`、`FlowLayout`、
+`ItemsRepeater`、`ItemsView`、`ItemContainer`、`PagerControl`、`SplitView`、`TwoPaneView`、
+`AnnotatedScrollBar`；本批已用 Astra 自有类型补齐**非虚拟化基础层**。
+仍不发布 cache、recycle 或虚拟化承诺。`WrapPanel` 有原生类型，但它是无模板职责的布局面板；
+`GridView` 是 WPF `ViewBase`，不能当 WinUI 列表控件。
 
 ### 5.2 度量不能随主题走
 
-`x:Double` 与 `sys:Double` 那两条（§4.1 第三行）意味着**上游分主题切换的度量一律只能写成字面量**：
-切主题不会重排任何东西，而 283 条 `x:Double` 上游行因此永远发不出去。
+`x:Double` 与 `sys:Double` 的限制意味着上游分主题切换的度量一律只能写成字面量：
+切主题不会重排任何东西，283 条 `x:Double` 上游行因此永远发不出去。
 `Metrics.jalxaml` 顶上记着这条规矩的来历。
 
 ### 5.3 已经量到、还开着的布局级缺陷
 
 | 缺陷 | 现状 | 判据 |
 |---|---|---|
-| `DataGridRow` 不能换模板（内容 visual 丢在模板拆除里） | 行**保留框架模板**，只有宿主/单元格/两种表头四份样式发得出 | `audits/datagrid.md:166,173`、`ROADMAP.md:1077` 起第五段 |
-| `ScrollViewer` 在 `Auto` 下**只在右侧扣走 12 DIP** 布局宽度 | 已按 `Auto → Hidden` 在四处落点改掉；代价是**可见滚动条没有了**（本框架没有覆盖式滚动条） | `ROADMAP.md:278` |
-| 圆角绝对尺寸测不准 | 弧长比 `半径×1.75` 短同一个系数、系数未解释；只声称比值不声称绝对值，**适用于本层每一个圆角** | `ROADMAP.md:906` |
-| 弹层偏移（right-gap）一族 | 弹层外壳尺寸与那层 Border 归框架，本层只拿到内缩与色 | `audits/right-gap.md` §5（该节逐条在册，行数只认 `known-gaps.md`） |
-| 评分子格被裁右半边 | #98 已修（一条横向定量通道 + 三件事同时翻绿）；**填充色到达像素仍无断言**，且捕获里出现过一次的填充穿继承色那一幕（机制未定） | `ROADMAP.md:5039` 起、`audits/rating-control.md` §13/§14 |
-| 标题栏与窗口外壳 | 返回键、窗格键、`Subtitle`、中央自定义内容、`ExtendsContentIntoTitleBar` **无公开面**；Gallery 那 90 DIP 头部带里 42 DIP 是等外壳接汉堡的欠账 | `audits/window-shell.md`、`ROADMAP.md` 不声称清单 |
+| `DataGridRow` 不能换模板 | 行保留框架模板，只有宿主/单元格/两种表头四份样式发得出 | `audits/datagrid.md` |
+| `ScrollViewer` 在 Auto 下只在右侧扣走 12 DIP 布局宽度 | 已按 Auto → Hidden 在四处落点改掉；代价是可见滚动条没有了 | ROADMAP 不声称清单 |
+| 圆角绝对尺寸测不准 | 弧长比半径×1.75 短同一个系数、系数未解释；只声称比值不声称绝对值 | ROADMAP 不声称清单 |
+| 弹层偏移（right-gap）一族 | 弹层外壳尺寸与那层 Border 归框架，本层只拿到内缩与色 | `audits/right-gap.md` §5 |
+| 评分子格填充色到达像素仍无断言 | #98 已修几何；填充穿继承色那一幕机制未定 | `audits/rating-control.md` §13/§14 |
+| 标题栏与窗口外壳 | 返回键、窗格键、Subtitle、中央自定义内容、ExtendsContentIntoTitleBar 无公开面 | `audits/window-shell.md` |
 
-## 6. 账本自己的四条账（①②本批已结，③④还开着——这一节决定下一批做什么）
+## 6. 落地批次队列（建议顺序，未批准不自动实施）
 
-### 6.1 `adaptation/05` 过期一整个阶段的过程与现行防护
+| 优先级 | 批次 | 要做什么 | 落地文档 | 当前状态 |
+|---|---|---|---|---|
+| P0 | 当前树验收收口 | 修 Label `TextSecondary` 探针恢复；重跑完整 Release、39 腿像素、调色板与三份库存；回写 ROADMAP | `ROADMAP.md` 当前树收口节、本文件 §1 | 进行中；首轮 2003/2007，聚焦 150/151 |
+| P1 | **Ribbon 原生族 Fluent 适配** | R0 探针 → R1 样式 → R2 Gallery/本地化 → R3 回归；菜单派生分支先防 ghost，CLR 属性不假装可样式 | `audits/ribbon.md` §7、`adaptation/s6u-ribbon-raw.txt`、`Styles/Ribbon.jalxaml`、`AstraRibbonTests` | R0/R1/R3 已交付（39 条）；R2 只有 CommandBar 页一节，外壳族按实测不做 |
+| P2 | NavigationView / ScrollBar / 窗口外壳 | top mode、header/separator/settings、返回按钮实例要么实现要么明确不做；通用 ScrollBar 拇指动画；窗口外壳公开面 | 更新 `audits/navigation.md`、`audits/scrollbar.md`、`audits/window-shell.md` | 缺口已登记，未排实施 |
+| P3 | 列表/分页/分屏 parity 补强 | ItemsRepeater 虚拟化/recycle 决策；ItemsView 完整选择/API；SplitView/TwoPaneView/AnnotatedScrollBar/Pager 视觉与硬件输入 | 更新各自审计；新增像素/硬件证据文件 | 基础已交付，parity 未声明 |
+| P4 | 材质/动效机制 | Acrylic/Reveal/ThemeShadow/VSM/ConnectedAnimation 要么运行时升级，要么整族 Known Gap；C1 映射表落 `adaptation/` | 新增 `adaptation/` 材质映射；更新 `audits/motion.md` | 机制限制已量，工作流未结 |
+| P5 | 范围外 Jalium 独有族 triage | 图表/Markdown/Ribbon 以外的素外观族只在 Gallery 暴露时显式标未样式化；若提升为计划批，先写审计 | 更新 `adaptation/05` 手写段与对应审计 | Ribbon 已提升；其余未排 |
 
-`keys.md` 与 `known-gaps.md` 各有生成器 + `-Check`，串行闸口每次重算；**真空清单原本两样都没有**。
-落库的那份停在"已上隐式样式 13 / 真空 41"，2026-09-25 复测为 **30 / 23**，2026-11-25 当前为 **42 / 11**。原因很具体：
-**生成器只发 A-E 五段与那个"证明不了什么"的尾巴，而后来有人在同一个文件上手写了 §D 的失效警告与
-整段 §F 复测（2026-09-19 对着 26.10.9 量出三条假阴性）——再跑一次工具，这两块就被删了。**
-这份文件因此处在"不跑就过期、跑就丢结论"的两难里，而过期是无声的那一支。
+每批交付必须包含：
 
-本批把两难拆开了，三条都已落地：
+1. 上游/原生文件证据（blob 或 pinned commit），以及“没有上游”的明确搜索记录。
+2. 探针原始输出与 A/B；不能只给模板或 wrapper。
+3. 产品样式/代码、Manifest、Catalog、本地化目录同步。
+4. 聚焦回归 + 完整串行 Release + 页面像素 + 调色板 + 三份库存 `-Check`。
+5. 四类证据分开：构建 / 行为 / 视觉像素 / 硬件输入。
+6. Known Gaps 显式写进审计，并重跑 `Report-AstraKnownGaps.ps1`。
 
-| 落地 | 内容 |
-|---|---|
-| 生成器 | 哨兵 `<!-- hand notes: … 原样保留这一行往下的一切内容 -->` 以下**逐字带回**；生成的尾巴上加一行 `<!-- generated-lines=N sha256=… -->`，只盖生成段，所以改手写注记永远不会被当成过期 |
-| `-Check` | **整文档比较**，不是只比戳。第一版写的就是只比戳，验牙当场量出它的瞎处：手改生成段里那个 `30`→`29`，戳没动、重跑出来的生成段也没动，`-Check` 照样绿——正是它该抓的那种漂移 |
-| 闸口 | `Test-AstraGates.ps1` 末尾加一步 `==> control vacuum inventory`（缺 `../ModernWpf` 参考仓时**响亮地失败**，不给自己一个空绿的余地） |
+## 7. 账本自己的防护
 
-验牙：`bash spike/GapInventory/check-teeth.sh` 七步 `TEETH OK`——①重跑并快照 ②`-Check` 绿
-③**手改生成段必红**（报"first difference at line 12"）④按字节快照还原必绿
-⑤哨兵以下加一条注记 → 重跑必须还在、`-Check` 必须仍绿 ⑥把 `ToolBar` 从分母里删掉，生成段
-42 行不同（源侧漂移也红）⑦末态与快照字节相同。2026-11-25 当前读数：`57 generated lines, 21 hand lines`，
-三条库存 `-Check` 均为 current。`spike/ControlCensus` 的原始输出仍是 2026-09-18 的；
-当前 163 个原生类型是沿用该分母，不把它冒充成 26.11.0 的重新普查。
+`keys.md` 与 `known-gaps.md` 各有生成器 + `-Check`，串行闸口每次重算。
+`control-vacuum.md` 现在也有哨兵以下手写保留、整文档 `-Check` 与闸口步；
+手改生成段必红，哨兵以下加结论不会被重跑删除。验牙记录见
+`spike/GapInventory/check-teeth.sh` 与 ROADMAP 对应节。
 
-### 6.2 文案与账本相互矛盾的一处（本批已结）
-
-Gallery 的弹层那张卡悬停提示原本写着 **"Flyout surface, acrylic fill"**
-（`samples/FluentJalium.Gallery/MainWindow.jalxaml:186`），而 `audits/flyout-presenter.md:85` 第 2 条
-逐字是**"弹层材质是实底，不是 acrylic"**——界面向用户主张的比账本乐观。
-已按账本改口为 "solid fill (this runtime has no AcrylicBrush; the key holds upstream's own FallbackColor)"，
-同一句里另外两个数先各自核过再留下：描边 1 是 `ThemeResources/ToolTip.jalxaml` 那条
-`ToolTipBorderThemeThickness`（每个分支都是 1），320 是上游 `ToolTipMaxWidth` 因 `x:Double`
-载不动而落成的样式字面量（`audits/tooltip.md:27,72`）。
-
-证据分两栏，不许互相顶：**构建** = `dotnet build samples/FluentJalium.Gallery -c Debug`
-`0 个警告 / 0 个错误`（1 m 18 s，增量重跑读数相同）。**冒烟未拿到** =
-`tools/Test-AstraGallerySmoke.ps1` 在同一步 `WaitForInputIdle(30s)` 上，**本批未动的 `surfaces`
-与动过的 `overview` 一样红**，所以这条落 #47/#35/#90 那一族（机器负载下的等待判据），
-不归给这次改动；这一句的判据是那次 A/B，不是推测。
-
-### 6.3 材质工作流（C 段）几乎没开工
-
-`src/FluentJalium` 里 `BackdropEffect`/`AcrylicEffect`/`MicaEffect`/`DropShadowEffect` 的命中数是 **0**，
-`SystemBackdrop` 只出现在 Gallery 窗口的 `SystemBackdrop="None"`；`ThemeResources/MenuFlyout.jalxaml:20`
-留着"deferred to the materials batch"这句话。C1 的层语义映射表（ROADMAP 要求它落进 `adaptation/`）
-**没有这份文件**，只有摸底原始输出 `adaptation/03-material-motion-raw-output.txt`。
-窗口级背衬是真的（`WindowBackdropType` 五档，Settings 页有开关），元素级材质确实没有类型可用——
-但 C2（背衬可调参数）、C3（elevation 真渐变：现在除 `TabViewSelectedItemBorderBrush` 一处手写渐变外全是实底替代）、
-C1（映射表）三条一条都没结。
-
-### 6.4 闸口读数（不粉饰）
-
-2026-11-25 当前工作树：三条 `-Check` 各自绿（`keys.md` 1422、`known-gaps.md` 1093、
-`control-vacuum.md` 57 generated + 21 hand）。聚焦组合测试已覆盖 SelectorBar/RichTextBox/AutoSuggestBox
-（238/238）、Picker（50/50）、Calendar/ColorPicker/Gallery/Localization（85/85）、
-BaseControls/Gallery Catalog/Localization（28/28），AppBar 单类 105/105；Inputs Gallery 冒烟关闭且无残留进程。
-**尚未跑**本工作树的完整串行 Release 闸口与页级像素闸，不能把旧树的全绿或聚焦测试冒充当前完整验收。
-
-## 7. 如果按这份清点继续，建议的顺序
-
-1. **先收当前工作树的完整串行 Release 闸口**，把聚焦测试、真实 Gallery 冒烟与页级像素分开记录。
-2. **补独立缺叶**：薄 `Flyout`、`RadioMenuItem`、`RadioMenuFlyoutItem`；`NavigationBackButton` 落 keyed Button 样式。
-3. **补导航/外壳自有类型**：`TwoPaneView`、`SplitView`、`AnnotatedScrollBar`，保留鼠标、触摸和键盘路径。
-4. **补列表基座**：非虚拟化 layout/repeater → `ItemContainer`/`ItemsView` → `PagerControl`，每层先证明逻辑归属与选择行为。
-5. **把 §4.3 的机制与 Reveal/theme transitions 写成显式 Known Gaps**；NavigationView 顶栏模式要么实现，要么明确不做。
+本文件仍是**快照不是台账**：没有 `-Check` 守着，样式或字典一动就会漂；
+引用它们时先重跑 §1 命令。`spike/ControlCensus` 原始输出仍是 2026-09-18 的；
+当前 163 个原生类型沿用该分母，不冒充 26.11.0 重新普查。
 
 ## 8. Known Gaps
 
-- 本文件是**快照不是台账**：当前四个数记于 2026-11-25 / `6c4da1d` + 未提交工作树，没有 `-Check` 守着，样式或字典一动就会漂；重算命令写在 §1，引用它们时先重跑。
-- 键差集**只按名字比，不比值**：798 个重合名里有多少逐字同值、有多少是本层已标注的形式替换（Color→Brush、渐变改实底），本批未量。
-- §2.1/§2.2 的名单继承 `adaptation/05` 的两处已知不可靠：绘制方式列是 `OnRender`/`OnPaint` 启发式（NumberBox 批证伪过），D 段按名字匹配 `Control` 宇宙（§F 判出 `MenuFlyout` 一条假阴性，本批照同一把尺重量又判出五条：`CommandBarFlyout`、`GridView`、`Hyperlink`、`Page`、`WrapPanel`）。
-- §5.1 的运行时缺席靠的是 `s0v-runtime-type-inventory-raw.txt` 那份 2026-09-20 的类型普查，本批**没有对 26.10.9 重跑普查**；若运行时升版，这张表整段要重算。
-- §4.3 那份"从未进账"的名单是**一次字符串扫描的结果，不是完备性证明**：换个名字写法（例如上游 C++ 侧的 `FadeInThemeAnimation`）就扫不到，`audits/progress-bar.md:68` 恰好提过它一次。
-- "1:1 复刻"的目视那一半仍然没有替身，本批也没做：三档像素闸判的是"我们的令牌上了屏、品牌绿没上屏、上游占位符没上屏"，不判与 WinUI 截图一致（`ROADMAP.md:4308` 同一条）。
-- 当前工作树**没跑完整 `dotnet test` 套件、串行闸口与页级像素闸**；§6.4 只列聚焦测试、库存检查与 Inputs 冒烟，旧树全绿不得混入当前结论。
-- 2026-09-25 的 Gallery 冒烟曾在 `WaitForInputIdle(30s)` 判红，A/B 显示 `surfaces` 与 `overview` 同红；当前 Inputs 冒烟已通过，但这不追溯证明旧判据或其它页面已恢复。
+- Known Gap: 本文件是快照不是台账，没有 `-Check` 守着；当前四个数记于 2026-11-25 / `3c0490a` + 未提交工作树，引用前必须重算。
+- Known Gap: 键差集只按名字比，不比值；798 个重合名里有多少逐字同值、有多少是形式替换，本批未量。
+- Known Gap: `adaptation/05` 的绘制方式列是 OnRender/OnPaint 启发式，D 段按名字匹配 Control 宇宙，存在假阴性；Ribbon 提升为计划批不改变生成器范围锚。
+- Known Gap: 运行时缺席名单沿用旧类型普查，未对 26.11.0 重跑整张普查；Ribbon 类型导出有 s0v 清单，但内部行为未探针。
+- Known Gap: §4.4 的“从未进账”名单是一次字符串扫描，不是完备性证明。
+- Known Gap: “1:1 复刻”的目视那一半没有替身；三档像素闸判令牌上屏/品牌绿不上屏/占位符不上屏，不判与 WinUI 截图一致。
+- Known Gap: 当前工作树完整 Release 首轮 4 失败，Label 探针仍开；局部绿不得冒充完整验收。
+- Known Gap: Ribbon 批只有计划文档，没有产品样式、测试、Gallery 条目、像素或硬件输入证据；WinUI 无 Ribbon，故无上游键表可转录。
+- Known Gap: Ribbon 菜单派生分支自绘 ghost、基类隐式样式继承、KeyTip 服务缺席、group reduction 逻辑缺席、CLR 属性不可主题化、popup chrome 归属未量，均见 `audits/ribbon.md`。
+- Known Gap: 材质 C1/C2/C3、Reveal/ThemeShadow/VSM/ConnectedAnimation 整族机制未结；元素级材质没有运行时类型。
+- Known Gap: 范围外 Jalium 独有族除 Ribbon 外仍不做 Fluent 还原；Gallery 暴露时必须显式标未样式化。

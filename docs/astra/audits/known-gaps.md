@@ -17,7 +17,7 @@ What this CANNOT see is a limitation stated without the marker anywhere - "we do
 words is invisible here, so the count is a floor on candour, not a proof of completeness.
 Categorised summaries live in `ROADMAP.md`.
 
-1094 lines collected from 64 sections across 57 documents.
+1129 lines collected from 66 sections across 59 documents.
 
 ## adaptation/00-jalium-theme-capabilities.md - 6 lines
 
@@ -473,19 +473,23 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/foreground.md:200` - 能红，留着就是拿相邻证据冒充到达性）；③ `:38` 那行同键、住在 `TabViewButtonStyle`，载体是滚动按钮，只在标签条
 - `audits/foreground.md:201` - 溢出时才实现，本批**没量到**，不许按前两行外推。日志 `spike/ForegroundArrival/mut-tabdis-*.log`。
 
-## audits/gap-inventory.md - 9 lines
+## audits/gap-inventory.md - 13 lines
 
-- `audits/gap-inventory.md:259` - 5. **把 §4.3 的机制与 Reveal/theme transitions 写成显式 Known Gaps**；NavigationView 顶栏模式要么实现，要么明确不做。
+- `audits/gap-inventory.md:234` - | P4 | 材质/动效机制 | Acrylic/Reveal/ThemeShadow/VSM/ConnectedAnimation 要么运行时升级，要么整族 Known Gap；C1 映射表落 `adaptation/` | 新增 `adaptation/` 材质映射；更新 `audits/motion.md` | 机制限制已量，工作流未结 |
+- `audits/gap-inventory.md:244` - 6. Known Gaps 显式写进审计，并重跑 `Report-AstraKnownGaps.ps1`。
 ### 8. Known Gaps
 
-- `audits/gap-inventory.md:263` - - 本文件是**快照不是台账**：当前四个数记于 2026-11-25 / `6c4da1d` + 未提交工作树，没有 `-Check` 守着，样式或字典一动就会漂；重算命令写在 §1，引用它们时先重跑。
-- `audits/gap-inventory.md:264` - - 键差集**只按名字比，不比值**：798 个重合名里有多少逐字同值、有多少是本层已标注的形式替换（Color→Brush、渐变改实底），本批未量。
-- `audits/gap-inventory.md:265` - - §2.1/§2.2 的名单继承 `adaptation/05` 的两处已知不可靠：绘制方式列是 `OnRender`/`OnPaint` 启发式（NumberBox 批证伪过），D 段按名字匹配 `Control` 宇宙（§F 判出 `MenuFlyout` 一条假阴性，本批照同一把尺重量又判出五条：`CommandBarFlyout`、`GridView`、`Hyperlink`、`Page...
-- `audits/gap-inventory.md:266` - - §5.1 的运行时缺席靠的是 `s0v-runtime-type-inventory-raw.txt` 那份 2026-09-20 的类型普查，本批**没有对 26.10.9 重跑普查**；若运行时升版，这张表整段要重算。
-- `audits/gap-inventory.md:267` - - §4.3 那份"从未进账"的名单是**一次字符串扫描的结果，不是完备性证明**：换个名字写法（例如上游 C++ 侧的 `FadeInThemeAnimation`）就扫不到，`audits/progress-bar.md:68` 恰好提过它一次。
-- `audits/gap-inventory.md:268` - - "1:1 复刻"的目视那一半仍然没有替身，本批也没做：三档像素闸判的是"我们的令牌上了屏、品牌绿没上屏、上游占位符没上屏"，不判与 WinUI 截图一致（`ROADMAP.md:4308` 同一条）。
-- `audits/gap-inventory.md:269` - - 当前工作树**没跑完整 `dotnet test` 套件、串行闸口与页级像素闸**；§6.4 只列聚焦测试、库存检查与 Inputs 冒烟，旧树全绿不得混入当前结论。
-- `audits/gap-inventory.md:270` - - 2026-09-25 的 Gallery 冒烟曾在 `WaitForInputIdle(30s)` 判红，A/B 显示 `surfaces` 与 `overview` 同红；当前 Inputs 冒烟已通过，但这不追溯证明旧判据或其它页面已恢复。
+- `audits/gap-inventory.md:259` - - Known Gap: 本文件是快照不是台账，没有 `-Check` 守着；当前四个数记于 2026-11-25 / `3c0490a` + 未提交工作树，引用前必须重算。
+- `audits/gap-inventory.md:260` - - Known Gap: 键差集只按名字比，不比值；798 个重合名里有多少逐字同值、有多少是形式替换，本批未量。
+- `audits/gap-inventory.md:261` - - Known Gap: `adaptation/05` 的绘制方式列是 OnRender/OnPaint 启发式，D 段按名字匹配 Control 宇宙，存在假阴性；Ribbon 提升为计划批不改变生成器范围锚。
+- `audits/gap-inventory.md:262` - - Known Gap: 运行时缺席名单沿用旧类型普查，未对 26.11.0 重跑整张普查；Ribbon 类型导出有 s0v 清单，但内部行为未探针。
+- `audits/gap-inventory.md:263` - - Known Gap: §4.4 的“从未进账”名单是一次字符串扫描，不是完备性证明。
+- `audits/gap-inventory.md:264` - - Known Gap: “1:1 复刻”的目视那一半没有替身；三档像素闸判令牌上屏/品牌绿不上屏/占位符不上屏，不判与 WinUI 截图一致。
+- `audits/gap-inventory.md:265` - - Known Gap: 当前工作树完整 Release 首轮 4 失败，Label 探针仍开；局部绿不得冒充完整验收。
+- `audits/gap-inventory.md:266` - - Known Gap: Ribbon 批只有计划文档，没有产品样式、测试、Gallery 条目、像素或硬件输入证据；WinUI 无 Ribbon，故无上游键表可转录。
+- `audits/gap-inventory.md:267` - - Known Gap: Ribbon 菜单派生分支自绘 ghost、基类隐式样式继承、KeyTip 服务缺席、group reduction 逻辑缺席、CLR 属性不可主题化、popup chrome 归属未量，均见 `audits/ribbon.md`。
+- `audits/gap-inventory.md:268` - - Known Gap: 材质 C1/C2/C3、Reveal/ThemeShadow/VSM/ConnectedAnimation 整族机制未结；元素级材质没有运行时类型。
+- `audits/gap-inventory.md:269` - - Known Gap: 范围外 Jalium 独有族除 Ribbon 外仍不做 Fluent 还原；Gallery 暴露时必须显式标未样式化。
 
 ## audits/grid-splitter.md - 5 lines
 
@@ -682,23 +686,23 @@ Categorised summaries live in `ROADMAP.md`.
 
 ### 6 · Known Gaps（不声称）
 
-- `audits/navigation.md:130` - 1. **hover / press 零真输入证据**：状态格子只能量到"触发器在位且写在对的要素上"，指针进出的实际帧没有采过
-- `audits/navigation.md:131` - （并行任务 #13 还没通）。
-- `audits/navigation.md:132` - 2. **圆角只量到属性，没量到像素**：`Root` 边框的 `CornerRadius` 读回 8，8 DIP 圆角在角上真的把填充留出去了，
-- `audits/navigation.md:133` - 这一条没有采样（`PixelAt` 的角点采样在下一批补，宁可不写也不猜）。
-- `audits/navigation.md:134` - 3. **图标是否跟着前景状态变色**：条目前景换档时图标不重着色这条已经读到像素并修掉了（#94，见 §10），
-- `audits/navigation.md:135` - pane 折叠开关那枚字形是同一处的残留，本批量到 168 px 并接上（§11）；仍未读的是 hover / pressed 状态下
-- `audits/navigation.md:136` - 图标跟不跟标签一起变（§10 与 §11 的测点都只覆盖 Light↔Dark），高对比档下跟不跟同样没量——
-- `audits/navigation.md:137` - 页闸那三档跑的是静态挂载，看不见这类只在活树上浮现的缺陷。
-- `audits/navigation.md:138` - 4. **pane 背衬是纯色不是亚克力**：上游 `NavigationViewDefaultPaneBackground`=`AcrylicInAppFillColorDefaultBrush`；
-- `audits/navigation.md:139` - 本批不接（材质摸底未做），差一层透明/模糊。
-- `audits/navigation.md:140` - 5. **高对比未测**：本层的别名向下指到 `HighContrast.map` 已重映射的 token，但导航这一族在 HC 下的读数一次都没量。
-- `audits/navigation.md:141` - 6. **没有 top mode、没有返回按钮、没有 header/分隔线/设置项**（§2 那 13+6+2+1 条键就是这些面）；
-- `audits/navigation.md:142` - 条目也没有 `IsChecked`，所以 8 条 checked 键在这个类型上没有对应状态。
-- `audits/navigation.md:143` - 7. **虚拟化/超长列表**：本控件是 `StackPanel` 摆条目，没有回收路径，条目多了会全部实例化。
-- `audits/navigation.md:144` - 8. **20 条 `x:Double` 度量值是字面量**，不是可覆盖的行；换主题不能改它们，应用侧也覆盖不了。
-- `audits/navigation.md:222` - 写进 Known Gaps。
-- `audits/navigation.md:234` - 不需要"找到元素"，也就没有树可走。换完反而把原来只能写进 Known Gap 的那一条解决了——**子树落过之后才换上去的图标
+- `audits/navigation.md:131` - 1. **hover / press 零真输入证据**：状态格子只能量到"触发器在位且写在对的要素上"，指针进出的实际帧没有采过
+- `audits/navigation.md:132` - （并行任务 #13 还没通）。
+- `audits/navigation.md:133` - 2. **圆角只量到属性，没量到像素**：`Root` 边框的 `CornerRadius` 读回 8，8 DIP 圆角在角上真的把填充留出去了，
+- `audits/navigation.md:134` - 这一条没有采样（`PixelAt` 的角点采样在下一批补，宁可不写也不猜）。
+- `audits/navigation.md:135` - 3. **图标是否跟着前景状态变色**：条目前景换档时图标不重着色这条已经读到像素并修掉了（#94，见 §10），
+- `audits/navigation.md:136` - pane 折叠开关那枚字形是同一处的残留，本批量到 168 px 并接上（§11）；仍未读的是 hover / pressed 状态下
+- `audits/navigation.md:137` - 图标跟不跟标签一起变（§10 与 §11 的测点都只覆盖 Light↔Dark），高对比档下跟不跟同样没量——
+- `audits/navigation.md:138` - 页闸那三档跑的是静态挂载，看不见这类只在活树上浮现的缺陷。
+- `audits/navigation.md:139` - 4. **pane 背衬是纯色不是亚克力**：上游 `NavigationViewDefaultPaneBackground`=`AcrylicInAppFillColorDefaultBrush`；
+- `audits/navigation.md:140` - 本批不接（材质摸底未做），差一层透明/模糊。
+- `audits/navigation.md:141` - 5. **高对比未测**：本层的别名向下指到 `HighContrast.map` 已重映射的 token，但导航这一族在 HC 下的读数一次都没量。
+- `audits/navigation.md:142` - 6. **没有 top mode、返回按钮实例、header/分隔线/设置项**（§12 只发公开返回按钮键样式，`FluentNavigationView` 本身仍不组合返回按钮；§2 那 13+2+1 条键就是这些面）；
+- `audits/navigation.md:143` - 条目也没有 `IsChecked`，所以 8 条 checked 键在这个类型上没有对应状态。
+- `audits/navigation.md:144` - 7. **虚拟化/超长列表**：本控件是 `StackPanel` 摆条目，没有回收路径，条目多了会全部实例化。
+- `audits/navigation.md:145` - 8. **20 条 `x:Double` 度量值是字面量**，不是可覆盖的行；换主题不能改它们，应用侧也覆盖不了。
+- `audits/navigation.md:223` - 写进 Known Gaps。
+- `audits/navigation.md:235` - 不需要"找到元素"，也就没有树可走。换完反而把原来只能写进 Known Gap 的那一条解决了——**子树落过之后才换上去的图标
 
 ## audits/numberbox.md - 19 lines
 
@@ -828,6 +832,30 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/rating-control.md:153` - 蓝色 0 个（填充穿了继承来的文本色），其后四次跑不复现，机制未定 —— 见第 14 节末与 `spike/RatingInkProbe/README.md`。
 - `audits/rating-control.md:155` - 第 9 节留的那条"墨在盒子里是否正好居中，只能按对称假定"已经不再是假定：#98 把它量出来了，而且量出来是错的，
 - `audits/rating-control.md:156` - 见第 13 节。
+
+## audits/ribbon.md - 19 lines
+
+- `audits/ribbon.md:183` - - 像素：只声称探针证明可达的表面；字形墨不可达时按 #50 写 Known Gap，不用相邻读数冒充。
+- `audits/ribbon.md:196` - 6. 四类证据分开写：构建 / 行为 / 视觉像素 / 硬件输入。任何一类缺失都写 Known Gap。
+### 6. Known Gaps
+
+- `audits/ribbon.md:212` - - Known Gap: 外壳族八个类型（Ribbon / RibbonTab / RibbonGroup / RibbonQuickAccessToolBar / RibbonGallery / RibbonGalleryCategory / RibbonGalleryItem / RibbonContextualTabGroup）没有样式行，因为它们的颜色 setter 在裸外壳上推不动像素；...
+- `audits/ribbon.md:213` - - Known Gap: 给外壳挂 ItemsPresenter 模板能生成原生容器并保持选择同步、Background 也能铺满，但那一次捕获的深色墨像素为 0——宿主模板下的标题与内容文字通路未证，因此不发布外壳模板。
+- `audits/ribbon.md:214` - - Known Gap: WinUI 无 Ribbon，故没有上游键表可逐字转录；所有视觉目标只能来自 Fluent token 与实测原生表面。
+- `audits/ribbon.md:215` - - Known Gap: `RibbonMenuItem` 族的 ControlTemplate 存而不用（0 视觉子元素、0 绘制像素），所以只有颜色样式；这不是 ghost，是死路。
+- `audits/ribbon.md:216` - - Known Gap: `RibbonComboBox` 的基类是 `RibbonMenuButton : Menu`，实测拿到的是 Menu 的 LayoutRoot 而不是 ComboBox 的 PART_MainBorder/PART_Popup；可编辑组合框外观、选择呈现器与下拉覆盖层均未声称。
+- `audits/ribbon.md:217` - - Known Gap: `RibbonButton.Label` 是 DP 但继承来的 Button 模板呈现的是 Content，Label 没有自己的视觉通路。
+- `audits/ribbon.md:218` - - Known Gap: KeyTip 服务缺席（程序集里含 KeyTip 的类型为 0），`KeyTip` 属性即使存在也不声称渲染。
+- `audits/ribbon.md:219` - - Known Gap: `GroupSizeReductionOrder` 只有两个访问器、没有 reduction 逻辑，不声称自适应 group 缩小。
+- `audits/ribbon.md:220` - - Known Gap: QAT、gallery 列数/过滤、contextual background、RibbonToggleButton/RibbonTextBox/RibbonCheckBox 的 Label 等 plain CLR 属性不可 setter/trigger 主题化。
+- `audits/ribbon.md:221` - - Known Gap: `RibbonContextualTabGroup` 声明 `new IsVisibleProperty` 却注册成 "IsGroupVisible"，CLR `new IsVisible` 转发到 IsGroupVisible——它用一个非可见性成员遮蔽了 UIElement.IsVisible，名为 IsVisible 的 setter 在这里不是可见性。
+- `audits/ribbon.md:222` - - Known Gap: `Ribbon.ContextualTabGroups` 在 26.11.0 不存在，只有 `ContextualTabGroupsSource`；旧审计里那一列已按实测改正。
+- `audits/ribbon.md:223` - - Known Gap: `RibbonMenuButton` 没有 CheckedBackground DP（RibbonSplitButton 与 RibbonMenuItem 有）。
+- `audits/ribbon.md:224` - - Known Gap: dropdown/popup chrome、阴影、圆角与溢出几何归属未量；本层不声称外壳 parity。
+- `audits/ribbon.md:225` - - Known Gap: `IsMinimized` 置真后外壳高度不变（260），没有折叠逻辑可样式化。
+- `audits/ribbon.md:226` - - Known Gap: 字形墨与自绘文本捕获受 #50 限制；像素证据只覆盖探针证明可达的表面。
+- `audits/ribbon.md:227` - - Known Gap: HighContrast、真实硬件输入、触摸/笔/IME 均未验证；R3 用的是合成路由与构造期读数。
+- `audits/ribbon.md:228` - - Known Gap: R2 没有独立 `ribbon` 页，只有 CommandBar 页上的一节；像素闸腿数因此仍是 14 页 × 3 变体，没有为 Ribbon 增腿。
 
 ## audits/richtextbox.md - 6 lines
 
@@ -965,6 +993,20 @@ Categorised summaries live in `ROADMAP.md`.
 - `audits/splitbutton.md:168` - 11. **高对比**：本批沿用调色板实例的逐键映射（`HighContrast.map`），
 - `audits/splitbutton.md:169` - 上游 SplitButton 的 HC 分支里 `…BackgroundPointerOver`→`SystemColorHighlightText` 这类**逐键**选择
 - `audits/splitbutton.md:170` - 尚未逐条断言（并行任务"高对比逐键断言"）。
+
+## audits/splitview.md - 9 lines
+
+### Known Gaps and substitutions
+
+- `audits/splitview.md:82` - 1. No VSM or pane animation. State and geometry changes are immediate; upstream's 200 ms open and 100 ms close transitions are not reproduced.
+- `audits/splitview.md:83` - 2. `PaneOpening` is immediate as upstream, but `PaneClosed` is also immediate. There is no transition-completion `PaneOpened` event.
+- `audits/splitview.md:84` - 3. `PaneClosing` cancellation, `LightDismissOverlayMode`, `TemplateSettings` and `OnBackButtonPressed` are not implemented.
+- `audits/splitview.md:85` - 4. Light dismiss covers only the SplitView's exposed content bounds. The upstream outer popup with four polygonal display-region areas is not reproduced.
+- `audits/splitview.md:86` - 5. Full WinUI tab-stop trapping, first/last pane focus traversal, gamepad B/directional behavior and XamlRoot-change dismissal are not implemented.
+- `audits/splitview.md:87` - 6. The pane does not receive upstream's custom Window automation peer, and the dismiss part is a native Button rather than the upstream custom light-dismiss peer.
+- `audits/splitview.md:88` - 7. Right-to-left `FlowDirection` geometry has not been measured; the implemented placement contract is explicit `PanePlacement.Left`/`Right`.
+- `audits/splitview.md:89` - 8. `Content` accepts non-UIElement objects because the native base property does. That is a deliberate runtime substitution, not exact WinUI typing parity.
+- `audits/splitview.md:90` - 9. No complete WinUI parity is claimed.
 
 ## audits/tab-view.md - 25 lines
 
@@ -1199,7 +1241,7 @@ Categorised summaries live in `ROADMAP.md`.
 - `materials.md:59` - - **Known Gap：`FluentNavigationView` 当前仍有一层不透明根底。** 模板写死
 - `materials.md:70` - | 视觉 | 未做逐像素材质对照，也不声称卡片或设置窗已达到上游材质外观；实际合成仍是 `ROADMAP.md` C5 的 Known Gap |
 
-## ROADMAP.md - 188 lines
+## ROADMAP.md - 191 lines
 
 - `ROADMAP.md:103` - 分级决定是否允许纯模板，以及 `Known Gaps` 怎么写。
 - `ROADMAP.md:118` - 静止尺寸（栏 12、拇指 8）已经与上游一致并有断言，箭头静止可见与全部悬停/展开态进 Known Gaps。
@@ -1403,5 +1445,8 @@ Categorised summaries live in `ROADMAP.md`.
 - `ROADMAP.md:5252` - 边界与 Known Gap 在 `materials.md`。
 - `ROADMAP.md:5273` - 内容面约 838.29、页槽 788。**Known Gap：原始 `status Light` 异常帧没有再次捕获，具体窄度量触发仍未证，
 - `ROADMAP.md:5292` - Known Gaps 在 `audits/groupbox.md`，Catalog 登记为 `no-upstream-control`。
+- `ROADMAP.md:5613` - 所有未量面在 `audits/ribbon.md` §6 Known Gaps 逐条登记。
+- `ROADMAP.md:5648` - （它的基类是 `RibbonMenuButton : Menu`）。按它实际有的表面样式化，组合框外观记 Known Gap。
+- `ROADMAP.md:5657` - **另外三条上游事实**（都进了 Known Gaps，没有绕）：`ContextualTabGroups` 在 26.11.0 不存在，只有
 
-<!-- canonical-lines=1094 sha256=339f59f24bd2e4b117d7ad9a43fb076da017b495139180b66b08882160747e75 -->
+<!-- canonical-lines=1129 sha256=faace973b85468622ad6cc67c65db68a2f09aab36a92aaf91b1779483067e4b5 -->

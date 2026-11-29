@@ -103,8 +103,8 @@ public sealed class AstraForegroundAuditTests : IDisposable
         var attributes = ForegroundClaims().Where(claim => claim.Shape == "attribute").ToList();
 
         // The third shape is a control's own ink carried into its template; it names no key, so it is counted here
-        // rather than dropped. Ten rows: the SelectorBar item's icon and text hosts carry the item's foreground.
-        Assert.Equal(10, attributes.Count(claim => claim.Key is null && claim.Raw.Contains("TemplateBinding", StringComparison.Ordinal)));
+        // rather than dropped. Twelve rows add the back-button glyph and SplitView pane content to SelectorBar's pair.
+        Assert.Equal(12, attributes.Count(claim => claim.Key is null && claim.Raw.Contains("TemplateBinding", StringComparison.Ordinal)));
         Assert.Equal(AttributeKeys, attributes.Where(claim => claim.Key is not null)
             .Select(claim => claim.Key)
             .Distinct(StringComparer.Ordinal)

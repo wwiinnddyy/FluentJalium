@@ -179,3 +179,47 @@ x=350..479、宽 130 px = 74.27 DIP×1.75，只差半径：**弧深**在 8 的�
 那格依赖属性与它自己声明的 `Background` 不是同一个对象——元素带着 `#00FFFFFF` 时读数仍是 `null`，
 是一条永远为真的断言（两行并排放一次就分出来，见 `spike/AttributeSweep/menuitem-fill-first.txt`）。
 不声称：四角**没有像素捕获**（`IsMouseOver` 从外部写不进去，S0-m），只到属性读回 + 形状推理。
+
+## 6. 26.11.0 独立薄叶补批（2026-11-25）
+
+本批运行时权威改为 NuGet Jalium.UI **26.11.0**；上文 26.10.9 的测量保留为历史基线，不倒写成新版本读数。
+新增的是原生基类上的行为叶，不是第二套菜单或弹层：
+
+| 叶 | 原生基类与实现边界 | 上游证据 |
+| --- | --- | --- |
+| `FluentFlyout : FlyoutBase` | `Content` / `FlyoutPresenterStyle` 两个 DP；`CreatePresenter` 只返回私有嵌套 `ContentControl`。内容与样式在 presenter 已创建后仍转发；Escape 由该 presenter 调继承来的 `Hide()`。不新建 `Popup`，不公开 presenter。 | WinUI `dxaml/xcp/dxaml/lib/Flyout_partial.cpp:21-75,77-100`；`dxaml/xcp/dxaml/idl/winrt/controls/microsoft.ui.xaml.controls.controls2.idl:903-913` |
+| `FluentRadioMenuItem : MenuItem` | `IsCheckable` metadata 强制为 true；`GroupName` 选择只在 `OnClick` 入口更新，然后调用 `base.OnClick()`。弱引用表按组保存最后一次点击选择。 | ModernWpf @ `23555a6c00623b2f80e67f20d7f1df49a1d28ad8`，`ModernWpf.Controls/RadioMenuItem/RadioMenuItem.cs:15-37,93-164` |
+| `FluentRadioMenuFlyoutItem : ToggleMenuFlyoutItem` | 只覆盖原生 `OnItemInvoking`：未选中时置 true，已选中时不响应成 uncheck；`InvokeItem` 原有的 Click → Command → 关闭 popup 链顺序不动。程序化 `IsChecked` 仍可写，true 选择组，false 清除；改组与 Loaded/Unloaded 同步弱表。 | WinUI `controls/dev/RadioMenuFlyoutItem/RadioMenuFlyoutItem.cpp:10-41,65-111`；同目录 IDL 的 `IsChecked` / `GroupName` 契约 |
+
+`MenuItem.OnClick` 在 26.11.0 中先 toggle `IsChecked`，再发 Click、执行 Command、关菜单；因此第二次点中已选 radio item 时，
+本叶在 click 作用域内的 `OnUnchecked` 恢复 true，并吞掉这次恢复产生的 `Checked` 虚事件。实测 Click/Command 都看到 true，
+且没有中间 `Unchecked/Checked` 泄漏。程序化给 `FluentRadioMenuItem.IsChecked` 赋值不选择组，这是“只在 OnClick 强制组”的边界。
+
+样式只继承现有行：`DefaultFluentRadioMenuItemStyle → DefaultMenuItemStyle`，
+`DefaultFluentRadioMenuFlyoutItemStyle → DefaultToggleMenuFlyoutItemStyle`，后者只把背景行改为 `MenuFlyoutItemBackground`
+（WinUI `controls/dev/RadioMenuFlyoutItem/RadioMenuFlyoutItem_themeresources.xaml:4-16`）。
+`MenuItem` 仍不实例化 Template；toggle radio 仍由原生 `OnRender` 画 **✓**，不是 WinUI radio dot。没有添加第二位标签或勾选画者。
+`FluentFlyout` 的 keyed presenter 样式只设 focus、ink 与 stretch，不设 Template/Background/BorderBrush；宿主 `FlyoutBase`
+仍负责唯一 popup 和它的通用 Border 外壳，所以本叶不承诺 acrylic、shadow、entrance animation 或公开 `FlyoutPresenter`。
+
+### 6b. 运行证据与限制
+
+- **构建**：`dotnet build "C:/git/Jalium/FluentJalium/src/FluentJalium/FluentJalium.csproj" -f net10.0-windows --no-restore`：0 warning / 0 error。
+- **行为（合成输入，不是硬件）**：
+  `dotnet test "C:/git/Jalium/FluentJalium/tests/FluentJalium.Tests/FluentJalium.Tests.csproj" -f net10.0-windows --no-restore --filter "FullyQualifiedName~AstraFlyoutRadioMenuTests" --logger "console;verbosity=minimal"`
+  ：13/13 通过。覆盖私有 presenter 复用、内容/样式前后转发、树中一个 `PopupRoot`、合成 Escape、组互斥与组独立、重复 invocation、
+  Click/Command 顺序、ContextMenu 关闭、Down/End/Home/Space、MenuFlyout 关闭、程序化选择、弱表值和单画者样式。
+- **Flyout 实测限制**：`Hide()` 一次产生 1 个 Closing、**2 个 Closed**；26.11.0 的 `Hide` 与 popup `Closed` 回调各发一次。
+  本叶保留这个原生事件限制，没有用第二层事件转发“修复”它。Escape 只在事件能到达私有 presenter 时由该叶处理。
+- **Catalog 闸口**：`dotnet test "C:/git/Jalium/FluentJalium/tests/FluentJalium.Tests/FluentJalium.Tests.csproj" -f net10.0-windows --no-build --no-restore --filter "FullyQualifiedName~AstraGalleryCatalogTests" --logger "console;verbosity=minimal"`：6/6 通过。
+  两个 implicit radio 样式均已登记。
+- **资源闸口**：`AstraResourceKeyTests` 43 项已通过；新增 3 个 keyed style 与 5 行样式记录已通过
+  `tools/Report-AstraResourceKeys.ps1` 进入生成的 `docs/astra/audits/keys.md`。当前清单为 1453 canonical lines，
+  最终串行门禁会重新执行库存交叉检查，不把生成成功单独冒充测试通过。
+- **没有证明的部分**：真指针、触摸、笔、硬件键盘均未驱动；radio mark 仍为 check glyph；WeakReference 表是 UI-thread affine；
+  两个组的 dead entry 只在替换、uncheck 或 Unloaded 时移除。视觉像素、acrylic、阴影与动画不在本批声明内。
+
+`SplitMenuFlyoutItem`、`MenuScroller`、`MenuScrollViewer` 在 26.11.0 与 Astra 产品程序集中都没有类型；内部的 `MenuPopupScrollHost`
+不是公开 scroller。`AutoSuggestBox` 也没有产品同名类型，既有 `AutoCompleteBox` 仍穿 `AutoSuggestBox` 资源并记录在
+`audits/autosuggestbox.md`，不把 substitution 改名为 lookalike。测试对这四个名字做原生/产品程序集缺席断言，并确认
+`SplitMenuFlyoutItemButtonDividerBrush` 未发布。

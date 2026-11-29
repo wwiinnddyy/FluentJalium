@@ -15,6 +15,7 @@
     { "id": "buttons", "title": "Buttons", "host": "ButtonsPage" },
     { "id": "inputs", "title": "Inputs", "host": "InputsPage" },
     { "id": "selection", "title": "Selection", "host": "SelectionPage" },
+    { "id": "collections", "title": "Collections", "host": "CollectionsPage" },
     { "id": "navigation", "title": "Navigation", "host": "NavigationPage" },
     { "id": "surfaces", "title": "Surfaces", "host": "SurfacesPage" },
     { "id": "status", "title": "Status", "host": "StatusPage" },
@@ -284,6 +285,26 @@
       ]
     },
     {
+      "markup": "FluentJalium.Controls.Navigation.FluentPagerControl",
+      "source": "Styles/PagerControl.jalxaml",
+      "page": "navigation",
+      "parity": "own-type",
+      "evidence": [
+        "docs/astra/audits/pager-control.md",
+        "tests/FluentJalium.Tests/AstraPagerControlTests.cs",
+        "spike/NextControlProbe/Program.cs"
+      ],
+      "gaps": [
+        "own type, because 26.11.0 exports no PagerControl or ItemsRepeater; numeric pages are native buttons in a non-virtualizing StackPanel",
+        "PagerInputCommand is not shipped because the pinned WinUI implementation declares it but never executes it",
+        "zero pages keeps a stable non-negative selection and disables navigation instead of upstream's transient -1 selection",
+        "infinite selection is capped at int.MaxValue - 2 so the one-based NumberBox value and three-page panel cannot overflow",
+        "the selected indicator has no reposition animation, chevrons are Path geometry rather than Segoe Fluent Icons, and exact WinUI pixels are not claimed",
+        "high contrast uses the general Fluent brush aliases rather than upstream's PagerControl-specific re-pointing",
+        "contract tests use synthetic input; real pointer, touch, keyboard, gamepad and screen-reader evidence remain open"
+      ]
+    },
+    {
       "markup": "FluentJalium.Controls.FluentRadioButtons",
       "source": "Styles/RadioButtons.jalxaml",
       "page": "selection",
@@ -421,6 +442,54 @@
       "gaps": [ "no expandable children, icon sources beyond SymbolIcon, and no checked state - so upstream's 8 NavigationViewItem*Checked* rows have nothing to bind to", "hover/press reach the pixel gate only as trigger structure: no real pointer input has been captured", "the corner clip itself is not sampled: the 8 DIP OverlayCornerRadius is read back on the item and its Root border, not measured at the corner", "selection indicator motion unmeasured", "the item's ink reaching the glyph is read for a live theme switch and was broken there - the glyph kept the previous theme's pixels until the item hands it its ink (#94, audits/navigation.md §10); hover and pressed glyph ink is still unread" ]
     },
     {
+      "markup": "FluentJalium.Controls.FluentItemsRepeater",
+      "source": "Styles/Collections.jalxaml",
+      "page": "collections",
+      "parity": "own-type",
+      "evidence": [ "docs/astra/audits/items-repeater.md", "docs/astra/audits/layout.md", "tests/FluentJalium.Tests/AstraItemsRepeaterTests.cs", "tests/FluentJalium.Tests/AstraLayoutTests.cs" ],
+      "gaps": [ "non-virtualizing: no recycling, viewport cache or scroll anchoring", "no IElementFactory, ItemsSourceView or ElementIndexChanged", "lifecycle timing is adapted around the native ItemsControl measure path" ]
+    },
+    {
+      "markup": "FluentJalium.Controls.FluentItemContainer",
+      "source": "Styles/ItemsView.jalxaml",
+      "page": "collections",
+      "parity": "own-type",
+      "evidence": [ "docs/astra/audits/itemsview.md", "tests/FluentJalium.Tests/AstraItemsViewTests.cs" ],
+      "gaps": [ "native ContentControl is the base; WinUI's UIElement-typed, factory-produced Child contract is not reproduced", "selection synchronization is covered by synthetic events; real pointer, touch, pen and hardware-keyboard evidence remain open" ]
+    },
+    {
+      "markup": "FluentJalium.Controls.FluentItemsView",
+      "source": "Styles/ItemsView.jalxaml",
+      "page": "collections",
+      "parity": "own-type",
+      "evidence": [ "docs/astra/audits/itemsview.md", "tests/FluentJalium.Tests/AstraItemsViewTests.cs" ],
+      "gaps": [ "non-virtualizing native ItemsControl foundation; no IElementFactory, ItemsSourceView, viewport recycling or incremental data fetching", "SelectedItems is a source-ordered snapshot rather than a live observable WinUI vector", "custom virtualizing panels and real touch/pen panning are outside the validated contract" ]
+    },
+    {
+      "markup": "FluentJalium.Controls.Navigation.FluentTwoPaneView",
+      "source": "Styles/TwoPaneView.jalxaml",
+      "page": "navigation",
+      "parity": "own-type",
+      "evidence": [ "docs/astra/audits/twopaneview.md", "tests/FluentJalium.Tests/AstraTwoPaneViewTests.cs" ],
+      "gaps": [ "DisplayRegionHelper multi-region behavior is not implemented", "no VSM transitions, pixel evidence or hardware-input evidence" ]
+    },
+    {
+      "markup": "FluentJalium.Controls.Navigation.FluentSplitView",
+      "source": "Styles/SplitView.jalxaml",
+      "page": "navigation",
+      "parity": "own-type",
+      "evidence": [ "docs/astra/audits/splitview.md", "tests/FluentJalium.Tests/AstraSplitViewTests.cs" ],
+      "gaps": [ "no VSM or pane animation; open/close geometry and events are immediate", "full WinUI tab-stop trapping, gamepad navigation, TemplateSettings and outer-popup dismissal regions are not implemented", "synthetic input has no real pointer, touch or hardware-keyboard evidence" ]
+    },
+    {
+      "markup": "FluentJalium.Controls.Navigation.FluentAnnotatedScrollBar",
+      "source": "Styles/AnnotatedScrollBar.jalxaml",
+      "page": "navigation",
+      "parity": "own-type",
+      "evidence": [ "docs/astra/adaptation/05-native-control-vacuum.md", "tests/FluentJalium.Tests/AstraAnnotatedScrollBarTests.cs" ],
+      "gaps": [ "no IScrollController; SetValues and SetIsScrollable are an Astra host bridge without upstream correlation-ID queuing", "LabelTemplate and DetailLabelTemplate are DataTemplates, not WinUI's IElementFactory", "real pointer, touch, pen and high-contrast pixel evidence remain open" ]
+    },
+    {
       "markup": "ContentDialog",
       "source": "Styles/ContentDialog.jalxaml",
       "page": "surfaces",
@@ -505,6 +574,14 @@
       "gaps": [ "colour only: the control stores a Template and never instantiates one, so it has no parts of ours and no state cell of ours", "IsHighlighted, IsPressed, IsSelected and IsSubmenuOpen are read-only dependency properties, and the self-painter's highlight fill is a framework colour" ]
     },
     {
+      "markup": "FluentJalium.Controls.FluentRadioMenuItem",
+      "source": "Styles/Menus.jalxaml",
+      "page": "menus",
+      "parity": "own-type",
+      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraFlyoutRadioMenuTests.cs" ],
+      "gaps": [ "group selection is evaluated only in OnClick, before native Click and Command; a programmatic IsChecked assignment does not select a group", "colour only: native MenuItem stores a Template but never instantiates it, so the label, check mark and submenu arrow stay self-painted", "only synthetic routed keyboard input is gated; pointer, touch and hardware keyboard remain unmeasured" ]
+    },
+    {
       "markup": "MenuBar",
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
@@ -543,6 +620,14 @@
       "parity": "audited",
       "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraMenuTests.cs" ],
       "gaps": [ "upstream answers the Toggle automation pattern; 26.10.9 answers Invoke, which is asserted rather than fixed", "the mark is the control's own OnRender glyph, so the skin only takes the icon out of that column when checked (upstream's CheckedWithIcon) and its three accelerator rows are withdrawn", "pressed is not published" ]
+    },
+    {
+      "markup": "FluentJalium.Controls.FluentRadioMenuFlyoutItem",
+      "source": "Styles/Menus.jalxaml",
+      "page": "menus",
+      "parity": "own-type",
+      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraFlyoutRadioMenuTests.cs" ],
+      "gaps": [ "the native toggle row is the base; its self-painted check mark stays a check mark rather than WinUI's radio dot", "the selected item cannot be unchecked by user invocation, while programmatic IsChecked remains writable", "only synthetic routed keyboard and automation-peer input is gated; pointer, touch and hardware keyboard remain unmeasured" ]
     },
     {
       "markup": "MenuFlyoutSubItem",
@@ -856,6 +941,110 @@
       "parity": "native-adaptation",
       "evidence": [ "docs/astra/audits/base-controls.md", "tests/FluentJalium.Tests/AstraBaseControlTests.cs", "tests/FluentJalium.Tests/AstraTabViewTests.cs" ],
       "gaps": [ "property-only: the item has no visual children and paints its own selected, hover and indicator surfaces", "normal foreground follows the native TextSecondary resource path rather than a WinUI visual-state storyboard", "no WinUI key-for-key transcription, close button, drag/reorder or hardware-input evidence is claimed" ]
+    },
+    {
+      "markup": "RibbonButton",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "inherits the Astra Button surface: the probe read the same Grid > Border#Surface > ContentPresenter parts as a plain Button", "Label is a dependency property but the inherited template presents Content, so Label has no visual reach of its own", "SmallImageSource, LargeImageSource, KeyTip and the ToolTip title/description members are plain CLR and cannot be themed by a Setter", "no KeyTip service exists in the runtime, so no key-tip rendering is claimed" ]
+    },
+    {
+      "markup": "RibbonToggleButton",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "inherits the Astra ToggleButton surface", "Label, SmallImageSource, LargeImageSource and KeyTip are plain CLR on this type, unlike RibbonButton where Label is a dependency property", "no image or key-tip rendering is claimed" ]
+    },
+    {
+      "markup": "RibbonCheckBox",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "inherits the Astra CheckBox surface: CheckRoot, CheckSurface and CheckLabel read back on the derived type", "Label, SmallImageSource and KeyTip are plain CLR", "the native check mark stays the control's own drawing" ]
+    },
+    {
+      "markup": "RibbonTextBox",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "inherits the Astra TextBox surface: OuterBorder, PART_ContentHost and BottomEdge read back on the derived type", "Label, SmallImageSource and KeyTip are plain CLR", "IME, real hardware keyboard and touch selection are not measured" ]
+    },
+    {
+      "markup": "RibbonMenuButton",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "inherits the Astra Menu surface, which is the template the probe read on this type", "this type has no CheckedBackground dependency property, so no checked surface is published for it", "dropdown popup chrome, shadow and corner ownership are unmeasured; the Foreground lever moved no pixels on the bare shell" ]
+    },
+    {
+      "markup": "RibbonSplitButton",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "command, CanExecute and the header click stay native: the click fires only when the original source is the control itself", "no template is published, so the split arrow and the header/dropdown division are the runtime's own", "LabelPosition and the DropDownToolTip family are not given a visual surface" ]
+    },
+    {
+      "markup": "RibbonApplicationMenu",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "inherits the menu surface through RibbonMenuButton", "AuxiliaryPaneContent and FooterPaneContent are public content hooks with no style of their own", "the application-menu pane geometry, footer rule and dismissal region are not measured" ]
+    },
+    {
+      "markup": "RibbonComboBox",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "measured, not assumed: its base is RibbonMenuButton : Menu, so it builds Menu's LayoutRoot and never the Astra ComboBox PART_MainBorder or PART_Popup", "it is therefore styled as the menu surface it has; the editable combo look, selection presenter and dropdown overlay are not claimed", "IsEditable, IsReadOnly, Text and SelectionBoxWidth are dependency properties with no template reading them" ]
+    },
+    {
+      "markup": "RibbonMenuItem",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "colour only: a ControlTemplate is stored and never instantiated, measured as zero visual children and zero painted pixels against 6400 for a colour-only style", "the label, check mark and submenu arrow stay the native MenuItem's own drawing", "the Foreground lever moved no pixels in the shell capture, so no foreground claim is made beyond the inherited MenuItem row" ]
+    },
+    {
+      "markup": "RibbonSplitMenuItem",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "colour only, on the same stored-but-never-built template path as RibbonMenuItem", "the split header/dropdown division is the runtime's own and is not retemplated" ]
+    },
+    {
+      "markup": "RibbonApplicationMenuItem",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "colour only; Level is assigned by the native container preparation and is not a styling surface", "the application-menu row geometry and indent are not measured" ]
+    },
+    {
+      "markup": "RibbonApplicationSplitMenuItem",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "colour only, inheriting the split-menu item row", "Level and the split division stay native" ]
+    },
+    {
+      "markup": "RibbonSeparator",
+      "source": "Styles/Ribbon.jalxaml",
+      "page": "command-bar",
+      "parity": "native-adaptation",
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "gaps": [ "two stroke rows only, the same contract as the Divider: the probe read StrokeBrush landing the exact brush colour over 1640 pixels", "no template is published; the native Separator draws its own line", "orientation-specific margins and the group-divider role are not claimed" ]
     }
   ]
 }

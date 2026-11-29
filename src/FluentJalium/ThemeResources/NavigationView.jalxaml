@@ -6,8 +6,9 @@
      64 names and re-points them to SystemControl*/SystemColor*, which our ThemeResources/HighContrast.map already
      drives underneath the token aliases: aliasing one level down (NavigationViewItemBackgroundSelected ->
      SubtleFillColorSecondaryBrush -> the map) reaches HC without a second copy of the block.
-     19 of the 64 alias rows are here because Styles/Navigation.jalxaml reads them; the other 45 and the reason
-     for each group are docs/astra/audits/navigation.md §2, and the withheld names are pinned by
+     24 of the 64 alias rows are here because Styles/Navigation.jalxaml reads them; the other 40 and the reason
+     for each group are docs/astra/audits/navigation.md §2. NavigationViewBackButtonBackground comes from the
+     separate NavigationBackButton_themeresources.xaml. The withheld names are pinned by
      AstraNavigationTests.A_row_this_control_does_not_build_is_not_published. No name below is invented: the one
      name our library used to publish that upstream does not have (NavigationViewItemCornerRadius) is withdrawn -
      audits/navigation.md §3. -->
@@ -37,6 +38,14 @@
   <StaticResource x:Key="NavigationViewItemForegroundSelectedPointerOver" ResourceKey="TextFillColorPrimaryBrush" />
   <StaticResource x:Key="NavigationViewItemForegroundSelectedPressed" ResourceKey="TextFillColorSecondaryBrush" />
   <StaticResource x:Key="NavigationViewItemForegroundSelectedDisabled" ResourceKey="TextFillColorDisabledBrush" />
+  <!-- NavigationBackButton.xaml:26-59. The named normal and small button styles are published even though
+       FluentNavigationView itself does not compose a back button; NavigationView's own template consumes them. -->
+  <StaticResource x:Key="NavigationViewButtonBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+  <StaticResource x:Key="NavigationViewButtonBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+  <StaticResource x:Key="NavigationViewButtonForegroundPointerOver" ResourceKey="TextFillColorPrimaryBrush" />
+  <StaticResource x:Key="NavigationViewButtonForegroundPressed" ResourceKey="TextFillColorSecondaryBrush" />
+  <StaticResource x:Key="NavigationViewButtonForegroundDisabled" ResourceKey="TextFillColorDisabledBrush" />
+  <StaticResource x:Key="NavigationViewBackButtonBackground" ResourceKey="SubtleFillColorTransparentBrush" />
   <!-- The host. NavigationViewContentBackground is the pane's content card, and the grid border is the hairline
        around it; upstream reads both in its own template, and ours reads the same pair under the same names.
        The indicator is the accent pill on the pane's left edge - upstream calls it a Foreground row and writes it

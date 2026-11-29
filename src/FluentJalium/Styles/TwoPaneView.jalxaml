@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WinUI TwoPaneView.xaml @19e3bdc3c (MIT): state selection and grid lengths stay in FluentTwoPaneView. -->
+<ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:FluentJalium.Controls.Navigation;assembly=FluentJalium">
+  <Style x:Key="DefaultTwoPaneViewStyle" TargetType="controls:FluentTwoPaneView">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="controls:FluentTwoPaneView">
+        <Grid x:Name="PART_RootGrid">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="0" />
+            <ColumnDefinition Width="0" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="0" />
+            <RowDefinition Height="0" />
+          </Grid.RowDefinitions>
+          <ScrollViewer x:Name="PART_Pane1ScrollViewer" Grid.Column="0" Grid.Row="0"
+                        HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+          <ScrollViewer x:Name="PART_Pane2ScrollViewer" Grid.Column="0" Grid.Row="0" Visibility="Collapsed"
+                        HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style TargetType="controls:FluentTwoPaneView" BasedOn="{StaticResource DefaultTwoPaneViewStyle}" />
+</ResourceDictionary>

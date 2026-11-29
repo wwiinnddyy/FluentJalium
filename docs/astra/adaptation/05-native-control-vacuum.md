@@ -10,13 +10,13 @@
 | ModernWpf 承诺覆盖的控件名（并集） | 84 |
 | 其中 Jalium 有同名原生类型（可走样式层） | 56 |
 | 其中我们已声明隐式样式 | 42 |
-| **其中真空，且无自有类型顶替** | **11** |
-| 其中真空但已有自有类型顶替 | 3 |
+| **其中真空，且无自有类型顶替** | **10** |
+| 其中真空但已有自有类型顶替 | 4 |
 | ModernWpf 得自己写类型、Jalium 也无同名原生类型 | 28 |
-| Jalium 独有、不在这份范围内（只标注，不还原） | 90 |
-| 我们已样式、但 ModernWpf 无同名文件（按别名/内联实现） | 17 |
+| Jalium 独有、不在这份范围内（只标注，不还原） | 77 |
+| 我们已样式、但 ModernWpf 无同名文件（按别名/内联实现） | 30 |
 
-## A. 真空：范围内、Jalium 有原生类型、我们还没有样式（11）
+## A. 真空：范围内、Jalium 有原生类型、我们还没有样式（10）
 
 绘制方式列只说明**能不能**靠模板解决；排批顺序仍以"底座先于叶子"为准（见 ROADMAP D 节）。
 
@@ -33,7 +33,6 @@
 | ItemsControl | 自绘，模板只能改外围 | Styles |
 | NavigationWindow | 纯模板，可完全覆盖 | Styles |
 | ResizeGrip | 自绘，模板只能改外围 | Styles |
-| ScrollBar | 自绘，模板只能改外围 | Styles |
 | Thumb | 自绘，模板只能改外围 | Styles |
 | TitleBar | 纯模板，可完全覆盖 | Controls |
 | UserControl | 纯模板，可完全覆盖 | Styles |
@@ -43,10 +42,11 @@
 
 'Button' 'Calendar' 'CheckBox' 'ColorPicker' 'ComboBox' 'CommandBar' 'ContentDialog' 'ContextMenu' 'DataGrid' 'DatePicker' 'Expander' 'Frame' 'GridSplitter' 'GroupBox' 'HyperlinkButton' 'Label' 'ListBox' 'ListBoxItem' 'ListView' 'ListViewItem' 'Menu' 'MenuBar' 'MenuItem' 'NumberBox' 'PasswordBox' 'ProgressBar' 'RadioButton' 'RepeatButton' 'RichTextBox' 'ScrollViewer' 'Separator' 'Slider' 'SplitButton' 'StatusBar' 'TabControl' 'TextBox' 'TimePicker' 'ToggleButton' 'ToolBar' 'ToolTip' 'TreeView' 'TreeViewItem'
 
-## C. 真空但已有自有类型顶替（3）
+## C. 真空但已有自有类型顶替（4）
 
 - InfoBar  ←  'FluentInfoBar'
 - NavigationView  ←  'FluentNavigationView'
+- ScrollBar  ←  'FluentAnnotatedScrollBar'
 - ToggleSwitch  ←  'FluentToggleSwitch'
 
 ## D. Jalium 无同名原生类型（28）
@@ -55,12 +55,12 @@
 
 'AnnotatedScrollBar' 'AutoSuggestBox' 'BreadcrumbBar' 'CommandBarFlyout' 'DropDownButton' 'Flyout' 'GridView' 'Hyperlink' 'InfoBadge' 'ItemContainer' 'ItemsView' 'LayoutPanel' 'MenuFlyout' 'NavigationBackButton' 'Page' 'PagerControl' 'PersonPicture' 'ProgressRing' 'RadioButtons' 'RadioMenuItem' 'RatingControl' 'Repeater' 'SelectorBar' 'SplitView' 'TabView' 'TeachingTip' 'TwoPaneView' 'WrapPanel'
 
-## E. Jalium 独有、这份范围不覆盖（90）
+## E. Jalium 独有、这份范围不覆盖（77）
 
 不做 Fluent 还原，但**它们会露出框架素外观**：Gallery 里出现任何一个都必须显式标"未样式化"，
 这也是把 Gallery 当成唯一回归面的原因。
 
-'BarChart' 'CalendarButton' 'CalendarDayButton' 'CalendarItem' 'CameraView' 'CandlestickChart' 'ChartLegend' 'ChartTooltip' 'Control' 'DataGridCellsPresenter' 'DataGridColumnHeadersPresenter' 'DatePickerTextBox' 'DevToolsWindow' 'DiffViewer' 'DockItem' 'DockLayout' 'DockTabPanel' 'DocumentViewer' 'EditControl' 'FlowDocumentPageViewer' 'FlowDocumentReader' 'FlowDocumentScrollViewer' 'FlowchartDiagram' 'GanttChart' 'GaugeChart' 'GridViewColumnHeader' 'HeaderedItemsControl' 'Heatmap' 'HexEditor' 'JsonTreeViewer' 'LineChart' 'MapView' 'Markdown' 'MarkdownCodePresenter' 'MarkdownDiagramPresenter' 'MarkdownFootnotePresenter' 'MarkdownHeadingPresenter' 'MarkdownImagePresenter' 'MarkdownListItemPresenter' 'MarkdownListPresenter' 'MarkdownParagraphPresenter' 'MarkdownQuotePresenter' 'MarkdownRulePresenter' 'MarkdownTableCellPresenter' 'MarkdownTablePresenter' 'MermaidDiagram' 'NavigationViewItem' 'NavigationViewItemHeader' 'NavigationViewItemSeparator' 'NetworkGraph' 'PieChart' 'PropertyGrid' 'QRCode' 'RangeSlider' 'RazorItemsHost' 'Ribbon' 'RibbonApplicationMenu' 'RibbonApplicationMenuItem' 'RibbonApplicationSplitMenuItem' 'RibbonButton' 'RibbonCheckBox' 'RibbonComboBox' 'RibbonContextualTabGroup' 'RibbonGallery' 'RibbonGalleryCategory' 'RibbonGalleryItem' 'RibbonGroup' 'RibbonMenuButton' 'RibbonMenuItem' 'RibbonQuickAccessToolBar' 'RibbonSeparator' 'RibbonSplitButton' 'RibbonSplitMenuItem' 'RibbonTab' 'RibbonTextBox' 'RibbonToggleButton' 'SankeyDiagram' 'ScatterPlot' 'Sparkline' 'Split' 'StickyNoteControl' 'SwipeControl' 'Terminal' 'TitleBarButton' 'ToastNotificationItem' 'TransitioningContentControl' 'TreeDataGridRow' 'TreeMap' 'TreeSelector' 'TreeSelectorItem'
+'BarChart' 'CalendarButton' 'CalendarDayButton' 'CalendarItem' 'CameraView' 'CandlestickChart' 'ChartLegend' 'ChartTooltip' 'Control' 'DataGridCellsPresenter' 'DataGridColumnHeadersPresenter' 'DatePickerTextBox' 'DevToolsWindow' 'DiffViewer' 'DockItem' 'DockLayout' 'DockTabPanel' 'DocumentViewer' 'EditControl' 'FlowDocumentPageViewer' 'FlowDocumentReader' 'FlowDocumentScrollViewer' 'FlowchartDiagram' 'GanttChart' 'GaugeChart' 'GridViewColumnHeader' 'HeaderedItemsControl' 'Heatmap' 'HexEditor' 'JsonTreeViewer' 'LineChart' 'MapView' 'Markdown' 'MarkdownCodePresenter' 'MarkdownDiagramPresenter' 'MarkdownFootnotePresenter' 'MarkdownHeadingPresenter' 'MarkdownImagePresenter' 'MarkdownListItemPresenter' 'MarkdownListPresenter' 'MarkdownParagraphPresenter' 'MarkdownQuotePresenter' 'MarkdownRulePresenter' 'MarkdownTableCellPresenter' 'MarkdownTablePresenter' 'MermaidDiagram' 'NavigationViewItem' 'NavigationViewItemHeader' 'NavigationViewItemSeparator' 'NetworkGraph' 'PieChart' 'PropertyGrid' 'QRCode' 'RangeSlider' 'RazorItemsHost' 'Ribbon' 'RibbonContextualTabGroup' 'RibbonGallery' 'RibbonGalleryCategory' 'RibbonGalleryItem' 'RibbonGroup' 'RibbonQuickAccessToolBar' 'RibbonTab' 'SankeyDiagram' 'ScatterPlot' 'Sparkline' 'Split' 'StickyNoteControl' 'SwipeControl' 'Terminal' 'TitleBarButton' 'ToastNotificationItem' 'TransitioningContentControl' 'TreeDataGridRow' 'TreeMap' 'TreeSelector' 'TreeSelectorItem'
 
 ## 这份清单证明不了什么
 
@@ -73,9 +73,9 @@
   （``TabItem``/``ComboBoxItem``/``MenuFlyoutItem`` 这类条目容器就是假阴性来源）。下面这份
   "已样式但名单没有"的差集是人工核对入口，不要当成"范围外"：
 
-'AppBarButton' 'AppBarSeparator' 'AppBarToggleButton' 'AutoCompleteBox' 'ComboBoxItem' 'DataGridCell' 'DataGridColumnHeader' 'DataGridRow' 'DataGridRowHeader' 'MenuBarItem' 'MenuFlyoutItem' 'MenuFlyoutSeparator' 'MenuFlyoutSubItem' 'StatusBarItem' 'TabItem' 'ToggleMenuFlyoutItem' 'TreeDataGrid'
+'AppBarButton' 'AppBarSeparator' 'AppBarToggleButton' 'AutoCompleteBox' 'ComboBoxItem' 'DataGridCell' 'DataGridColumnHeader' 'DataGridRow' 'DataGridRowHeader' 'MenuBarItem' 'MenuFlyoutItem' 'MenuFlyoutSeparator' 'MenuFlyoutSubItem' 'RibbonApplicationMenu' 'RibbonApplicationMenuItem' 'RibbonApplicationSplitMenuItem' 'RibbonButton' 'RibbonCheckBox' 'RibbonComboBox' 'RibbonMenuButton' 'RibbonMenuItem' 'RibbonSeparator' 'RibbonSplitButton' 'RibbonSplitMenuItem' 'RibbonTextBox' 'RibbonToggleButton' 'StatusBarItem' 'TabItem' 'ToggleMenuFlyoutItem' 'TreeDataGrid'
 
-<!-- generated-lines=57 sha256=e48692980c9a305c6f7a1bec214259f75a45679b2cae14582a8949a52a53d1de -->
+<!-- generated-lines=57 sha256=2004252349e18fa28a4d4e1cdbcd29d5ff60a8109909d74bd17e20a9137d8175 -->
 
 <!-- hand notes: 生成器（tools/Report-Control-Vacuum.ps1）原样保留这一行往下的一切内容 -->
 
@@ -103,3 +103,12 @@
 
 这份复测**证明不了**：类型存在之后模板/行为是否够用（要逐个控件探针）、`MenuFlyoutPresenter` 到底是不是
 `MenuFlyout` 那层表面（见 `audits/menu-flyout.md` §5.11）。
+
+## G. 2026-11-25 Ribbon 全族提升为计划批
+
+E 段仍把 Ribbon 全族列在“Jalium 独有、这份范围不覆盖”里，因为生成器按 ModernWpf 文件/目录名锚定范围，
+且当前没有 Ribbon 隐式样式。**产品决定已改变**：Ribbon 是下一批要落地的原生族 Fluent 适配，
+不再只是“Gallery 出现就标未样式化”。落地契约见 `audits/ribbon.md`，总批次顺序见
+`audits/gap-inventory.md` §6。当前代码未动；R0 探针、R1 样式、R2 Gallery/本地化、R3 回归均未交付。
+WinUI pinned commit 无 Ribbon 声明，故本批不声称 WinUI Ribbon parity；菜单派生分支自绘 ghost、
+基类隐式样式继承、KeyTip/group reduction 缺席与 CLR 属性不可主题化均待探针。

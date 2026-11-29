@@ -12,7 +12,8 @@
     HC 1357 起），三条指示条度量行它**没有**发、直接写死在模板里；
   - `ModernWpf.Controls/NavigationView/NavigationView.xaml:176`：左栏条目 `CornerRadius = {DynamicResource OverlayCornerRadius}`
     ——与上游 :447 同一把读法。两家权威在这条上完全一致，这是 §3 判定的根据。
-- 运行时：NuGet Jalium.UI 26.10.9（不是隔壁源码树）。
+- 运行时：NuGet Jalium.UI 26.10.9（不是隔壁源码树）。这是下文原始测量的基线；2026-11-25 的 26.11.0
+  返回按钮键样式补批见 §12，不把旧读数倒写成新版本证据。
 
 ## 1 · 上游键清单（逐条数过，不是目测）
 
@@ -36,22 +37,22 @@
    `Radius` 2，上游 220-222 且 602 行真的在消费它们）**在本运行时不可能成为资源行**，只能以字面量进模板。
    隔壁 TabView 批量的六条同类账、DataGrid 批量的 `ListAccentLowOpacity` 都是同一条锁。
 
-## 2 · 差分：64 条别名行里落 19 条，45 条按组给理由
+## 2 · 差分：64 条别名行里落 24 条，40 条按组给理由
 
-落地清单（全部由 `Styles/Navigation.jalxaml` 消费，键消费闸口逐名可查）：
+当前落地清单（`Styles/Navigation.jalxaml` 消费；§12 另补五个返回按钮状态别名与一个独立返回按钮背景别名）：
 条目填充 8 名（`NavigationViewItemBackground{,PointerOver,Pressed,Disabled,Selected,SelectedPointerOver,SelectedPressed,SelectedDisabled}`）、
 条目文字 8 名（同一套后缀的 `Foreground` 版）、宿主 3 名（`NavigationViewContentBackground`、
 `NavigationViewContentGridBorderBrush`、`NavigationViewSelectionIndicatorForeground`）。
 
-未落地的 45 条，按"为什么这里没有它"分组，**每条**都在
-`AstraNavigationTests.A_row_this_control_does_not_build_is_not_published` 里被钉成"不得发布"（45 条别名 + 5 个读不动的度量名 = 50 例）：
+未落地的 40 条，按"为什么这里没有它"分组，**每条**都在
+`AstraNavigationTests.A_row_this_control_does_not_build_is_not_published` 里被钉成"不得发布"（40 条别名 + 5 个读不动的度量名 = 45 例）：
 
 | 组 | 条数 | 理由 |
 | --- | --- | --- |
 | `TopNavigationViewItem*` | 13 | 顶部导航条这一形态本控件根本不构建（无 top mode）。发一条没人读的名字只会显得可覆盖 |
 | 条目 `BorderBrush*` | 12 | 上游左栏根是 `Grid`（:451），它不画边框：12 条里有 8 条别名到 `SubtleFillColorTransparentBrush`，另外 4 条 checked 版同属一个不存在的描边。描边厚度行 `NavigationViewItemBorderThickness`=1 也是这个不存在的面的 |
 | `NavigationViewItem*Checked*`（bg 4 + fg 4） | 8 | 我们的 `FluentNavigationItem` 只暴露 `IsSelected`，没有 checked 态。上游那四条走的是 `NavigationViewItemPresenter` 的 Checked 视觉态，本类型没有那个状态 |
-| `NavigationViewButton*` | 6 | 真正的消费者是 `NavigationBackButton.xaml:26-52`（其中 `BackgroundDisabled` 上游自己都没人读），而本控件没有返回按钮 |
+| `NavigationViewButtonBackgroundDisabled` | 1 | 上游返回按钮禁用态只写字形前景，不写背景；发布它只会成为死键。其余五个状态由 §12 的公开键样式消费 |
 | 三条 pane 背衬（`DefaultPaneBackground`/`ExpandedPaneBackground`/`TopPaneBackground`） | 3 | 值分别是 `AcrylicInAppFillColorDefaultBrush`/透明/透明：那是**材质**，属于并行任务"材质参数与生效范围摸底"，本批不猜它的生效范围。 pane 现在落在 `SolidBackgroundFillColorBaseBrush` 上，差异记进 §6 |
 | `NavigationViewItemIconBackground` | 1 | 别名到 `SystemControlTransparentBrush`，上游给图标盒用；我们的图标格是 `ContentPresenter`，没有可着的盒 |
 | `NavigationViewItemSeparatorForeground` / `NavigationViewItemHeaderForeground` | 2 | 分组头与分隔线：本控件的条目集合只有 item，没有 header/separator 容器 |
@@ -138,7 +139,7 @@
 4. **pane 背衬是纯色不是亚克力**：上游 `NavigationViewDefaultPaneBackground`=`AcrylicInAppFillColorDefaultBrush`；
    本批不接（材质摸底未做），差一层透明/模糊。
 5. **高对比未测**：本层的别名向下指到 `HighContrast.map` 已重映射的 token，但导航这一族在 HC 下的读数一次都没量。
-6. **没有 top mode、没有返回按钮、没有 header/分隔线/设置项**（§2 那 13+6+2+1 条键就是这些面）；
+6. **没有 top mode、返回按钮实例、header/分隔线/设置项**（§12 只发公开返回按钮键样式，`FluentNavigationView` 本身仍不组合返回按钮；§2 那 13+2+1 条键就是这些面）；
    条目也没有 `IsChecked`，所以 8 条 checked 键在这个类型上没有对应状态。
 7. **虚拟化/超长列表**：本控件是 `StackPanel` 摆条目，没有回收路径，条目多了会全部实例化。
 8. **20 条 `x:Double` 度量值是字面量**，不是可覆盖的行；换主题不能改它们，应用侧也覆盖不了。
@@ -235,4 +236,25 @@ SolidColorBrush(#E4000000)`）。每一腿都打印测试工程输出目录里 `
 没人补交墨**现在有人交了，而且钉了一条事实：
 `An_icon_swapped_onto_the_host_after_it_was_built_is_handed_the_ink_too`（把回调改成"只认第一个值"即红，
 而首帧那条宿主事实照旧绿，`mut-95b.log` 的 `onceonly` 腿）。
+
+## 12. 26.11.0 公开返回按钮键样式补批（2026-11-25）
+
+本批不改变 `FluentNavigationView` 的组合树，只补 NavigationView 模板可以直接消费的公开表面：
+
+- `NavigationBackButtonNormalStyle` / `NavigationBackButtonSmallStyle` 均以原生 `Button` 为目标；
+  normal 为 40×36、16 字号、`E72B`、`Margin=4,2`，small 只把 margin 改为 `4,2,0,2`。
+- `NavigationView_themeresources.xaml:63-68` 的六个 `NavigationViewButton*` 别名中，返回按钮实际消费的五个逐名落到同名 token；
+  `NavigationViewButtonBackgroundDisabled` 保留不发布，因为上游返回按钮禁用态只写字形前景。
+  `NavigationBackButton_themeresources.xaml:5` 的 `NavigationViewBackButtonBackground` 单独落到
+  `SubtleFillColorTransparentBrush`。因此主文件 64 条别名中发布 24 条、保留 40 条；本字典另有 1 条返回按钮背景。
+- 状态由模板触发器映射：PointerOver / Pressed 同时写背景与字形前景，Disabled 只写字形前景；不能为了
+  “每个键都有人读”而给返回按钮硬加禁用填充。
+
+运行时没有 `AnimatedIcon` / `AnimatedBackVisualSource`，因此用 16 DIP `FontIcon` 的 fallback 字形代替整个动画图标。
+不声称 pointer/pressed 动画、RTL 图标镜像或 `AnimatedIcon.State`。`FontFamily` 用上游 fallback 的
+“Segoe Fluent Icons”字面量；`NavigationBackButtonWidth/Height` 两个 `x:Double` 仍按本运行时限制落在样式字面量。
+
+行为测试逐条断言六个别名与目标刷同实例、两个键样式 TargetType/BasedOn、40×36 与 margin、`E72B`、
+16 DIP 字形、正常/禁用前景和禁用时仍透明的背景。**没有像素断言、真实指针、触摸或硬件键盘证据**；
+这些键只是可覆盖的公开样式，不代表 `FluentNavigationView` 已构建返回按钮，也不代表完整 WinUI 返回动画。
 

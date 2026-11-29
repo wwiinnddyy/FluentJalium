@@ -6,6 +6,7 @@ using Jalium.UI;
 using Jalium.UI.Automation;
 using Jalium.UI.Controls;
 using Jalium.UI.Controls.Primitives;
+using Jalium.UI.Controls.Ribbon;
 using Jalium.UI.Documents;
 using Jalium.UI.Media;
 using Jalium.UI.Media.Imaging;
@@ -32,6 +33,7 @@ public partial class MainWindow : Window
     private bool _loaded;
     private int _buttonCount;
     private int _repeatCount;
+    private int _repeaterPreparedCount;
     private int _splitCount;
     private string? _startPageId;
 
@@ -64,6 +66,7 @@ public partial class MainWindow : Window
             [(FluentNavigationItem)ButtonsItem!] = (FrameworkElement)ButtonsPage!,
             [(FluentNavigationItem)InputsItem!] = (FrameworkElement)InputsPage!,
             [(FluentNavigationItem)SelectionItem!] = (FrameworkElement)SelectionPage!,
+            [(FluentNavigationItem)CollectionsItem!] = (FrameworkElement)CollectionsPage!,
             [(FluentNavigationItem)NavigationItem!] = (FrameworkElement)NavigationPage!,
             [(FluentNavigationItem)SurfacesItem!] = (FrameworkElement)SurfacesPage!,
             [(FluentNavigationItem)StatusItem!] = (FrameworkElement)StatusPage!,
@@ -78,6 +81,7 @@ public partial class MainWindow : Window
         _pageIds[(FluentNavigationItem)ButtonsItem!] = "buttons";
         _pageIds[(FluentNavigationItem)InputsItem!] = "inputs";
         _pageIds[(FluentNavigationItem)SelectionItem!] = "selection";
+        _pageIds[(FluentNavigationItem)CollectionsItem!] = "collections";
         _pageIds[(FluentNavigationItem)NavigationItem!] = "navigation";
         _pageIds[(FluentNavigationItem)SurfacesItem!] = "surfaces";
         _pageIds[(FluentNavigationItem)StatusItem!] = "status";
@@ -95,10 +99,13 @@ public partial class MainWindow : Window
         WireCalendarColorPickers();
         WireRichText();
         WireSelection();
+        WireCollections();
+        WireNavigationSamples();
         WireSurfaces();
         WireStatus();
         WireMenus();
         WireCommandBar();
+        WireRibbon();
         WireSelectorBar();
         WireAppearance();
         WireTokens();
@@ -452,6 +459,54 @@ public partial class MainWindow : Window
             ? "Ring: indeterminate."
             : $"Ring: {ring.Value:0} of {ring.Maximum:0}, {ring.CurrentSweepAngle:0}°.";
 
+    private void WireRibbon()
+    {
+        var button = (RibbonButton)RibbonSampleButton!;
+        var toggle = (RibbonToggleButton)RibbonSampleToggle!;
+        var check = (RibbonCheckBox)RibbonSampleCheck!;
+        var menu = (RibbonMenuButton)RibbonSampleMenu!;
+        var split = (RibbonSplitButton)RibbonSampleSplit!;
+        var file = (RibbonApplicationMenu)RibbonSampleFileMenu!;
+        var combo = (RibbonComboBox)RibbonSampleCombo!;
+
+        var first = new RibbonMenuItem { Header = "First" };
+        var second = new RibbonSplitMenuItem { Header = "Second" };
+        menu.Items.Add(first);
+        menu.Items.Add(second);
+        var option = new RibbonMenuItem { Header = "Option" };
+        split.Items.Add(option);
+        var create = new RibbonApplicationMenuItem { Header = "New" };
+        var open = new RibbonApplicationSplitMenuItem { Header = "Open" };
+        file.Items.Add(create);
+        file.Items.Add(open);
+        combo.Items.Add("Segoe UI");
+        combo.Items.Add("Calibri");
+
+        void Write(string message) => ((TextBlock)RibbonReadout!).Text = message;
+        button.Click += (_, _) => Write(UiText.T("Ribbon button invoked."));
+        toggle.Checked += (_, _) => Write(UiText.T("Ribbon toggle checked."));
+        toggle.Unchecked += (_, _) => Write(UiText.T("Ribbon toggle unchecked."));
+        check.Checked += (_, _) => Write(UiText.T("Ribbon check checked."));
+        first.Click += (_, _) => Write(UiText.T("Ribbon menu item invoked."));
+        option.Click += (_, _) => Write(UiText.T("Ribbon split option invoked."));
+        create.Click += (_, _) => Write(UiText.T("Ribbon application item invoked."));
+
+        // Label is a Ribbon dependency property the markup sweeper does not know, and the menu rows are generated
+        // here rather than authored in the tree, so both are rewritten from the catalog on every language pass.
+        _dynamicTextWriters.Add(() =>
+        {
+            button.Label = UiText.T("Paste");
+            menu.Label = UiText.T("More");
+            split.Label = UiText.T("Split");
+            file.Label = UiText.T("File");
+            first.Header = UiText.T("First");
+            second.Header = UiText.T("Second");
+            option.Header = UiText.T("Option");
+            create.Header = UiText.T("New");
+            open.Header = UiText.T("Open");
+        });
+    }
+
     private void WireMenus()
     {
         foreach (var title in new[] { "View", "Help" })
@@ -489,6 +544,155 @@ public partial class MainWindow : Window
         contextMenu.Items.Add(new Separator());
         contextMenu.Items.Add(new MenuItem { Header = "Properties", IsEnabled = false });
         ((Button)ShowContextMenuButton!).Click += (_, _) => contextMenu.Open(new Point(360, 320));
+    }
+
+    private void WireCollections()
+    {
+        var labels = new[] { "Item one", "Item two", "Item three", "Item four", "Item five", "Item six" };
+        AddLayoutHost((Border)StackLayoutHost!, new FluentStackLayout { Spacing = 8 }, labels.Take(3).ToArray());
+        AddLayoutHost((Border)UniformGridHost!, new FluentUniformGridLayout
+        {
+            MinItemWidth = 88,
+            MinItemHeight = 40,
+            MinColumnSpacing = 8,
+            MinRowSpacing = 8,
+            ItemsStretch = FluentUniformGridLayoutItemsStretch.Fill
+        }, labels);
+        AddLayoutHost((Border)FlowLayoutHost!, new FluentFlowLayout
+        {
+            MinItemSpacing = 8,
+            LineSpacing = 8,
+            LineAlignment = FluentFlowLayoutLineAlignment.Start
+        }, labels.Take(5).ToArray());
+
+        var repeater = new FluentItemsRepeater
+        {
+            ItemTemplate = (DataTemplate)Resources["RepeaterSampleTemplate"]!,
+            Layout = new FluentStackLayout { Spacing = 8 },
+            Padding = new Thickness(8)
+        };
+        ((Border)RepeaterHost!).Child = repeater;
+        repeater.ElementPrepared += (_, _) =>
+        {
+            _repeaterPreparedCount++;
+            WriteRepeaterReadout();
+        };
+        var repeaterLabels = labels.Take(4).ToArray();
+        _dynamicTextWriters.Add(() => repeater.ItemsSource = repeaterLabels.Select(UiText.T).ToArray());
+        _dynamicTextWriters.Add(WriteRepeaterReadout);
+
+        var itemsView = (FluentItemsView)SampleItemsView!;
+        string? lastInvocation = null;
+        void WriteItemsViewReadout()
+        {
+            var readout = (TextBlock)ItemsViewReadout!;
+            readout.Text = lastInvocation is null
+                ? UiText.T("{0} items selected.", itemsView.SelectedItems.Count)
+                : UiText.T("{0} items selected; {1} invoked.", itemsView.SelectedItems.Count, lastInvocation);
+        }
+
+        itemsView.SelectionChanged += (_, _) => WriteItemsViewReadout();
+        itemsView.ItemInvoked += (_, args) =>
+        {
+            lastInvocation = args.InvokedItem as string;
+            WriteItemsViewReadout();
+        };
+        _dynamicTextWriters.Add(() => itemsView.ItemsSource = labels.Take(4).Select(UiText.T).ToArray());
+        _dynamicTextWriters.Add(WriteItemsViewReadout);
+        WriteItemsViewReadout();
+    }
+
+    private void AddLayoutHost(Border host, FluentLayout layout, string[] labels)
+    {
+        var panel = new FluentLayoutPanel { Layout = layout, Padding = new Thickness(8) };
+        var texts = labels.Select(static label => new TextBlock
+        {
+            Text = label,
+            Style = (Style)Application.Current!.TryFindResource("BodyTextBlockStyle")!
+        }).ToArray();
+        foreach (var text in texts)
+        {
+            panel.Children.Add(new Border
+            {
+                Style = (Style)Application.Current!.TryFindResource("CollectionTileStyle")!,
+                Child = text
+            });
+        }
+
+        host.Child = panel;
+        _dynamicTextWriters.Add(() =>
+        {
+            for (var index = 0; index < texts.Length; index++)
+            {
+                texts[index].Text = UiText.T(labels[index]);
+            }
+        });
+    }
+
+    private void WriteRepeaterReadout()
+    {
+        ((TextBlock)RepeaterReadout!).Text = UiText.T("{0} elements prepared.", _repeaterPreparedCount);
+    }
+
+    private void WireNavigationSamples()
+    {
+        _dynamicTextWriters.Add(WriteTwoPaneMode);
+        SampleTwoPaneView.ModeChanged += (_, _) => WriteTwoPaneMode();
+        SampleTwoPaneView.SizeChanged += (_, _) => WriteTwoPaneMode();
+        WriteTwoPaneMode();
+
+        var splitView = (FluentSplitView)SampleSplitView!;
+        void WriteSplitViewMode()
+        {
+            ((TextBlock)SplitViewReadout!).Text = splitView.IsPaneOpen
+                ? UiText.T("Split view: {0}; pane open.", splitView.DisplayMode)
+                : UiText.T("Split view: {0}; pane closed.", splitView.DisplayMode);
+        }
+
+        ((ComboBox)SplitViewDisplay!).SelectionChanged += (_, _) =>
+        {
+            if (((ComboBox)SplitViewDisplay!).SelectedIndex >= 0)
+            {
+                splitView.DisplayMode = (FluentSplitViewDisplayMode)((ComboBox)SplitViewDisplay!).SelectedIndex;
+            }
+
+            WriteSplitViewMode();
+        };
+        ((Button)SplitViewToggle!).Click += (_, _) =>
+        {
+            splitView.IsPaneOpen = !splitView.IsPaneOpen;
+            WriteSplitViewMode();
+        };
+        splitView.PaneOpening += (_, _) => WriteSplitViewMode();
+        splitView.PaneClosed += (_, _) => WriteSplitViewMode();
+        _dynamicTextWriters.Add(WriteSplitViewMode);
+        WriteSplitViewMode();
+
+        var annotatedBar = (FluentAnnotatedScrollBar)SampleAnnotatedScrollBar!;
+        var annotationLabels = new[] { "Item one", "Item two", "Item three", "Item four", "Item five", "Item six" };
+        var scrollOffset = 0d;
+        void WriteAnnotatedOffset() =>
+            ((TextBlock)AnnotatedScrollBarReadout!).Text = UiText.T("Scroll offset: {0}.", scrollOffset);
+
+        _dynamicTextWriters.Add(() => annotatedBar.Labels = annotationLabels
+            .Select((label, index) => new FluentAnnotatedScrollBarLabel(UiText.T(label), index * 200d))
+            .ToArray());
+        annotatedBar.SetIsScrollable(true);
+        annotatedBar.SetValues(0, 1000, 0, 200);
+        annotatedBar.Scrolling += (_, args) =>
+        {
+            scrollOffset = args.ScrollOffset;
+            annotatedBar.SetValues(0, 1000, scrollOffset, 200);
+            WriteAnnotatedOffset();
+        };
+        annotatedBar.DetailLabelRequested += (_, args) => args.Content = UiText.T("Offset {0}", args.ScrollOffset);
+        _dynamicTextWriters.Add(WriteAnnotatedOffset);
+        WriteAnnotatedOffset();
+    }
+
+    private void WriteTwoPaneMode()
+    {
+        ((TextBlock)TwoPaneReadout!).Text = UiText.T("Two-pane mode: {0}.", SampleTwoPaneView.Mode);
     }
 
     private void WireSurfaces()
@@ -589,6 +793,79 @@ public partial class MainWindow : Window
         };
         ((Button)PagerNextButton!).Click += (_, _) => pager.SelectedPageIndex++;
         ReportPager();
+
+        var pagePager = (FluentPagerControl)SamplePagerControl!;
+        var pagerModeChoice = (ComboBox)PagerControlDisplay!;
+        var pagerPageCount = (NumberBox)PagerControlPageCount!;
+        var pagerInfinite = (CheckBox)PagerControlInfinite!;
+        var pagerHideEdges = (CheckBox)PagerControlHideEdges!;
+        var pagerKeepEnds = (CheckBox)PagerControlKeepEnds!;
+        var pagerControlReadout = (TextBlock)PagerControlReadout!;
+
+        void WritePagerControlText()
+        {
+            pagePager.PrefixText = UiText.T("Page");
+            pagePager.SuffixText = UiText.T("of");
+            AutomationProperties.SetName(pagePager, UiText.T("Pager"));
+            foreach (var item in pagePager.TemplateSettings.NumberPanelItems.OfType<Button>())
+            {
+                if (item.Content is int pageNumber)
+                {
+                    AutomationProperties.SetName(item, UiText.T("Page {0}", pageNumber));
+                }
+            }
+        }
+
+        void ReportPagerControl()
+        {
+            WritePagerControlText();
+            var total = pagePager.NumberOfPages < 0 ? UiText.T("infinite") : pagePager.NumberOfPages.ToString();
+            pagerControlReadout.Text = UiText.T(
+                "Page {0} of {1}; {2}.",
+                pagePager.SelectedPageIndex + 1,
+                total,
+                pagePager.DisplayMode);
+        }
+
+        pagePager.SelectedIndexChanged += (_, _) => ReportPagerControl();
+        pagerModeChoice.SelectionChanged += (_, _) =>
+        {
+            if (pagerModeChoice.SelectedIndex >= 0)
+            {
+                pagePager.DisplayMode = (FluentPagerControlDisplayMode)pagerModeChoice.SelectedIndex;
+            }
+
+            ReportPagerControl();
+        };
+        pagerPageCount.ValueChanged += (_, args) =>
+        {
+            if (pagerInfinite.IsChecked != true)
+            {
+                pagePager.NumberOfPages = (int)args.NewValue;
+            }
+
+            ReportPagerControl();
+        };
+        pagerInfinite.Click += (_, _) =>
+        {
+            var infinite = pagerInfinite.IsChecked == true;
+            pagerPageCount.IsEnabled = !infinite;
+            pagePager.NumberOfPages = infinite ? -1 : (int)pagerPageCount.Value;
+            ReportPagerControl();
+        };
+        pagerHideEdges.Click += (_, _) =>
+        {
+            var visibility = pagerHideEdges.IsChecked == true
+                ? FluentPagerControlButtonVisibility.HiddenOnEdge
+                : FluentPagerControlButtonVisibility.Visible;
+            pagePager.FirstButtonVisibility = visibility;
+            pagePager.PreviousButtonVisibility = visibility;
+            pagePager.NextButtonVisibility = visibility;
+            pagePager.LastButtonVisibility = visibility;
+        };
+        pagerKeepEnds.Click += (_, _) => pagePager.ButtonPanelAlwaysShowFirstLastPageIndex = pagerKeepEnds.IsChecked == true;
+        _dynamicTextWriters.Add(WritePagerControlText);
+        ReportPagerControl();
 
         var trail = (FluentBreadcrumbBar)TrailBar!;
         var trailReadout = (TextBlock)BreadcrumbReadout!;
@@ -1031,6 +1308,14 @@ public partial class MainWindow : Window
         AutomationProperties.SetName(ThemeChoice, "Gallery theme");
         AutomationProperties.SetName(AccentChoice, "Accent color");
         AutomationProperties.SetName(MotionPreference, "Reduce motion");
+        AutomationProperties.SetName(NavigationBackButton, "Go back");
+        AutomationProperties.SetName(NavigationBackSmallButton, "Go back");
+        AutomationProperties.SetName(NavigationBackDisabledButton, "Go back");
+        AutomationProperties.SetName(SampleTwoPaneView, "Two-pane view");
+        AutomationProperties.SetName(StackLayoutHost, "Stack layout");
+        AutomationProperties.SetName(UniformGridHost, "Uniform grid");
+        AutomationProperties.SetName(FlowLayoutHost, "Flow layout");
+        AutomationProperties.SetName(RepeaterHost, "Items repeater");
     }
 
     private void Select(FluentNavigationItem item) => Navigation.SelectedItem = item;

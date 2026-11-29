@@ -5548,3 +5548,155 @@ property-only。权威契约、WinUI/ModernWpf 文件证据与 no-op 决定见 `
 - 不声称 Frame/Page 已移植 WinUI 导航 UI；不声称 StatusBarItem 普通 style foreground 压过原生 `TextSecondary` resolver。
 - 不声称 Tab swipe/drag/reorder/close、ToolBar overflow popup 几何或 Label 真实 Alt+键通路。
 - 完整串行 Release 与屏幕像素验收尚未完成；当前生成库存已同步，合成输入不是硬件输入证据。
+
+## 当前树收口：ItemsRepeater / ItemsView / 导航与分页面批次（2026-11-25）
+
+本批在原生 Jalium 26.11.0 上补齐非虚拟 `FluentItemsRepeater`、布局面板、`FluentItemContainer` /
+`FluentItemsView`、`FluentSplitView`、`FluentAnnotatedScrollBar`、`FluentPagerControl`、
+`FluentTwoPaneView` 与独立 Flyout/RadioMenu 叶族；没有改 sibling 运行时，也没有引入第二条
+items/template/container 管线。
+
+### 交付与根因
+
+- Repeater 的 `ItemsPanelTemplate.SetVisualTree` 原子创建带 `Layout` 的 `FluentLayoutPanel`，并在
+  Measure 前后同步替换布局。`ItemsPresenter` 只读 `ItemsPanel`、不调用 `CreateItemsPanel`；仅给
+  `PanelType` 会创建 `Layout=null` 的宿主并让子项重叠，这两个失败都已固化进五项回归。
+- ItemsView 继续使用原生 `ItemsSource` / `ItemTemplate` / `ItemContainerGenerator`；选择按 source
+  occurrence 保存，Shift+Control 区间采用 `replace: !ctrl`，空选择回写 `-1` / `null`。
+- SplitView 与 AnnotatedScrollBar 保留命名部件和主题清单；标注栏补上共享 ToolTip DP 回退、
+  `ObservableCollection` 默认 Labels、Border/Path chevron，以及 mouse/touch/pen 共用的
+  `OriginalSource` / `Source` 判定。
+- PagerControl 保留四种显示模式、初始选择事件和合并后的 indicator 更新；TwoPaneView 保留
+  641 严格阈值、宽优先与六态到三态映射。
+- `Styles/{ItemsView,SplitView,AnnotatedScrollBar,PagerControl}.jalxaml` 已进入 Manifest；
+  Collections / Navigation 页与统一本地化写入器已接通，Catalog 现有 **14 页 / 87 控件**，
+  parity 分布为 audited 52、own-type 23、no-upstream-control 4、native-adaptation 8。
+
+### 当前证据
+
+- **构建**：`dotnet build FluentJalium.slnx -m:1 --no-restore`，0 warning / 0 error。
+- **行为**：ItemsView、SplitView、AnnotatedScrollBar、PagerControl、ItemsRepeater、Layout、
+  TwoPaneView、Gallery Catalog、LocalizationCoverage 与 ThemeManager 组合回归 **121/121，0 skip**。
+  Repeater 5 例、AnnotatedScrollBar 13 例、SplitView 39 例、PagerControl 19 例均在该组合中通过。
+- **Gallery smoke**：`collections` 32.9 s、`navigation` 33.1 s，均正常关闭且无残留进程。
+  它证明窗口可构造、页面可挂载和进程可退出，不证明视觉 parity。
+- **视觉 / 像素**：本批没有新增控件截图对照或逐像素 parity；结构读回、`TranslatePoint` 几何和
+  `SettleFrames(4)` 帧送达只作为行为/布局证据。
+- **硬件输入**：没有真实鼠标、触摸、笔、硬件键盘或 gamepad 证据；合成 routed input 不替代硬件验证。
+- **生成库存**：`keys.md` 1453 canonical lines，SHA-256
+  `231af6dd6f162fbe012a0385795d74b9b710f97f56d937d36915751b37e050b3`；
+  `known-gaps.md` 1121 canonical lines / 66 sections / 59 documents，SHA-256
+  `0f4970d142970fb5ceab22143f3e16558fc154509630f85f8bd257eafa356bc3`；
+  control vacuum 为 `native=163 scope=84 canStyle=56 done=42 HARDGAPS=10 substituted=4
+  needsOwnType=28 outOfScope=90`，57 generated + 28 hand lines。
+- **完整门禁**：最终 `Test-AstraGates.ps1 -Configuration Release` 首轮已跑：构建 0 warning / 0 error，
+  全量测试 2003 通过 / 4 失败 / 2007 总计。三个失败已修；剩余原生 Label `TextSecondary` 探针恢复失败，
+  聚焦回归 150/151。组合回归和两页 smoke 不替代全套 Release、39 腿页面像素、调色板与三份库存检查。
+- **提交 / 推送**：未执行。
+
+## 完整缺口清单与 Ribbon 计划批（2026-11-25）
+
+`audits/gap-inventory.md` 已重写为当前树的完整缺口与落地批次清单：当前读数、原生真空 10、
+明确不造同名类型/名称替代、已交付控件仍开着的控制能力、历史键差集、状态格、动画/材质/布局缺口、
+P0–P5 批次队列与每批交付文档要求。它仍是手写快照，不是生成物；引用前按 §1 命令重算。
+
+**Ribbon 已从“范围外素外观”提升为下一批计划控件**，落地契约写在 `audits/ribbon.md`：
+
+- 原生 21 个具体 Ribbon 类型在 26.11.0 导出，无默认 Ribbon 样式；pinned WinUI 无 Ribbon 声明，
+  ModernWpf 自身无 Ribbon 样式，只有第三方 Fluent.Ribbon interop 样例。因此不声称 WinUI Ribbon parity，
+  建议 Catalog parity 为 `native-adaptation`。
+- 批次形状：R0 探针（自绘/ghost、基类隐式样式继承、popup chrome、CLR 属性、KeyTip/group reduction 缺席）
+  → R1 `Styles/Ribbon.jalxaml` 与 Manifest → R2 Gallery/本地化/Catalog → R3 回归与完整门禁。
+- 菜单派生分支默认只颜色/属性样式；模板必须先过 ghost A/B。tab 选择、command/CanExecute、
+  dropdown 开闭、application menu Level、gallery 选择同步保留原生。
+- 当前状态：**文档已写，代码未动**。没有 Ribbon 产品样式、测试、Gallery 条目或像素证据；
+  所有未量面在 `audits/ribbon.md` §6 Known Gaps 逐条登记。
+
+## 原生控件批收口与 Ribbon R0/R1/R3（2026-11-29）
+
+这一节收口工作树里那批未提交的原生控件适配，并落下 Ribbon 批的前三段。
+
+### 一、Label 的 TextSecondary 探针腿为什么红，以及怎么修好的
+
+`A_native_label_resolves_its_ink_from_the_same_name` 报 `Assert.Same` 失败：期望 `#9E000000`（secondary），
+读到 `#E4000000`（primary）。**这不是时序抖动**，`spike/LabelInkProbe` 逐步量出了机制：
+
+- 这个运行时的隐式样式**不经过 `FrameworkElement.Style` 报告**，而且 `Style = null` 这个本地值
+  **压不住隐式查找**：三轮（无探针 / 装探针 / 撤探针）里 `local=null` 但建出来都是 `template=True`、
+  `fg=#E4000000`。Astra 自己有 `Styles/BaseControls.jalxaml:44` 的隐式 Label 行，它供 primary 墨。
+- 换成**显式空 Style**（`new Style(typeof(Label))`）才真的压住：装探针读到探针实例，
+  撤探针读到的正是 secondary 那个**同一实例**（哈希对得上）。
+
+所以修的是探针的构造方式，不是断言，也不是那行 retint。`FrameworkRetints.jalxaml` 里
+“a native Label, which this library never restyles at all” 这句已经不成立，改成“带显式空 style 的原生 Label”。
+聚焦回归 31/31。
+
+### 二、Ribbon：R0 探针 → R1 样式 → R3 回归已交付，外壳族按实测不做
+
+原始读数 `adaptation/s6u-ribbon-raw.txt`，探针 `spike/RibbonProbe`（census / absence / all / levers / template / shelltemplate），
+契约与缺口 `audits/ribbon.md` §0/§6/§7。26.11.0 shipped binary，Release。
+
+**实测改掉的三条假设：**
+
+1. 菜单派生支的模板**存而不用**，不是 ghost：`RibbonMenuItem` 挂内容模板后 `Template` 非 null，
+   但视觉子元素 0、绘制像素 0；只颜色样式绘 6400 px。所以那一支只发布颜色行。
+2. `RibbonButton` / `RibbonToggleButton` / `RibbonCheckBox` / `RibbonTextBox` / `RibbonMenuButton`
+   **确实继承** Astra 基类隐式行——派生类型与素基类建出来的部件名逐字相同
+   （`Border#Surface` / `Grid#CheckRoot` / `Border#OuterBorder` / `Border#LayoutRoot`，
+   而 `Border#Surface` 是 `Styles/Common.jalxaml:30` 自己的部件）。
+3. `RibbonComboBox` 拿到的是 **Menu** 的 `LayoutRoot`，不是 ComboBox 的 `PART_MainBorder`/`PART_Popup`
+   （它的基类是 `RibbonMenuButton : Menu`）。按它实际有的表面样式化，组合框外观记 Known Gap。
+
+**外壳族八个类型一行都不发布**，判据是颜色杠杆：裸外壳上 ribbon/tab/group 的
+Foreground、Background、FontSize 与 button/menuItem 的 Foreground **推不动任何像素**；
+能动的是 button.Background、textbox.Foreground、menuItem.Background，以及
+`RibbonSeparator.StrokeBrush`（精确落色 #0078D4，1640 px）与 `StrokeThickness`。
+给外壳挂 `ItemsPresenter` 模板后容器照常生成、选择双向同步、Background 铺满 205364 px，
+**但深色墨像素为 0**——文字通路未证，所以不发布外壳模板。
+
+**另外三条上游事实**（都进了 Known Gaps，没有绕）：`ContextualTabGroups` 在 26.11.0 不存在，只有
+`ContextualTabGroupsSource`；`RibbonMenuButton` 没有 `CheckedBackground` DP；
+`RibbonContextualTabGroup` 声明 `new IsVisibleProperty` 却注册成 `"IsGroupVisible"`，
+CLR `new IsVisible` 转发到 `IsGroupVisible`——名为 IsVisible 的 setter 在这里不是可见性。
+KeyTip 相关类型在程序集里为 **0**，`GroupSizeReductionOrder` 只有两个访问器。
+
+**落地物**：`Styles/Ribbon.jalxaml`（13 keyed + 13 implicit，Manifest 登记在 Menus 之后）、
+`AstraRibbonTests` **39 条全绿**、Catalog 13 条 `native-adaptation`、
+Gallery CommandBar 页的 Ribbon 一节（9 个原生类型 + 代码生成的 4 个菜单叶）与中英目录。
+聚焦组合（Catalog + Localization + Ribbon）**50/50**。
+
+**R2 没有做独立 `ribbon` 页**，只做了 CommandBar 页上一节，因此页面像素闸没有为 Ribbon 增腿。
+这一条与外壳模板的文字通路、popup chrome 归属、HighContrast、真实硬件输入一起留在 `audits/ribbon.md` §6。
+
+### 三、DP/CLR 判定本身踩过的坑
+
+第一版探针用 `FlattenHierarchy` 找 `*Property` 字段，于是把基类的 `Control.BackgroundProperty`
+当成 `RibbonContextualTabGroup.Background` 的 DP，误报成“可主题化”。
+改正为**按声明该属性的那个类型**找 `DeclaredOnly` 字段之后，`Background=CLR`、`IsGroupVisible=CLR`、
+`RibbonGallery.MinColumnCount/MaxColumnCount/CanUserFilter=CLR`、`RibbonToggleButton.Label=CLR`
+（而 `RibbonButton.Label=DP`）。`AstraRibbonTests.A_plain_clr_member_is_not_a_dependency_property`
+用的就是改正后的判据，11 条阴性对照守着它。
+
+### 四、门禁实测（2026-11-29，Release，串行）
+
+`tools/Test-AstraGates.ps1 -Configuration Release` 打印 **`All Astra gates passed.`**——这是这条串行门禁
+第一次整条走绿。分项读数：
+
+| 步 | 读数 |
+|---|---|
+| 构建 | 0 警告 / 0 错误 |
+| 全套测试 | **失败 0，通过 2046，已跳过 0，总计 2046**（8 m 42 s） |
+| 页面像素 | **PASS 14 pages x 3 variants, 0 offender(s)**；42 腿空槽全部 `over 1 colours 0px` |
+| 调色板漂移 | Light 83 源色 / 101 解析刷、Dark 同、HighContrast 101 映射键，三者 `checked=True` |
+| 公开资源键库存 | `keys.md is current: 1479 canonical lines` |
+| 已知缺口库存 | `known-gaps.md is current: 1129 canonical lines` |
+| 控件真空库存 | `control-vacuum.md is current: 57 generated lines, 28 hand lines` |
+
+像素闸腿数从 39 变成 **42**，因为工作树里那批控件适配新增了 `collections` 页；
+`Test-AstraGates.ps1` 的步骤描述同步改成 14 页，没有悄悄改腿数。
+Ribbon 没有增腿（R2 只做了 CommandBar 页上一节）。
+
+四类证据分开记：**构建**与**行为**由上表承担；**视觉像素**只到页面级 42 腿与探针的直方图读数，
+Ribbon 那一支的像素证据是 `adaptation/s6u-ribbon-raw.txt` 里的杠杆表，不是 WinUI 逐像素 parity；
+**硬件输入**仍然没有——R3 与那批控件回归用的都是合成路由与构造期读数，真实鼠标/触摸/笔/键盘、
+IME、HighContrast 下的 Ribbon 状态格都逐条登记在各自审计的缺口清单里，不拿合成输入冒充。

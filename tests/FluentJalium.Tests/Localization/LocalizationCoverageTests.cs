@@ -134,6 +134,7 @@ public class LocalizationCoverageTests
     private static bool IsProse(string value) =>
         value.Length > 0
         && !Regex.IsMatch(value, @"^\s*(&#x[0-9A-Fa-f]+;|\\u[0-9A-Fa-f]{4})\s*$")
+        && !Regex.IsMatch(value, @"^\s*\{[A-Za-z][A-Za-z0-9_.]*(?:\s[^}]*)?\}\s*$")
         && value.Any(char.IsLetter);
 
     private static string Read(string relativePath) =>

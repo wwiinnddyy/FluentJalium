@@ -58,7 +58,7 @@ try {
     Invoke-Step "build page pixel gate ($Configuration)" {
         dotnet build tools/AstraPagePixels -c $Configuration --maxcpucount:1
     }
-    Invoke-Step 'gallery page pixels (13 pages x light, dark, high contrast)' {
+    Invoke-Step 'gallery page pixels (14 pages x light, dark, high contrast)' {
         & (Join-Path $root "tools\AstraPagePixels\bin\$Configuration\net10.0-windows\AstraPagePixels.exe")
     }
     if (-not $SkipPalette) {
