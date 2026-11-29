@@ -14,6 +14,10 @@
        fallback E72B glyph is the whole visual; pointer/pressed animation and RTL icon mirroring are not claimed. -->
   <Style x:Key="NavigationBackButtonNormalStyle" TargetType="Button">
     <Setter Property="FocusVisualStyle" Value="{ThemeResource FocusVisualRingStyle}" />
+    <!-- Upstream sets no MinWidth and relies on the base Button style not imposing one. This runtime's Button
+         answers MinWidth 60, which beat the Width 40 setter and arranged the button at 60 DIP - measured, and
+         the reason the geometry claim in audits/navigation.md §12 needed this row to become true. -->
+    <Setter Property="MinWidth" Value="0" />
     <Setter Property="Background" Value="{ThemeResource NavigationViewBackButtonBackground}" />
     <Setter Property="Foreground" Value="{ThemeResource NavigationViewItemForeground}" />
     <Setter Property="FontFamily" Value="Segoe Fluent Icons" />
@@ -228,16 +232,24 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
               </Grid.RowDefinitions>
-              <Button Name="PART_PaneToggle" Style="{StaticResource FluentNavigationPaneToggleButtonStyle}"
-                      Margin="4,0,4,12" HorizontalAlignment="Left">
-                <!-- The glyph has to be handed the button's ink as a live value, not left to the framework's
-                     draw-time walk: an IconElement with no foreground of its own resolves one by walking to an
-                     ancestor Control while it draws, and nothing invalidates it when that answer changes, so a
-                     live theme switch left this glyph painted with the previous theme's ink (#94 measured the
-                     same route on the item icons, audits/navigation.md §10). -->
-                <SymbolIcon Symbol="GlobalNavButton" Width="16" Height="16"
-                            Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-              </Button>
+              <StackPanel Orientation="Horizontal">
+                <!-- Composed from the public NavigationBackButtonNormalStyle (§12), which carries the E72B
+                     fallback glyph and the five NavigationViewButton* state aliases. Collapsed by default so it
+                     reserves no width beside the toggle; upstream's Auto state resolves against a navigation back
+                     stack this control does not have, so IsBackButtonVisible is a bool rather than a tri-state. -->
+                <Button Name="PART_BackButton" Style="{StaticResource NavigationBackButtonNormalStyle}"
+                        Visibility="Collapsed" VerticalAlignment="Top" />
+                <Button Name="PART_PaneToggle" Style="{StaticResource FluentNavigationPaneToggleButtonStyle}"
+                        Margin="4,0,4,12" HorizontalAlignment="Left">
+                  <!-- The glyph has to be handed the button's ink as a live value, not left to the framework's
+                       draw-time walk: an IconElement with no foreground of its own resolves one by walking to an
+                       ancestor Control while it draws, and nothing invalidates it when that answer changes, so a
+                       live theme switch left this glyph painted with the previous theme's ink (#94 measured the
+                       same route on the item icons, audits/navigation.md §10). -->
+                  <SymbolIcon Symbol="GlobalNavButton" Width="16" Height="16"
+                              Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                </Button>
+              </StackPanel>
               <!-- Auto reserves 12 DIP for the bar (measured: a 48-DIP viewport hands its content 36),
                    which squeezes the 40-DIP icon column and leaves the selection pill narrower than the
                    icon it is supposed to sit behind. Hidden reserves nothing and still scrolls. -->

@@ -138,8 +138,8 @@
 4. **pane 背衬是纯色不是亚克力**：上游 `NavigationViewDefaultPaneBackground`=`AcrylicInAppFillColorDefaultBrush`；
    本批不接（材质摸底未做），差一层透明/模糊。
 5. **高对比未测**：本层的别名向下指到 `HighContrast.map` 已重映射的 token，但导航这一族在 HC 下的读数一次都没量。
-6. **没有 top mode、返回按钮实例**（§12 只发公开返回按钮键样式，`FluentNavigationView` 本身仍不组合返回按钮；§2 那 13+1 条键就是这些面）；
-   分组头与分隔线已在 §13 落地，内建设置项已在 §14 落地，那 2 条键不再保留。
+6. **没有 top mode**（§2 那 13 条 `TopNavigationViewItem*` 键就是这个面）；
+   分组头与分隔线已在 §13 落地，内建设置项已在 §14 落地，返回按钮实例已在 §15 落地。
    条目也没有 `IsChecked`，所以 8 条 checked 键在这个类型上没有对应状态。
 7. **虚拟化/超长列表**：本控件是 `StackPanel` 摆条目，没有回收路径，条目多了会全部实例化。
 8. **20 条 `x:Double` 度量值是字面量**，不是可覆盖的行；换主题不能改它们，应用侧也覆盖不了。
@@ -243,6 +243,9 @@ SolidColorBrush(#E4000000)`）。每一腿都打印测试工程输出目录里 `
 
 - `NavigationBackButtonNormalStyle` / `NavigationBackButtonSmallStyle` 均以原生 `Button` 为目标；
   normal 为 40×36、16 字号、`E72B`、`Margin=4,2`，small 只把 margin 改为 `4,2,0,2`。
+  **40×36 这个声称直到 §15 才真的落地**：本运行时的 `Button` 回答 `MinWidth=60`，压过 `Width=40` 的 setter，
+  在窗格里排出来是 60 DIP。上游不设 MinWidth（它依赖基样式不强加），本层必须显式 `MinWidth=0`。
+  原先那条测试只断言 `button.Width` 这个**设置值**、且把约束建成 40×36（正好夹住），所以从没量到这件事。
 - `NavigationView_themeresources.xaml:63-68` 的六个 `NavigationViewButton*` 别名中，返回按钮实际消费的五个逐名落到同名 token；
   `NavigationViewButtonBackgroundDisabled` 保留不发布，因为上游返回按钮禁用态只写字形前景。
   `NavigationBackButton_themeresources.xaml:5` 的 `NavigationViewBackButtonBackground` 单独落到
@@ -256,7 +259,7 @@ SolidColorBrush(#E4000000)`）。每一腿都打印测试工程输出目录里 `
 
 行为测试逐条断言六个别名与目标刷同实例、两个键样式 TargetType/BasedOn、40×36 与 margin、`E72B`、
 16 DIP 字形、正常/禁用前景和禁用时仍透明的背景。**没有像素断言、真实指针、触摸或硬件键盘证据**；
-这些键只是可覆盖的公开样式，不代表 `FluentNavigationView` 已构建返回按钮，也不代表完整 WinUI 返回动画。
+§15 起 `FluentNavigationView` 已组合返回按钮，这些键有了视图内的消费者；仍不代表完整 WinUI 返回动画。
 
 
 ## 13. 窗格分组头与分隔线（2026-11-29）
@@ -398,3 +401,48 @@ ctor 里建一个 `FluentNavigationItem`（Content/ToolTip "Settings"、`SymbolI
 - Known Gap: 设置项在 HighContrast 下的读数未量。
 - Known Gap: 真实鼠标/触摸/笔未验；点击走的是自动化 peer 的 Invoke，键盘走合成路由事件。
 - Known Gap: 字形墨像素受 #50 限制，Setting 图标只有码点与实测 ink 表读数，没有本批的像素证据。
+
+## 15. 返回按钮实例：一个「已发布」的键原来没落地（2026-11-29）
+
+`IsBackButtonVisible`（bool，默认 **false**）+ `IsBackEnabled`（bool，默认 false）+ `BackRequested` 事件。
+模板第 0 行改成横向 `StackPanel`，`PART_BackButton` 排在 `PART_PaneToggle` 左边，
+样式直接点 §12 已发布的 `NavigationBackButtonNormalStyle`——那五个 `NavigationViewButton*` 状态别名
+从此有了**视图内**的消费者，而不只是一个可覆盖的公开命名样式。
+
+### 四条判断
+
+1. **默认 Collapsed 而不是 Hidden**：Hidden 仍会占掉 toggle 旁边那 40 DIP，把窗格第一行与下面的图标列错开。
+   默认收起时它 `ActualWidth` 为 0，像素腿因此不动。
+2. **`IsBackButtonVisible` 是 bool，不是上游的三态 `Auto`**。上游的 Auto 对着导航返回栈解析，
+   而这个控件没有返回栈；提供 Auto 就等于提供一个永远解析不出来的档位。差异记进缺口，不假装对齐。
+3. **视图不导航**：点击只发 `BackRequested`，「返回」是什么意思由宿主决定。测试钉它**不动选择**。
+4. **模板重建要拆钩子**：`ReleaseTemplateParts` 里 `_backButton.Click -= OnBackClicked` 并置 null，
+   与 toggle 同一条规矩。
+
+### 顺带修掉一个「已发布但没落地」的声称
+
+本批第一次量 `ActualWidth` 就红了：样式设 `Width=40`，排出来却是 **60**。
+诊断读数 `width=40 min=60 actual=60`——**本运行时的 `Button` 回答 `MinWidth=60`**，压过了 Width setter。
+上游 `NavigationBackButton.xaml` 不设 MinWidth（它依赖基样式不强加），所以这是必须显式做的适配：
+命名样式补 `MinWidth=0`。
+
+§12 那条测试为什么没抓到：它只断言 `button.Width` 这个**设置值**，而且把约束建成 40×36——
+正好夹住排列，MinWidth 再大也量不出来。**牙现在放在视图内那条**（`Showing_the_back_button_composes_the_published_normal_style`
+量 `ActualWidth==40`，修前红 60、修后绿），§12 那条改为直接钉 `MinWidth==0` 这条适配行。
+（把独立按钮建在 200 宽约束下会被拉伸到 200，那不是这个样式的账，所以牙不放在那里。）
+
+### 验收
+
+`AstraNavigationTests` **102 条全绿**（本批新增 4 条）：默认收起且不占宽、
+显示时点的是已发布命名样式且字形为实测 `E72B`、`IsBackEnabled` 到达按钮且禁用时保持透明填充、
+点击只发 `BackRequested` 不动选择且重新显隐后仍是同一个已接线的实例。
+Gallery 样例窗格开启返回按钮并加一条「已请求返回」读数（中英登记）。
+
+### 仍不声称
+
+- Known Gap: `IsBackButtonVisible` 是 bool，上游三态 `Auto` 未提供（本控件没有导航返回栈）。
+- Known Gap: 字形是 `E72B` 的 `FontIcon` fallback；运行时没有 `AnimatedIcon`/`AnimatedBackVisualSource`，返回动画、RTL 镜像与 `AnimatedIcon.State` 均未声称。
+- Known Gap: 返回按钮在 HighContrast 下的读数未量。
+- Known Gap: 真实鼠标/触摸/笔未验；点击走自动化 peer 的 Invoke。
+- Known Gap: 字形墨像素受 #50 限制，`E72B` 只有码点与样式读数，没有本批的像素证据。
+- Known Gap: 返回按钮与 top mode 的组合位置未构建（top mode 本身没有）。

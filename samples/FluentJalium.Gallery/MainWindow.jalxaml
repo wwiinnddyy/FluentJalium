@@ -661,7 +661,7 @@
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">
                   <fluent:FluentNavigationView x:Name="SamplePaneNavigationView" Width="320" Height="300" HorizontalAlignment="Left"
-                                               CompactModeThresholdWidth="1">
+                                               CompactModeThresholdWidth="1" IsBackButtonVisible="True" IsBackEnabled="True">
                     <fluent:FluentNavigationView.MenuItems>
                       <fluent:FluentNavigationHeader Content="Library" />
                       <fluent:FluentNavigationItem x:Name="PaneSampleOverviewItem" Content="Overview" Style="{StaticResource FluentNavigationItemStyle}" />
@@ -671,6 +671,7 @@
                     </fluent:FluentNavigationView.MenuItems>
                   </fluent:FluentNavigationView>
                   <TextBlock x:Name="PaneContentReadout" Text="Nothing selected." Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
+                  <TextBlock x:Name="PaneBackReadout" Text="Back not requested yet." Style="{StaticResource CaptionTextBlockStyle}" Margin="0,4,0,0" />
                   <TextBlock Text="A header and a separator share the item order. Neither is a destination: arrow keys step over them, and the compact pane collapses the header while the separator stays. The built-in Settings item trails them and is a destination." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>

@@ -5782,3 +5782,30 @@ top mode、返回按钮实例、HC 实测、真实硬件输入、字形墨像素
 像素 **PASS 14 pages x 3 variants, 0 offender(s)**；调色板 Light/Dark 各 83 源色 / 101 解析刷、
 HighContrast 101 映射键，三者 `checked=True`；keys.md 1487 行、known-gaps.md 1142 行、
 control-vacuum 57 生成 / 28 手写，末行 `All Astra gates passed.`
+
+## 返回按钮实例：一个「已发布」的键原来没落地（2026-11-29）
+
+`audits/navigation.md` §15。`IsBackButtonVisible`（bool，默认 false）+ `IsBackEnabled` + `BackRequested`，
+模板第 0 行改横向 `StackPanel`，`PART_BackButton` 点 §12 已发布的 `NavigationBackButtonNormalStyle`。
+那五个 `NavigationViewButton*` 别名从此有视图内的消费者。默认 **Collapsed 而不是 Hidden**——
+Hidden 仍占掉 toggle 旁那 40 DIP，把窗格第一行与图标列错开。
+
+**本批第一次量 `ActualWidth` 就红了**：样式设 `Width=40`，排出来 60。诊断 `width=40 min=60 actual=60`
+——本运行时的 `Button` 回答 `MinWidth=60`，压过 Width setter。上游不设 MinWidth（依赖基样式不强加），
+所以命名样式必须显式补 `MinWidth=0`。**§12 那句「normal 为 40×36」在此之前是没人量过的声称。**
+
+它为什么没被抓到：那条测试只断言 `button.Width` 这个设置值，且把约束建成 40×36，正好夹住排列。
+牙现在放在视图内那条（量 `ActualWidth==40`，修前红 60、修后绿），§12 那条改钉 `MinWidth==0`。
+把独立按钮建在 200 宽约束下会被拉伸到 200，那不是样式的账，所以牙不放那里。
+
+`IsBackButtonVisible` 是 bool 而非上游三态 `Auto`：Auto 对着导航返回栈解析，本控件没有返回栈，
+提供 Auto 等于提供一个永远解析不出来的档位。视图不导航，点击只发 `BackRequested`，测试钉它不动选择。
+
+`AstraNavigationTests` **102 条全绿**（新增 4 条）。Gallery 样例窗格开启返回按钮并加一条中英登记的读数。
+top mode、HC 实测、真实硬件输入、返回动画与字形墨像素（#50）仍逐条登记在 §15 的缺口清单里。
+
+门禁读数（`tools/Test-AstraGates.ps1 -Configuration Release`，本批一次跑绿）：
+构建 **0 警告 0 错误**；套件 **2064 通过 / 0 失败 / 0 跳过**（9 m 25 s）；
+像素 **PASS 14 pages x 3 variants, 0 offender(s)**；调色板 Light/Dark 各 83 源色 / 101 解析刷、
+HighContrast 101 映射键，三者 `checked=True`；keys.md 1487 行、known-gaps.md 1148 行、
+control-vacuum 57 生成 / 28 手写，末行 `All Astra gates passed.`

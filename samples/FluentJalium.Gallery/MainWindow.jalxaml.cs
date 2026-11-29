@@ -648,6 +648,13 @@ public partial class MainWindow : Window
         _dynamicTextWriters.Add(WritePaneContent);
         WritePaneContent();
 
+        var backRequested = false;
+        void WritePaneBack() => ((TextBlock)PaneBackReadout!).Text =
+            UiText.T(backRequested ? "Back requested." : "Back not requested yet.");
+        paneSample.BackRequested += (_, _) => { backRequested = true; WritePaneBack(); };
+        _dynamicTextWriters.Add(WritePaneBack);
+        WritePaneBack();
+
         _dynamicTextWriters.Add(WriteTwoPaneMode);
         SampleTwoPaneView.ModeChanged += (_, _) => WriteTwoPaneMode();
         SampleTwoPaneView.SizeChanged += (_, _) => WriteTwoPaneMode();

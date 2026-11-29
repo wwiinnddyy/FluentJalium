@@ -41,6 +41,14 @@ public sealed class FluentNavigationView : ContentControl
         nameof(IsSettingsVisible), typeof(bool), typeof(FluentNavigationView),
         new PropertyMetadata(true, OnSettingsVisibleChanged));
 
+    public static readonly DependencyProperty IsBackButtonVisibleProperty = DependencyProperty.Register(
+        nameof(IsBackButtonVisible), typeof(bool), typeof(FluentNavigationView),
+        new PropertyMetadata(false, OnBackButtonPropertyChanged));
+
+    public static readonly DependencyProperty IsBackEnabledProperty = DependencyProperty.Register(
+        nameof(IsBackEnabled), typeof(bool), typeof(FluentNavigationView),
+        new PropertyMetadata(false, OnBackButtonPropertyChanged));
+
     private static readonly DependencyPropertyKey SettingsItemPropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(SettingsItem), typeof(FluentNavigationItem), typeof(FluentNavigationView), new PropertyMetadata(null));
 
@@ -53,6 +61,7 @@ public sealed class FluentNavigationView : ContentControl
     private Canvas? _indicatorLayer;
     private Border? _indicatorBorder;
     private Button? _paneToggle;
+    private Button? _backButton;
     private NavigationIndicatorAnimator? _indicator;
     private readonly FluentNavigationItem _settingsItem;
     private bool _syncSelection;
@@ -103,6 +112,27 @@ public sealed class FluentNavigationView : ContentControl
         get => (bool)GetValue(IsSettingsVisibleProperty)!;
         set => SetValue(IsSettingsVisibleProperty, value);
     }
+
+    /// <summary>
+    /// Whether the pane shows a back button beside the toggle. Upstream's tri-state Auto resolves against a
+    /// navigation back stack this control does not have, so the choice here is collapsed or visible and Auto is
+    /// not offered; the default is collapsed, which reserves no layout width.
+    /// </summary>
+    public bool IsBackButtonVisible
+    {
+        get => (bool)GetValue(IsBackButtonVisibleProperty)!;
+        set => SetValue(IsBackButtonVisibleProperty, value);
+    }
+
+    /// <summary>Whether the back button is enabled. A visible but disabled back button still paints its glyph.</summary>
+    public bool IsBackEnabled
+    {
+        get => (bool)GetValue(IsBackEnabledProperty)!;
+        set => SetValue(IsBackEnabledProperty, value);
+    }
+
+    /// <summary>Raised when the back button is clicked. The view does not navigate; the host decides what back means.</summary>
+    public event EventHandler? BackRequested;
 
     /// <summary>The selected destination, or null. Non-null values must belong to this view.</summary>
     public FluentNavigationItem? SelectedItem
@@ -156,10 +186,13 @@ public sealed class FluentNavigationView : ContentControl
         _indicatorLayer = GetTemplateChild("PART_IndicatorLayer") as Canvas;
         _indicatorBorder = GetTemplateChild("PART_SelectionIndicator") as Border;
         _paneToggle = GetTemplateChild("PART_PaneToggle") as Button;
+        _backButton = GetTemplateChild("PART_BackButton") as Button;
         if (_indicatorBorder != null) _indicator = new NavigationIndicatorAnimator(_indicatorBorder);
         if (_paneToggle != null) _paneToggle.Click += OnPaneToggle;
+        if (_backButton != null) _backButton.Click += OnBackClicked;
         RefreshItems();
         UpdatePane();
+        UpdateBackButton();
         if (_listening) OnThemeChanged();
     }
 
@@ -350,6 +383,22 @@ public sealed class FluentNavigationView : ContentControl
 
     private void OnPaneToggle(object sender, RoutedEventArgs args) => SetCurrentValue(IsPaneOpenProperty, !IsPaneOpen);
 
+    private void OnBackClicked(object sender, RoutedEventArgs args) => BackRequested?.Invoke(this, EventArgs.Empty);
+
+    private static void OnBackButtonPropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
+        ((FluentNavigationView)sender).UpdateBackButton();
+
+    /// <summary>
+    /// Collapsed rather than hidden: a hidden back button would still reserve its 40 DIP beside the toggle and
+    /// push the pane's first row out of line with the icon column below it.
+    /// </summary>
+    private void UpdateBackButton()
+    {
+        if (_backButton == null) return;
+        _backButton.Visibility = IsBackButtonVisible ? Visibility.Visible : Visibility.Collapsed;
+        _backButton.IsEnabled = IsBackEnabled;
+    }
+
     private static void OnPanePropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         ((FluentNavigationView)sender).UpdatePane();
 
@@ -455,6 +504,7 @@ public sealed class FluentNavigationView : ContentControl
     private void ReleaseTemplateParts()
     {
         if (_paneToggle != null) _paneToggle.Click -= OnPaneToggle;
+        if (_backButton != null) _backButton.Click -= OnBackClicked;
         _indicator?.Dispose();
         _indicator = null;
         // Items are retained by the public collections, but must leave the discarded tree.
@@ -467,6 +517,7 @@ public sealed class FluentNavigationView : ContentControl
         _indicatorLayer = null;
         _indicatorBorder = null;
         _paneToggle = null;
+        _backButton = null;
     }
 
     private static bool IsPositiveLength(object? value) => value is double length && double.IsFinite(length) && length > 0;

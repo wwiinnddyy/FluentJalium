@@ -391,6 +391,10 @@ public sealed class AstraNavigationTests
             PixelHarness.Settle(4);
             Assert.Equal(40d, button.Width, 0.01);
             Assert.Equal(36d, button.Height, 0.01);
+            // This runtime's Button answers MinWidth 60, which beat the Width setter and arranged the button at
+            // 60 DIP inside the pane. The style has to zero it; the arranged 40 is measured where the button is
+            // actually composed, in Showing_the_back_button_composes_the_published_normal_style.
+            Assert.Equal(0d, button.MinWidth, 0.01);
             Assert.Equal(new Thickness(4, 2, 4, 2), button.Margin);
             Assert.Equal("\uE72B", button.Content);
             Assert.Same(Brush("NavigationViewBackButtonBackground"), button.Background);
@@ -1014,6 +1018,119 @@ public sealed class AstraNavigationTests
             Assert.Same(first, view.SettingsItem);
             Assert.True(FluentNavigationView.SettingsItemProperty.ReadOnly);
             Assert.False(FluentNavigationView.IsSettingsVisibleProperty.ReadOnly);
+        });
+    }
+
+    // ---------- the composed back button ----------
+
+    /// <summary>
+    /// The back button is collapsed by default, and collapsed rather than hidden is the point: a hidden one
+    /// would still reserve its 40 DIP beside the toggle and push the pane's first row out of line.
+    /// </summary>
+    [Fact]
+    public void The_back_button_is_collapsed_by_default_and_reserves_no_width()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true };
+            view.MenuItems.Add(new FluentNavigationItem { Content = "Overview" });
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+
+            var back = (Button)PixelHarness.Named(view, "PART_BackButton")!;
+            Assert.False(view.IsBackButtonVisible);
+            Assert.False(view.IsBackEnabled);
+            Assert.Equal(Visibility.Collapsed, back.Visibility);
+            Assert.Equal(0, back.ActualWidth, 0.01);
+            Assert.False(back.IsEnabled);
+        });
+    }
+
+    /// <summary>
+    /// Showing it composes the style §12 published, so those five state aliases finally have a consumer inside
+    /// the view rather than only a public named style. The glyph is the measured E72B fallback, not an
+    /// AnimatedIcon this runtime does not have.
+    /// </summary>
+    [Fact]
+    public void Showing_the_back_button_composes_the_published_normal_style()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true };
+            view.IsBackButtonVisible = true;
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+
+            var back = (Button)PixelHarness.Named(view, "PART_BackButton")!;
+            Assert.Equal(Visibility.Visible, back.Visibility);
+            Assert.Same(FluentThemeManager.GetStyle("NavigationBackButtonNormalStyle"), back.Style);
+            Assert.Equal(40, back.ActualWidth, 0.01);
+            Assert.Equal(36, back.ActualHeight, 0.01);
+            var glyph = (FontIcon)PixelHarness.Named(back, "BackGlyph")!;
+            Assert.Equal("\uE72B", glyph.Glyph);
+            Assert.Equal("Segoe Fluent Icons", glyph.FontFamily?.Source);
+        });
+    }
+
+    /// <summary>
+    /// IsBackEnabled reaches the composed button, and a disabled back button keeps the transparent fill while
+    /// its glyph takes the disabled row - upstream writes no disabled background, so publishing one would be a
+    /// dead key.
+    /// </summary>
+    [Fact]
+    public void IsBackEnabled_reaches_the_composed_button_and_disabled_keeps_the_transparent_fill()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true, IsBackButtonVisible = true };
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+
+            var back = (Button)PixelHarness.Named(view, "PART_BackButton")!;
+            var root = (Border)PixelHarness.Named(back, "RootGrid")!;
+            var glyph = (FontIcon)PixelHarness.Named(back, "BackGlyph")!;
+            Assert.False(back.IsEnabled);
+            Assert.Same(Brush("NavigationViewBackButtonBackground"), root.Background);
+            Assert.Same(Brush("NavigationViewButtonForegroundDisabled"), glyph.Foreground);
+
+            view.IsBackEnabled = true;
+            PixelHarness.Settle(20);
+            Assert.True(back.IsEnabled);
+            Assert.Same(Brush("NavigationViewBackButtonBackground"), root.Background);
+        });
+    }
+
+    /// <summary>
+    /// The click raises BackRequested and nothing else: the view does not navigate, and a back click must not
+    /// move the selection. Re-hiding and re-showing keeps the same wired instance.
+    /// </summary>
+    [Fact]
+    public void Clicking_the_back_button_raises_BackRequested_without_touching_selection()
+    {
+        _fixture.Run(() =>
+        {
+            var view = new FluentNavigationView { Width = 400, Height = 420, IsPaneOpen = true, IsBackButtonVisible = true, IsBackEnabled = true };
+            var item = new FluentNavigationItem { Content = "Overview" };
+            view.MenuItems.Add(item);
+            var raised = 0;
+            view.BackRequested += (_, _) => raised++;
+            PixelHarness.Build(view, 400, 420);
+            PixelHarness.Settle();
+            view.SelectedItem = item;
+            PixelHarness.Settle();
+
+            var back = (Button)PixelHarness.Named(view, "PART_BackButton")!;
+            Invoke(back);
+            Assert.Equal(1, raised);
+            Assert.Same(item, view.SelectedItem);
+
+            view.IsBackButtonVisible = false;
+            view.IsBackButtonVisible = true;
+            PixelHarness.Settle(20);
+            Assert.Same(back, PixelHarness.Named(view, "PART_BackButton"));
+            Invoke(back);
+            Assert.Equal(2, raised);
+            Assert.Same(item, view.SelectedItem);
         });
     }
 
