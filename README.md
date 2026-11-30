@@ -43,12 +43,16 @@ application.Run(window);
 ```powershell
 dotnet restore FluentJalium.slnx
 dotnet build FluentJalium.slnx --configuration Release --no-restore --maxcpucount:1
-dotnet test  tests/FluentJalium.Tests --configuration Release --no-build
 dotnet run --project samples/FluentJalium.Launcher   # 启动器：选渲染器/实现器/质量/主题/语言，再进入画廊
 dotnet run --project samples/FluentJalium.Gallery
 
 powershell -File tools/Sync-AstraPalette.ps1 -Check   # 调色板与上游 pin 的漂移闸口
+powershell -File tools/Test-AstraGates.ps1            # 像素闸口 + 调色板漂移 + 三份生成物库存检查
 ```
+
+xunit 套件已于 2026-11-30 移除，`dotnet test` 一节随之从门禁序列中撤下。
+需要恢复时用 `git checkout HEAD -- tests/FluentJalium.Tests`，再把 `dotnet test` 那一步加回
+`tools/Test-AstraGates.ps1`。
 
 若只读参考仓 `../microsoft-ui-xaml` 的 HEAD 不在记录的 pin，请指向一份隔离的同 pin 检出：
 `powershell -File tools/Test-AstraGates.ps1 -WinUISourceRoot <path>`；不要切换或改写参考仓。

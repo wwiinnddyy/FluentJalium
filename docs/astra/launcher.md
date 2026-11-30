@@ -121,7 +121,8 @@ not prose, and is excluded.
 
 - Solution builds serially with 0 warnings, 0 errors.
 - `dotnet test tests/FluentJalium.Tests --configuration Release` — 1630 passed, 0 failed. The suite takes about
-  nine minutes; a shorter timeout reads as a hang, not a failure.
+  nine minutes; a shorter timeout reads as a hang, not a failure. *(Historical: the suite was removed on
+  2026-11-30, so this command no longer runs. The record of that run stays here as the evidence it was.)*
 - Launcher run, both languages, screen captured: custom title bar with the product name at the top left, Mica
   backdrop, the stage's three figures and the live frame rate, all five settings, and the start button.
 - Handoff driven through UI Automation's `InvokePattern` on the start button: the process kept running and the window

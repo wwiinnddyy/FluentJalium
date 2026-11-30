@@ -3,9 +3,10 @@
      a Fluent surface, and the markup that reads it cannot be replaced. A control template that owns the surface can
      be re-templated and reads Astra rows; a template that cannot be touched can only be reached through its name.
      That is the same mechanism the window-chrome and flyout-presenter aliases use (audits/window-shell.md,
-     flyout-presenter.md), and the reason this dictionary is deliberately out of the key-consumption gate in
-     tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs: the reader lives in the framework, so there is no
-     setter of ours that could cite it, and a gate that demanded one would only be satisfiable by a lie.
+     flyout-presenter.md), and the reason this dictionary is deliberately out of the key-consumption gate that
+     used to live in tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs (removed 2026-11-30): the reader
+     lives in the framework, so there is no setter of ours that could cite it, and a gate that demanded one would
+     only be satisfiable by a lie.
      What each row must keep doing, per row, is pinned by an Assert.Same fact in the control batch that found it. -->
 <ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- Found by the DataGrid batch. The runtime's DataGridRow template fills a selected row with this name, and its
@@ -30,7 +31,8 @@
        The lever was measured on the authority rather than inherited from the reference tree: the six text families
        (TextBox, PasswordBox, NumberBox, AutoCompleteBox, DatePicker, TimePicker) resolve the name per call with the
        static only as the ?? fallback, which is what
-       tests/FluentJalium.Tests/AstraFrameworkNameResolutionTests.cs pins with an installed probe brush.
+       tests/FluentJalium.Tests/AstraFrameworkNameResolutionTests.cs pinned with an installed probe brush
+       (that suite was removed on 2026-11-30; the measurement stands).
        Solid, not upstream's gradient, deliberately: WinUI's twin for the same construct is
        TextControlElevationBorderFocusedBrush, a LinearGradientBrush (TextBox_themeresources.xaml:57/101/164 at
        19e3bdc, stops SystemAccentColorLight2 / Dark1 over ControlStrokeColorDefault), and a gradient parked behind an

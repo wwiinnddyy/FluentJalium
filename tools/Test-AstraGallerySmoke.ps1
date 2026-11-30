@@ -6,8 +6,9 @@
 .DESCRIPTION
   The windowed half of the evidence, not the pixel half. A build only proves markup parsed: a template that
   never applies, a style that throws inside one page, or a control that measures to zero all leave a green
-  build behind, and only a shown window says so. Colour and layout claims stay in tests/FluentJalium.Tests,
-  where they are asserted from a histogram - docs/astra/adaptation/06 records why a screenshot is not
+  build behind, and only a shown window says so. Colour and layout claims used to be asserted from a histogram
+  in tests/FluentJalium.Tests; that suite was removed on 2026-11-30, so those claims are now carried by the
+  page pixel gate (tools/AstraPagePixels) alone - docs/astra/adaptation/06 records why a screenshot is not
   evidence in this runtime, so this script deliberately captures no image.
 
   Page ids follow Catalog.json; pass one or a comma-separated list to mount and close each page.

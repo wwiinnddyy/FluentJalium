@@ -11,8 +11,8 @@ The old implementation remains available on branch `new` at `d03b377`.
 - `src/FluentJalium.Localization` is a host library, not part of the product's theme surface: the runtime
   text catalog, the logical-tree sweep that applies it, and the settings file. It carries no style and
   no control, and neither host may reimplement a second mechanism beside it. `docs/astra/launcher.md`
-  records the contract; a string added to a page and not registered fails
-  `tests/FluentJalium.Tests/Localization/LocalizationCoverageTests.cs`.
+  records the contract; a string added to a page and not registered has no automated check since the
+  xunit suite was removed on 2026-11-30 — register it in the catalog by hand.
 - `samples/FluentJalium.Launcher` is the transition host and opens the Gallery in-process, so the
   Gallery must not depend on it, and a Gallery change that makes its window un-constructible from
   another entry point breaks the handoff. See `docs/astra/launcher.md`.

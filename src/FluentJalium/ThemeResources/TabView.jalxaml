@@ -5,7 +5,8 @@
      names and lives in the high-contrast scope, so the rows below are the Light/Default pair verbatim and
      audits/tab-view.md §1 records every High Contrast difference this host cannot express.
      What is NOT published here, and why (a name with no consumer is an idle name, and the key-consumption gate
-     in tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs enforces that):
+     that used to live in tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs enforced that; it was removed
+     on 2026-11-30, so check the list by hand):
        twelve TabViewScrollButton* rows plus TabViewItemScrollButtonPadding,
        TabViewItemLeftScrollButtonContainerPadding and TabViewItemRightScrollButtonContainerPadding - upstream
          hangs them on the scroll RepeatButtons of the TabViewListView overflow, which this batch does not ship
@@ -19,8 +20,9 @@
          that stands in for it.
        The SingleBottomBorderLine and NoBottomBorderLine host states, and the item's TabWidthModes,
        ForegroundNotSet/ForegroundSet and the eleven reorder/drag groups - audits/tab-view.md §7.
-     Every other row below is written by Styles/TabView.jalxaml, and the key-consumption gate in
-     tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs is what keeps it that way. -->
+     Every other row below is written by Styles/TabView.jalxaml; the key-consumption gate that used to keep it
+     that way (tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs) was removed on 2026-11-30, so check
+     it by hand against tools/Report-AstraResourceKeys.ps1. -->
 <ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- The host. TabContainerGrid takes TabViewBackground (TabView.xaml:31), which is the transparent subtle fill,
        so a tab strip rests on whatever surface the page puts it on; TabViewBorderBrush is the 1 DIP line under

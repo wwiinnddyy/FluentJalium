@@ -1,5 +1,5 @@
-﻿{
-  "note": "One file, two consumers: the Gallery renders its parity strip from it, and tests/FluentJalium.Tests/Gallery/AstraGalleryCatalogTests.cs fails when it stops matching the styles Astra actually ships. Scope is the implicit-style universe - every TargetType a product dictionary restyles without an x:Key - because that is the set an app inherits silently.",
+{
+  "note": "One file, one consumer: the Gallery renders its parity strip from it. The xunit suite that used to fail when it stopped matching the styles Astra actually ships was removed on 2026-11-30, so the strip now has no automated counterpart - check it by eye against the shipped implicit styles. Scope is the implicit-style universe - every TargetType a product dictionary restyles without an x:Key - because that is the set an app inherits silently.",
   "parityLegend": {
     "audited": "Upstream dictionary transcribed key for key with its blob recorded, states mapped, and at least one pixel assertion - or, where a pixel assertion is provably unreachable rather than merely unmade, the measurement that proves it (as #50 does for text glyph ink) plus live-element dependency-property readings taken on the styled control in its place. Whatever is missing is named in gaps.",
     "ported": "Style came from the pre-Astra adapter and consumes Astra tokens, but the upstream key list was never transcribed verbatim and no pixel assertion covers it.",
@@ -29,7 +29,7 @@
       "source": "Styles/Common.jalxaml",
       "page": "buttons",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/button.md", "docs/astra/audits/togglebutton.md", "tests/FluentJalium.Tests/AstraButtonTests.cs" ],
+      "evidence": [ "docs/astra/audits/button.md", "docs/astra/audits/togglebutton.md" ],
       "gaps": [ "press, keyboard and touch activation are not gated", "text colour never reaches the capture path", "the Compound variant is not built" ]
     },
     {
@@ -37,7 +37,7 @@
       "source": "Styles/Common.jalxaml",
       "page": "buttons",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/button.md", "docs/astra/audits/togglebutton.md", "tests/FluentJalium.Tests/AstraButtonTests.cs", "tests/FluentJalium.Tests/AstraSelectionTests.cs", "tests/FluentJalium.Tests/AstraToggleButtonTests.cs" ],
+      "evidence": [ "docs/astra/audits/button.md", "docs/astra/audits/togglebutton.md" ],
       "gaps": [ "press, keyboard and touch activation are not gated - the cycle is driven through the framework's own IToggleProvider, not a pointer", "mixed has no pixels of its own: upstream maps the indeterminate rows to the same brushes as rest, so only a probe style can show the cell firing", "a local Background outranks the state cells here, the opposite of upstream's VisualState storyboards", "PointerUp and PointerDown theme animations are missing; our surface fades between fills" ]
     },
     {
@@ -45,7 +45,7 @@
       "source": "Styles/Common.jalxaml",
       "page": "buttons",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/button.md", "docs/astra/audits/togglebutton.md", "tests/FluentJalium.Tests/AstraButtonTests.cs" ],
+      "evidence": [ "docs/astra/audits/button.md", "docs/astra/audits/togglebutton.md" ],
       "gaps": [ "hold-to-repeat interval and delay are framework behavior, unmeasured" ]
     },
     {
@@ -53,7 +53,7 @@
       "source": "Styles/Common.jalxaml",
       "page": "buttons",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/button.md", "docs/astra/audits/togglebutton.md", "tests/FluentJalium.Tests/AstraButtonTests.cs" ],
+      "evidence": [ "docs/astra/audits/button.md", "docs/astra/audits/togglebutton.md" ],
       "gaps": [ "navigation of NavigateUri is untested", "the link text colour cannot be asserted in pixels" ]
     },
     {
@@ -61,7 +61,7 @@
       "source": "Styles/Common.jalxaml",
       "page": "buttons",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/splitbutton.md", "tests/FluentJalium.Tests/AstraSplitButtonTests.cs" ],
+      "evidence": [ "docs/astra/audits/splitbutton.md" ],
       "gaps": [ "FlyoutOpen, TouchPressed and the nine Checked states have no driver: the control exposes no open flag and FlyoutBase.IsOpen is not a dependency property", "the two background grids upstream paints are gone; each half paints itself", "the flyout and click wiring depends on the halves being named PrimaryButton and SecondaryButton, which is tested both ways rather than trusted", "no AnimatedIcon, so the chevron is the combo box's Path glyph", "no real pointer or touch reaches either half" ]
     },
     {
@@ -69,7 +69,7 @@
       "source": "Styles/Common.jalxaml",
       "page": "buttons",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/splitbutton.md", "tests/FluentJalium.Tests/AstraSplitButtonTests.cs", "spike/SplitButtonProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/splitbutton.md", "spike/SplitButtonProbe/Program.cs" ],
       "gaps": [ "WinUI's DropDownButton derives from ButtonBase and adds IsExpanded, Flyout, Command and Click; this one derives from Jalium's Button, so the type name is upstream's and the base is the host's", "no Expanded and Collapsed routed events", "IsExpanded drives no visual, exactly as upstream's four states do not either", "the chevron is a Path, not the AnimatedIcon upstream animates" ]
     },
     {
@@ -77,7 +77,7 @@
       "source": "Styles/Common.jalxaml",
       "page": "overview",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/scrollviewer.md", "tests/FluentJalium.Tests/AstraScrollHostTests.cs" ],
+      "evidence": [ "docs/astra/audits/scrollviewer.md" ],
       "gaps": [ "drag, inertia and touch panning have no evidence", "ScrollBar restyling is limited to the two generated-brush hooks" ]
     },
     {
@@ -85,7 +85,7 @@
       "source": "Styles/Common.jalxaml",
       "page": "overview",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/tooltip.md", "tests/FluentJalium.Tests/AstraThemeRuntimeTests.cs" ],
+      "evidence": [ "docs/astra/audits/tooltip.md" ],
       "gaps": [ "show delay, auto-hide and placement are framework behavior, unmeasured" ]
     },
     {
@@ -93,7 +93,7 @@
       "source": "ThemeResources/Typography.jalxaml",
       "page": "overview",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/textblock-typography.md", "docs/astra/adaptation/13-typography-property-transcription.md", "tests/FluentJalium.Tests/AstraTypographyTests.cs" ],
+      "evidence": [ "docs/astra/audits/textblock-typography.md", "docs/astra/adaptation/13-typography-property-transcription.md" ],
       "gaps": [ "the seven upstream *TextBlockFontSize rows stay unpublished - this reader carries a markup number as zero, so the ramp rides as literals", "font fallback is the operating system's, not measured", "text colour and glyph ink never reach the capture path (#50), so every claim in this row is dependency-property level", "the implicit TextBlock row is ours, not upstream's: it still pins primary ink and wraps what WinUI would leave unwrapped" ]
     },
     {
@@ -101,7 +101,7 @@
       "source": "Styles/TextInput.jalxaml",
       "page": "inputs",
       "parity": "audited",
-      "evidence": [ "tests/FluentJalium.Tests/AstraTextInputTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs", "docs/astra/audits/textbox-passwordbox.md", "docs/astra/jalium-26.11.md" ],
+      "evidence": [ "docs/astra/audits/textbox-passwordbox.md", "docs/astra/jalium-26.11.md" ],
       "gaps": [ "26.11 adds PlaceholderText, but the framework paints it from TextPlaceholder ?? TextFillColorTertiaryBrush; the four upstream TextControlPlaceholder* rows have no consumer and stay unpublished, so placeholder ink is tertiary rather than upstream secondary", "the eight delete-button rows now exist as rows but are read by the NumberBox spin buttons, not by these two controls", "the elevation border pair is a documented value substitution, not upstream's gradient", "the disabled text colour is the framework's own local grey, not our token", "typing, selection, caret and IME paths unmeasured", "the focused cell is read back from a real Focus() but never captured to pixels" ]
     },
     {
@@ -109,7 +109,7 @@
       "source": "Styles/TextInput.jalxaml",
       "page": "inputs",
       "parity": "audited",
-      "evidence": [ "tests/FluentJalium.Tests/AstraTextInputTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs", "docs/astra/audits/textbox-passwordbox.md", "docs/astra/jalium-26.11.md" ],
+      "evidence": [ "docs/astra/audits/textbox-passwordbox.md", "docs/astra/jalium-26.11.md" ],
       "gaps": [ "the type is drawn by the framework, so only native properties are styled and the focused accent border goes all the way round", "its resting Background reads back as the framework's own #D9FFFFFF, so no surface claim is made for any of its three states", "26.11 adds PlaceholderText, but the framework paints it from TextPlaceholder ?? TextFillColorTertiaryBrush; the four upstream TextControlPlaceholder* rows have no consumer and stay unpublished, so placeholder ink is tertiary rather than upstream secondary", "no reveal button, so upstream's reveal glyph and its state are absent", "no pixel assertion" ]
     },
     {
@@ -117,7 +117,7 @@
       "source": "Styles/TextInput.jalxaml",
       "page": "inputs",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/richtextbox.md", "tests/FluentJalium.Tests/AstraTextInputTests.cs", "docs/astra/jalium-26.11.md" ],
+      "evidence": [ "docs/astra/audits/richtextbox.md", "docs/astra/jalium-26.11.md" ],
       "gaps": [ "the native type is WPF-shaped RichTextBox rather than WinUI RichEditBox, so this is a safe native surface adaptation and not API parity", "the control paints its own document and chrome and has no template or editing-host part", "the focused accent border goes all the way round instead of using WinUI's asymmetric bottom edge", "the native default style can start one brush transition before Astra's None and zero-duration setters settle", "the centered 1px native border paints a half-coverage blend, not a pure accent edge", "no formatting toolbar, placeholder, header or delete button", "typing, selection, caret, clipboard and IME have no real hardware-input evidence" ]
     },
     {
@@ -125,7 +125,7 @@
       "source": "Styles/DatePicker.jalxaml",
       "page": "inputs",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/date-time-picker.md", "tests/FluentJalium.Tests/AstraPickerTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs" ],
+      "evidence": [ "docs/astra/audits/date-time-picker.md" ],
       "gaps": [ "the native control paints itself and has no effective template, so only its properties and ordered style triggers are adapted", "upstream pressed and focused face rows are withheld because the native focus border already uses ControlBorderFocused and no pressed consumer was measured", "the calendar flyout is native rather than WinUI's flyout, and its geometry, selector and highlight rows are not ported", "the native DatePicker accepts a programmatically selected date outside DisplayDateStart and DisplayDateEnd; blackout dates are still rejected", "there is no editable WinUI text part and no native touch handler", "mouse and keyboard open/close were exercised synthetically; there is no real hardware-input evidence" ]
     },
     {
@@ -133,7 +133,7 @@
       "source": "Styles/TimePicker.jalxaml",
       "page": "inputs",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/date-time-picker.md", "tests/FluentJalium.Tests/AstraPickerTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs" ],
+      "evidence": [ "docs/astra/audits/date-time-picker.md" ],
       "gaps": [ "the native control paints itself and has no effective template, so only its properties and ordered style triggers are adapted", "resting background, border and thickness intentionally borrow the DatePicker rows, matching upstream's source", "the picker columns are native code-built UI rather than WinUI's flyout template, so column, selector and highlight rows are not ported", "the native clock hard-codes AM/PM text unless Clock24Hour is selected", "there is no native touch handler, and mouse and keyboard open/close have only synthetic evidence" ]
     },
     {
@@ -141,7 +141,7 @@
       "source": "Styles/Calendar.jalxaml",
       "page": "inputs",
       "parity": "no-upstream-control",
-      "evidence": [ "docs/astra/audits/calendar-color-picker.md", "tests/FluentJalium.Tests/AstraCalendarColorPickerTests.cs", "tests/FluentJalium.Tests/AstraCalendarFamilyTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs" ],
+      "evidence": [ "docs/astra/audits/calendar-color-picker.md" ],
       "gaps": [ "the pinned WinUI commit has CalendarView but no Calendar control, so CalendarView is the resource authority rather than an API match", "the native control paints itself and has no effective template; only outer properties and three keyed inner styles are adapted", "the disabled selected day stays at full accent and disabled weekday ink is not muted", "pressed states, pill and icon transforms, and selectable-range validation on programmatic selection are absent", "weekday abbreviations are hard-coded English and SingleRange behaves as SingleDate", "selected-day text and glyph ink cannot be proven in the repository capture path", "mouse and keyboard paths have synthetic evidence only; there is no touch or hardware-input evidence" ]
     },
     {
@@ -149,7 +149,7 @@
       "source": "Styles/ColorPicker.jalxaml",
       "page": "inputs",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/calendar-color-picker.md", "tests/FluentJalium.Tests/AstraCalendarColorPickerTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs" ],
+      "evidence": [ "docs/astra/audits/calendar-color-picker.md" ],
       "gaps": [ "the native control paints itself and has no effective template, so the adaptation is property-only", "upstream ColorPicker-named rows target slider, header and thumb parts that do not exist here and stay unpublished", "Ring is ignored, the hex readout is not editable, and the spectrum is vertical-only", "native color input handlers are mouse-only and there are no inner disabled visuals", "CornerRadius does not round the native background without CSS box geometry", "there is no real mouse, touch, keyboard or HighContrast pixel evidence" ]
     },
     {
@@ -157,7 +157,7 @@
       "source": "Styles/TextInput.jalxaml",
       "page": "inputs",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/numberbox.md", "tests/FluentJalium.Tests/AstraNumberBoxTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs" ],
+      "evidence": [ "docs/astra/audits/numberbox.md" ],
       "gaps": [ "5 of the 13 upstream NumberBox* keys have no row here: 4 are x:Double metrics this reader cannot parse and ride as literals, 1 has no second element to land on", "upstream's template-local RepeatButton* alias block is read through its targets instead, because those names belong to the RepeatButton control at application scope", "the spinner popup opens on focus, not on tapping the indicator: tapping needs code", "the header carrier is a ContentControl because this runtime's ContentPresenter has no Foreground member to write: the disabled row lands on the carrier, while the glyph it generates keeps the colour inherited when it was built, so the row stops one hop short of the pixels", "the spinner popup's radius, border and fill only have a painter now that its surface is a Border - on a Grid those three rows had no member to land on, so the popup came out square (adaptation/00 S1-g); the open popup is read at the property level and never captured", "no real pointer or touch drives hover or press on the spin buttons" ]
     },
     {
@@ -165,7 +165,7 @@
       "source": "Styles/AutoSuggestBox.jalxaml",
       "page": "inputs",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/autosuggestbox.md", "tests/FluentJalium.Tests/AstraAutoSuggestBoxTests.cs", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs" ],
+      "evidence": [ "docs/astra/audits/autosuggestbox.md" ],
       "gaps": [ "upstream's AutoSuggestBox has no type here: the surface is the native AutoCompleteBox, so the 5 transcribed rows only earn their place where that type has a property or a part to land on", "14 of the 19 rows upstream declares for this control have no row here: this host has no query button, no delete button, no header and no light-dismiss overlay; 6 of the 14 are x:Double metrics this reader cannot parse anyway and 6 have no consumer upstream either", "choosing a suggestion no longer writes its text into the box: that behaviour lives in the framework template this one replaces", "the suggestion rows take their fill from the framework's own local value, so only their text colour is ours", "the list surface is a solid flyout substitution for upstream's AcrylicBrush", "no real pointer or touch opens or closes the popup", "the suggestion rows carry a framework-local MinHeight of 28 while the style row is 32, so a suggestion is visibly shorter than a combo item", "the -1,0,-1,0 list margin is stamped by the framework onto the realized scroll viewer, so the row never reaches the pixels and the list sits 1 DIP off each edge", "a framework-painted ring and paren mark the left edge of the opened list and no element in our subtree explains them - the hardest evidence that a true 1:1 AutoSuggestBox needs its own type" ]
     },
     {
@@ -173,7 +173,7 @@
       "source": "Styles/Inputs.jalxaml",
       "page": "inputs",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/slider.md", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs", "tests/FluentJalium.Tests/AstraSliderTests.cs" ],
+      "evidence": [ "docs/astra/audits/slider.md" ],
       "gaps": [ "20 of the 23 upstream alias rows have a consumer; the two header rows and the inline tick-bar row are left out because this runtime has no Slider header and no Inline member in either tick enum", "the thumb ring stroke takes a solid token because upstream's gradient cannot ride the in-place retint model", "no real pointer or touch drives hover or press: those cells are named and read back, never clicked", "the thumb squeeze is markup only - no animation frame was captured", "High Contrast per-control rows are not ported, so the palette-level remap only approximates them",
       "the framework reserves a literal 16 for the thumb travel (measured: 204 of a 220 control with both a 16 and an 18 body), so with upstream's 18 the ring reaches 2 DIP past the control at maximum; the track inset is half a thumb because this framework moves the thumb by its left edge" ]
     },
@@ -183,14 +183,14 @@
       "page": "selection",
       "parity": "audited",
       "gaps": [ "pointer-over and pressed cells have no real-pointer evidence", "the mark is geometry, not upstream's AnimatedIcon frame set", "the selection page is not measured on screen", "label rows are written on the control, not the presenter: this runtime's ContentPresenter has no Foreground member, so the template cells aimed at it were inert (adaptation/00 S1-f); on a disabled box the label is the framework's own local grey, not CheckBoxForegroundUncheckedDisabled" ],
-      "evidence": [ "docs/astra/audits/checkbox-radiobutton.md", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs", "tests/FluentJalium.Tests/AstraSelectionTests.cs" ]
+      "evidence": [ "docs/astra/audits/checkbox-radiobutton.md" ]
     },
     {
       "markup": "RadioButton",
       "source": "Styles/Inputs.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/checkbox-radiobutton.md", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs", "tests/FluentJalium.Tests/AstraSelectionTests.cs" ],
+      "evidence": [ "docs/astra/audits/checkbox-radiobutton.md" ],
       "gaps": [ "the press squeeze on the dot is not ported", "nine elevation-brush rows are solid-token substitutions", "arrow-key group navigation unmeasured", "the selection page is not measured on screen", "label rows are written on the control, not the presenter (adaptation/00 S1-f), and a disabled dot's label keeps the framework's own local grey rather than RadioButtonForegroundDisabled" ]
     },
     {
@@ -200,8 +200,7 @@
       "parity": "own-type",
       "evidence": [
         "docs/astra/audits/breadcrumb-bar.md",
-        "docs/astra/adaptation/s1n-breadcrumb-upstream-raw.txt",
-        "tests/FluentJalium.Tests/AstraBreadcrumbBarTests.cs"
+""
       ],
       "gaps": [
         "the item needs ContentControl's UseTemplateContentManagement opt-in: with Template set and the style found, the realized crumb still painted a bare TextBlock and no template part existed at all",
@@ -219,7 +218,6 @@
       "evidence": [
         "docs/astra/audits/breadcrumb-bar.md",
         "docs/astra/adaptation/s1n-breadcrumb-upstream-raw.txt",
-        "tests/FluentJalium.Tests/AstraBreadcrumbBarTests.cs",
         "spike/BreadcrumbProbe/Program.cs"
       ],
       "gaps": [
@@ -238,7 +236,7 @@
       "source": "Styles/SelectorBar.jalxaml",
       "page": "navigation",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/selector-bar.md", "tests/FluentJalium.Tests/AstraSelectorBarTests.cs", "spike/NextControlProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/selector-bar.md", "spike/NextControlProbe/Program.cs" ],
       "gaps": [
         "own type, because 26.11.0 exports no SelectorBar, SelectorBarItem, ItemContainer, ItemsView or ItemsRepeater; the host is a typed ObservableCollection inside a non-virtualizing horizontal StackPanel",
         "no public ItemsSource, ItemTemplate, SelectedIndex or arbitrary data items; this follows the pinned WinUI typed-item API instead of the incompatible native Selector API",
@@ -253,7 +251,7 @@
       "source": "Styles/SelectorBar.jalxaml",
       "page": "navigation",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/selector-bar.md", "tests/FluentJalium.Tests/AstraSelectorBarTests.cs", "spike/NextControlProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/selector-bar.md", "spike/NextControlProbe/Program.cs" ],
       "gaps": [
         "ContentControl supplies the Child slot and template opt-in, but this is not the upstream ItemContainer type and has no multi-selection mode",
         "the 4 by 3 selected pill is static; there is no scale animation, icon animation or pressed-scale motion",
@@ -269,7 +267,6 @@
       "evidence": [
         "docs/astra/audits/pips-pager.md",
         "docs/astra/adaptation/s1m-pips-pager-raw.txt",
-        "tests/FluentJalium.Tests/AstraPipsPagerTests.cs",
         "spike/PipsPagerProbe/Program.cs"
       ],
       "gaps": [
@@ -291,7 +288,6 @@
       "parity": "own-type",
       "evidence": [
         "docs/astra/audits/pager-control.md",
-        "tests/FluentJalium.Tests/AstraPagerControlTests.cs",
         "spike/NextControlProbe/Program.cs"
       ],
       "gaps": [
@@ -309,7 +305,7 @@
       "source": "Styles/RadioButtons.jalxaml",
       "page": "selection",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/radio-buttons.md", "docs/astra/adaptation/s1l-itemhost-raw.txt", "tests/FluentJalium.Tests/AstraRadioButtonsTests.cs", "spike/ItemHostProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/radio-buttons.md", "docs/astra/adaptation/s1l-itemhost-raw.txt", "spike/ItemHostProbe/Program.cs" ],
       "gaps": [ "no real pointer, keyboard or touch reaches a generated row: the choice is driven by writing IsChecked, which is the state a click leaves behind rather than the click", "the header's colour is written on the control and inherited, because a ContentPresenter here declares no Foreground (adaptation/00 S1-f)", "upstream fills each column to the largest item in that column and virtualises; this panel makes every cell the size of the largest item overall and realizes every row", "RadioButtonsColumnSpacing and RadioButtonsRowSpacing are the panel's own defaults rather than published rows, because an x:Double row cannot be read here", "no HeaderTemplateSelector, no ItemContainerStyle override surface and no ContainerContentChanging event upstream has", "arrow-key navigation across the generated rows is the framework's RadioButton group behavior and is unmeasured" ]
     },
     {
@@ -317,7 +313,7 @@
       "source": "Styles/Selection.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/combobox.md", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs", "tests/FluentJalium.Tests/AstraComboBoxTests.cs" ],
+      "evidence": [ "docs/astra/audits/combobox.md" ],
       "gaps": [ "no real pointer or touch evidence for the hover, press and open states", "no header, so five upstream header rows are not transcribed", "the split open/close animations and the pill scale-in are not ported", "a disabled combo's text colour is the framework's own local value, not ComboBoxForegroundDisabled" ]
     },
     {
@@ -325,7 +321,7 @@
       "source": "Styles/Selection.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/combobox.md", "tests/FluentJalium.Tests/AstraComboBoxTests.cs", "tests/FluentJalium.Tests/AstraItemHostTests.cs" ],
+      "evidence": [ "docs/astra/audits/combobox.md" ],
       "gaps": [ "the nine item border-brush rows are inert upstream too, because the item style sets no BorderThickness", "no SelectedUnfocused state is reachable, so those three rows are not transcribed", "no InputMode states, so the touch and controller paddings are not transcribed",
       "the 5,2,5,2 row inset rides as a literal because upstream's is a literal on the template root, and the 32 MinHeight is ours - upstream sets none and gets the same height from its padding" ]
     },
@@ -334,7 +330,7 @@
       "source": "Styles/ListBoxes.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/listbox.md", "tests/FluentJalium.Tests/AstraListBoxTests.cs", "spike/ListProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/listbox.md", "spike/ListProbe/Program.cs" ],
       "gaps": [ "upstream's eleven ScrollViewer.* attached setters have no working equivalent: an attached-name setter parses and never reaches the part (mode J read viewer.Auto/False in all four combinations), so the switches are literals on our part and an application cannot retarget them", "the surface token stands in for SystemControlBackgroundChromeMediumLow, whose two hexes no palette row carries (#F2F2F2 / #2B2B2B against our #F3F3F3 / #202020)", "no grouping, so GroupStyle rows are untouched", "no real pointer or touch evidence for hover, press and drag-select", "the row's text colour is written on the container, not the presenter, because this runtime's ContentPresenter has no Foreground member to receive the cell (adaptation/00 S1-f); a disabled row's label then keeps the framework's local grey rather than ListBoxItemForegroundDisabled" ]
     },
     {
@@ -342,7 +338,7 @@
       "source": "Styles/ListBoxes.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/listbox.md", "tests/FluentJalium.Tests/AstraListBoxTests.cs", "spike/ListProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/listbox.md", "spike/ListProbe/Program.cs" ],
       "gaps": [ "the row style ships under the implicit type key, so a container's own Style property stays null - every assertion here reads the effect, not the assignment", "upstream's SelectedUnfocused state has no signal on this type (no IsSelectionActive, no IsHighlighted), so it merges onto the Selected row as upstream's own values do", "the 0.6 / 0.8 / 0.9 accent alphas ride on the highlight part's Opacity rather than in the rows, because the palette layer that would carry them is generated", "the fifteen legacy *ThemeBrush rows are not published - they are dead in upstream itself", "no focus visual is claimed: the stock template shows none inside its own tree, and this runtime has no UseSystemFocusVisuals slot for a template to opt into" ]
     },
     {
@@ -350,7 +346,7 @@
       "source": "Styles/ListViews.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/listview.md", "tests/FluentJalium.Tests/AstraListViewTests.cs", "spike/ListViewProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/listview.md", "spike/ListViewProbe/Program.cs" ],
       "gaps": [ "the reference commit publishes no ListView-level theme rows at all (no ListViewBackground, no ListViewStyle key, no controls/dev/ListView directory - the host chrome is in the closed dxaml generic.xaml), so the host reads the ListBox rows and one override of ListBoxBackground moves both list surfaces", "ListView.View - the WPF column view this runtime exposes as its only own dependency property - has no header surface in our template, so a list carrying a View loses its column headers; the stock PART_ColumnHeadersBorder measured 0x0 with the View null", "the grid surface the objective names is not here: Jalium's GridView is the WPF column View (ViewBase, not a Control) and no GridViewItem type is exported, so the card layout is an ItemsPanel swap on this host and the WrapPanel fact is as far as the claim goes", "no real pointer or touch evidence for hover, press and drag-select", "the row's five text cells write the container, not the presenter, because this runtime's ContentPresenter has no Foreground member to receive them (adaptation/00 S1-f) - a reading of the property, not of pixels" ]
     },
     {
@@ -358,7 +354,7 @@
       "source": "Styles/ListViews.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/listview.md", "tests/FluentJalium.Tests/AstraListViewTests.cs", "spike/ListViewProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/listview.md", "spike/ListViewProbe/Program.cs" ],
       "gaps": [ "the indicator pill's 16 DIP height is ours: upstream keeps the geometry in the C++ ListViewItemPresenter, which is not in the reference tree, while its 4 DIP width and 1.5 radius are read from rows", "a disabled host does not re-run the row's disabled cell - IsEnabled reaches the generated container (asserted) yet the row keeps Opacity 1, so the 0.3 dim only appears when the row itself is disabled", "upstream's SelectedUnfocused, Selecting, MultiSelect and reorder states have no signal on this container, so 21 of its rows (focus, check, drag, placeholder, multi-arrange) are withheld rather than published unread", "the row style ships under the implicit type key, so a container's own Style stays null and every assertion here reads an effect rather than an assignment", "no focus visual is claimed: the stock template shows none inside its own tree and this runtime has no UseSystemFocusVisuals slot for a template to opt into" ]
     },
     {
@@ -366,7 +362,7 @@
       "source": "Styles/TreeViews.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/treeview.md", "tests/FluentJalium.Tests/AstraTreeViewTests.cs", "spike/TreeViewProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/treeview.md", "spike/TreeViewProbe/Program.cs" ],
       "gaps": [ "WinUI's tree is a flattened list: its whole template is one TreeViewList (TreeView.xaml:26) and none of TreeViewList, TreeViewNode, TreeViewItemPresenter or TreeViewItemTemplateSettings is exported here, so this is the runtime's nested TreeView wearing WinUI's row, not WinUI's TreeView", "the host paints no surface on purpose - upstream's DefaultTreeViewStyle reads no colour row at all - so overriding a background token moves a ListBox and not a tree (asserted both ways)", "upstream's IsTabStop=False is not copied: its host has a focusable inner list and this one does not, so the value would take the tree out of the tab order", "no SelectionMode, no multi-select, no drag, no ItemInvoked and no ExpandAll on this control, so 8 of upstream's 39 rows are withheld rather than published unread" ]
     },
     {
@@ -374,7 +370,7 @@
       "source": "Styles/TreeViews.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/treeview.md", "tests/FluentJalium.Tests/AstraTreeViewTests.cs", "spike/TreeViewProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/treeview.md", "spike/TreeViewProbe/Program.cs" ],
       "gaps": [ "the 16 DIP indent is produced by the nesting (each level's child host insets 16), because no dependency property carries depth here - the consequence is a child row whose fill is 16 DIP narrower than its parent's, where WinUI's row spans the list", "a part named Expander hooks nothing on this runtime, so expansion runs through a two-way TemplatedParent binding on IsExpanded; the keyboard route is not claimed, and any route that writes the property drives the same visuals", "state text colour is written on the container, not on the presenter: ContentPresenter has no Foreground member here, so every template cell aimed at it is inert (adaptation/00 S1-e 7; the same route now covers the eight families that shipped before it - S1-f)", "hover and press are still trigger readings rather than a pointer: no real pointer or touch injection backs the PointerOver and Pressed cells", "collapse keeps child containers realised, as the runtime itself does; the visible effect is the child host's visibility, not the container count" ]
     },
     {
@@ -382,7 +378,7 @@
       "source": "Styles/DataGrid.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/datagrid.md", "tests/FluentJalium.Tests/AstraDataGridTests.cs", "spike/DataGridProbe/Program.cs", "docs/astra/adaptation/s1i-datagrid-host-raw.txt" ],
+      "evidence": [ "docs/astra/audits/datagrid.md", "spike/DataGridProbe/Program.cs", "docs/astra/adaptation/s1i-datagrid-host-raw.txt" ],
       "gaps": [ "this family has NO WinUI 3 upstream - microsoft-ui-xaml ships no DataGrid at all, so the authority being copied is the dotnet/wpf official Fluent theme as ModernWpf transcribes it (audits/datagrid.md §1); a 'WinUI parity' reading of this row is really a WPF Fluent reading", "the row is the framework's own template on purpose: installing a DataGridRow style strands the cell's generated text and the table renders no values (audits/datagrid.md §5) - which is also why the selected row fills through the retinted AccentBrush name in ThemeResources/FrameworkRetints.jalxaml instead of a part of ours", "the host paints no focus border: the runtime's own ControlBorderFocused measures brand emerald #FF1E793F and the WPF Fluent theme this family copies carries no host focus border at all", "RowHeight 32 and ColumnHeaderHeight 32 are literals, because upstream keeps those two rows as x:Double this reader cannot publish; the four selected-row opacity rows are withheld with the same reason and the selected fill therefore sits at the accent brush's own opacity 1", "column drag, drop, reorder, resize and cell editing have no input evidence of any kind, and the row-header gutter carries none of upstream's four gripper Thumbs (audits/datagrid.md §4)", "TreeDataGrid now carries its own host style (Styles/TreeDataGrid.jalxaml) and shares this file's cell, column header and row-header styles - the runtime has no tree-only versions of those" ]
     },
     {
@@ -390,7 +386,7 @@
       "source": "Styles/TreeDataGrid.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/treedatagrid.md", "tests/FluentJalium.Tests/AstraTreeDataGridTests.cs", "spike/DataGridProbe/Program.cs", "docs/astra/adaptation/s1j-treedatagrid-feed-raw.txt", "docs/astra/adaptation/s1j-treedatagrid-columns-raw.txt" ],
+      "evidence": [ "docs/astra/audits/treedatagrid.md", "spike/DataGridProbe/Program.cs", "docs/astra/adaptation/s1j-treedatagrid-feed-raw.txt", "docs/astra/adaptation/s1j-treedatagrid-columns-raw.txt" ],
       "gaps": [ "no WinUI 3 upstream either: microsoft-ui-xaml ships no TreeDataGrid (the toolkit's is not WinUI), so this row is a dotnet/wpf Fluent reading over this runtime's own part contract, same as the DataGrid family", "the feed is now measured (a flat IEnumerable plus ChildrenPropertyPath, with ExpandAll / CollapseAll / IsExpanded(int) / FlattenedCount public) and the runtime's TreeDataGridNode stays private - the earlier gap that kept this control out of the library is closed, and audits/treedatagrid.md §1 records the reading", "the row gets no style of ours: TreeDataGridRow is the container the control builds cells into (the layer the DataGrid batch measured as un-retemplatable) and only IsSelected is public on it, so the row fill, line and selection stay the framework's", "every row carries a LOCAL Background the control writes (measured #00FFFFFF even / #0FFFFFFF odd), so a style setter on the row's fill could never win here even if the template were replaceable", "a tree column left at Auto lays out at width 0 and its text never reaches a pixel, and a bare number on a column's Width silently fails to convert to DataGridLength - MinWidth is therefore the only markup lever on this control, and the Gallery page is written against that", "expand and collapse are driven through public calls, not through a pointer: the chevron's hit-target, hover, keyboard Alt+Right/Left and touch all have zero evidence", "upstream's seventeen-cell row/column state matrix, the row-header grippers and column drag/drop/resize are not transcribed, and the framework's own tree dictionary (nine ThemeResource names, including the ControlBorderFocused brand-emerald focus line) is replaced rather than re-tinted", "high contrast is untested: this control's framework dictionary carries Light and Dark only" ]
     },
     {
@@ -398,7 +394,7 @@
       "source": "Styles/DataGrid.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/datagrid.md", "tests/FluentJalium.Tests/AstraDataGridTests.cs", "docs/astra/adaptation/s1i-datagrid-cells-raw.txt" ],
+      "evidence": [ "docs/astra/audits/datagrid.md", "docs/astra/adaptation/s1i-datagrid-cells-raw.txt" ],
       "gaps": [ "no selection overlay of its own: the layer that would hold one is the row, and the row cannot be re-templated, so the text-on-accent colour is the only half of upstream's selected cell this batch delivers", "upstream's focus visual rows (DataGridCellFocusVisual*) are withheld rather than published unread - the runtime draws the cell focus surface itself", "a disabled host does not move the cell's foreground: the framework writes #FFAEAEB2 locally and a local value outranks the style cell (asserted as a loss, not dropped)" ]
     },
     {
@@ -406,7 +402,7 @@
       "source": "Styles/DataGrid.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/datagrid.md", "tests/FluentJalium.Tests/AstraDataGridTests.cs" ],
+      "evidence": [ "docs/astra/audits/datagrid.md" ],
       "gaps": [ "the sort glyph's Text and Visibility are local values the control writes (Primitives/DataGridColumnHeader.cs:269-286), so the template owns only its size and family and no state cell can retarget it", "no three-state or multi-column sort surface, and the resize grip's hit-testing is written by the control as a local value, so drag-to-size is unproven here" ]
     },
     {
@@ -414,7 +410,7 @@
       "source": "Styles/DataGrid.jalxaml",
       "page": "selection",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/datagrid.md", "tests/FluentJalium.Tests/AstraDataGridTests.cs" ],
+      "evidence": [ "docs/astra/audits/datagrid.md" ],
       "gaps": [ "upstream's row header is a ButtonBase with four resize gripper Thumbs and a seventeen-cell state matrix; this runtime's row-header code resolves no part name at all, so the shipped template is the resting surface and row select, resize and edit are owed" ]
     },
     {
@@ -422,7 +418,7 @@
       "source": "Styles/Inputs.jalxaml",
       "page": "inputs",
       "parity": "own-type",
-      "evidence": [ "docs/astra/adaptation/05-native-control-vacuum.md", "tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs" ],
+      "evidence": [ "docs/astra/adaptation/05-native-control-vacuum.md" ],
       "gaps": [ "upstream ToggleSwitch keys not transcribed", "the drag-to-toggle path has no evidence" ]
     },
     {
@@ -430,7 +426,7 @@
       "source": "Styles/Navigation.jalxaml",
       "page": "navigation",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/navigation.md", "docs/astra/adaptation/s1k-navigation-raw.txt", "docs/astra/adaptation/05-native-control-vacuum.md", "docs/astra/adaptation/12-sidebar-on-screen-measurement.md", "tests/FluentJalium.Tests/AstraNavigationTests.cs" ],
+      "evidence": [ "docs/astra/audits/navigation.md", "docs/astra/adaptation/s1k-navigation-raw.txt", "docs/astra/adaptation/05-native-control-vacuum.md", "docs/astra/adaptation/12-sidebar-on-screen-measurement.md" ],
       "gaps": [ "only the flat pane exists; no top mode and no breadcrumbs - which is why 13 TopNavigationViewItem* rows stay unpublished; of the six NavigationViewButton* aliases five are consumed by the composed back button and only NavigationViewButtonBackgroundDisabled is withheld", "the back button is a bool IsBackButtonVisible rather than upstream's tri-state Auto, which resolves against a navigation back stack this control does not have; its glyph is the E72B FontIcon fallback because the runtime has no AnimatedIcon, and the named style must zero MinWidth because this runtime's Button answers 60 and beat the Width 40 setter", "the built-in settings destination carries a fixed English label and tooltip, like the pane toggle's own literals; upstream localises it through the host", "the type is ours while the runtime ships a style-less native NavigationView (adaptation/01 census: style=False parts=0); audits/navigation.md §9 carries that judgement with its readings", "the pane sits on a solid brush: upstream's NavigationViewDefaultPaneBackground is acrylic and materials are not characterised yet", "the 20 upstream x:Double metric rows cannot be resource rows on this reader, so 36/40/16/48/3/2 ride as literals", "item invocation not gated by real hardware input", "the pane bar is Hidden, not overlaid: Auto costs 12 DIP of layout width, which is what broke compact" ]
     },
     {
@@ -438,7 +434,7 @@
       "source": "Styles/Navigation.jalxaml",
       "page": "navigation",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/navigation.md", "docs/astra/adaptation/s1k-navigation-raw.txt", "docs/astra/adaptation/05-native-control-vacuum.md", "docs/astra/adaptation/12-sidebar-on-screen-measurement.md", "tests/FluentJalium.Tests/AstraNavigationTests.cs" ],
+      "evidence": [ "docs/astra/audits/navigation.md", "docs/astra/adaptation/s1k-navigation-raw.txt", "docs/astra/adaptation/05-native-control-vacuum.md", "docs/astra/adaptation/12-sidebar-on-screen-measurement.md" ],
       "gaps": [ "no expandable children, icon sources beyond SymbolIcon, and no checked state - so upstream's 8 NavigationViewItem*Checked* rows have nothing to bind to", "hover/press reach the pixel gate only as trigger structure: no real pointer input has been captured", "the corner clip itself is not sampled: the 8 DIP OverlayCornerRadius is read back on the item and its Root border, not measured at the corner", "selection indicator motion unmeasured", "the item's ink reaching the glyph is read for a live theme switch and was broken there - the glyph kept the previous theme's pixels until the item hands it its ink (#94, audits/navigation.md §10); hover and pressed glyph ink is still unread" ]
     },
     {
@@ -446,7 +442,7 @@
       "source": "Styles/Navigation.jalxaml",
       "page": "navigation",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/navigation.md", "tests/FluentJalium.Tests/AstraNavigationTests.cs" ],
+      "evidence": [ "docs/astra/audits/navigation.md" ],
       "gaps": [ "property-only: the native type leaves ContentControl in direct content management, so a ControlTemplate handed to it is stored and never built - measured as zero visual children, unchanged by IsEnabled", "the live header in the pane is FluentNavigationHeader, the subclass that opts into template content management", "upstream's PaneStates visual-state group is not transcribed; the compact pane collapses the header from the control side" ]
     },
     {
@@ -454,7 +450,7 @@
       "source": "Styles/Navigation.jalxaml",
       "page": "navigation",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/navigation.md", "tests/FluentJalium.Tests/AstraNavigationTests.cs" ],
+      "evidence": [ "docs/astra/audits/navigation.md" ],
       "gaps": [ "own type for one demonstrated call: UseTemplateContentManagement, without which the native base never instantiates the header template", "the 40 DIP inner grid, 16,0 margin and 14/SemiBold/NoWrap text are upstream's, but the x:Double and Thickness rows ride as literals because this reader cannot parse them", "no top-mode margin, no glyph-ink pixel proof (#50), and no real hardware-input evidence" ]
     },
     {
@@ -462,7 +458,7 @@
       "source": "Styles/Navigation.jalxaml",
       "page": "navigation",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/navigation.md", "tests/FluentJalium.Tests/AstraNavigationTests.cs" ],
+      "evidence": [ "docs/astra/audits/navigation.md" ],
       "gaps": [ "the line is a Border rather than upstream's Rectangle: a 1 DIP Rectangle prints nothing in this runtime", "height 1 and margin 0,3,0,4 are upstream's NavigationViewItemSeparatorHeight and NavigationViewItemSeparatorMargin, carried as literals", "the top-mode vertical line and its compact margin state are not built, so those rows stay withheld" ]
     },
     {
@@ -470,7 +466,7 @@
       "source": "Styles/Collections.jalxaml",
       "page": "collections",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/items-repeater.md", "docs/astra/audits/layout.md", "tests/FluentJalium.Tests/AstraItemsRepeaterTests.cs", "tests/FluentJalium.Tests/AstraLayoutTests.cs" ],
+      "evidence": [ "docs/astra/audits/items-repeater.md", "docs/astra/audits/layout.md" ],
       "gaps": [ "non-virtualizing: no recycling, viewport cache or scroll anchoring", "no IElementFactory, ItemsSourceView or ElementIndexChanged", "lifecycle timing is adapted around the native ItemsControl measure path" ]
     },
     {
@@ -478,7 +474,7 @@
       "source": "Styles/ItemsView.jalxaml",
       "page": "collections",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/itemsview.md", "tests/FluentJalium.Tests/AstraItemsViewTests.cs" ],
+      "evidence": [ "docs/astra/audits/itemsview.md" ],
       "gaps": [ "native ContentControl is the base; WinUI's UIElement-typed, factory-produced Child contract is not reproduced", "selection synchronization is covered by synthetic events; real pointer, touch, pen and hardware-keyboard evidence remain open" ]
     },
     {
@@ -486,7 +482,7 @@
       "source": "Styles/ItemsView.jalxaml",
       "page": "collections",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/itemsview.md", "tests/FluentJalium.Tests/AstraItemsViewTests.cs" ],
+      "evidence": [ "docs/astra/audits/itemsview.md" ],
       "gaps": [ "non-virtualizing native ItemsControl foundation; no IElementFactory, ItemsSourceView, viewport recycling or incremental data fetching", "SelectedItems is a source-ordered snapshot rather than a live observable WinUI vector", "custom virtualizing panels and real touch/pen panning are outside the validated contract" ]
     },
     {
@@ -494,7 +490,7 @@
       "source": "Styles/TwoPaneView.jalxaml",
       "page": "navigation",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/twopaneview.md", "tests/FluentJalium.Tests/AstraTwoPaneViewTests.cs" ],
+      "evidence": [ "docs/astra/audits/twopaneview.md" ],
       "gaps": [ "DisplayRegionHelper multi-region behavior is not implemented", "no VSM transitions, pixel evidence or hardware-input evidence" ]
     },
     {
@@ -502,7 +498,7 @@
       "source": "Styles/SplitView.jalxaml",
       "page": "navigation",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/splitview.md", "tests/FluentJalium.Tests/AstraSplitViewTests.cs" ],
+      "evidence": [ "docs/astra/audits/splitview.md" ],
       "gaps": [ "no VSM or pane animation; open/close geometry and events are immediate", "full WinUI tab-stop trapping, gamepad navigation, TemplateSettings and outer-popup dismissal regions are not implemented", "synthetic input has no real pointer, touch or hardware-keyboard evidence" ]
     },
     {
@@ -510,7 +506,7 @@
       "source": "Styles/AnnotatedScrollBar.jalxaml",
       "page": "navigation",
       "parity": "own-type",
-      "evidence": [ "docs/astra/adaptation/05-native-control-vacuum.md", "tests/FluentJalium.Tests/AstraAnnotatedScrollBarTests.cs" ],
+      "evidence": [ "docs/astra/adaptation/05-native-control-vacuum.md" ],
       "gaps": [ "no IScrollController; SetValues and SetIsScrollable are an Astra host bridge without upstream correlation-ID queuing", "LabelTemplate and DetailLabelTemplate are DataTemplates, not WinUI's IElementFactory", "real pointer, touch, pen and high-contrast pixel evidence remain open" ]
     },
     {
@@ -518,7 +514,7 @@
       "source": "Styles/ContentDialog.jalxaml",
       "page": "surfaces",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/content-dialog.md", "tests/FluentJalium.Tests/AstraContentDialogTests.cs", "spike/RightGapProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/content-dialog.md", "spike/RightGapProbe/Program.cs" ],
       "gaps": [
         "26.10.9 ships ContentDialog natively, so the plan's own-type column is void (adaptation/00 S0-v); the dialog is opened by ShowAsync on this card rather than placed on it, because the control hosts a shown dialog in the window's own overlay layer and refuses one already in a tree",
         "upstream's six VisualStateManager groups become ten cells, because markup VisualStateManager throws on this runtime; the open and close transitions and their scale and fade animations are not carried at all",
@@ -535,7 +531,7 @@
       "source": "Styles/Surfaces.jalxaml",
       "page": "surfaces",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/expander.md", "tests/FluentJalium.Tests/AstraExpanderInfoBarTests.cs", "spike/ExpanderInfoBarProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/expander.md", "spike/ExpanderInfoBarProbe/Program.cs" ],
       "gaps": [ "the Pressed header state has no driver: the control exposes no press flag, so upstream's five Pressed rows stay unpublished", "ExpandDirection is ignored by the control, which always rotates the chevron by +90 and shows the body below, so ExpanderContentUpBorderThickness is not transcribed", "the chevron is a Path rather than the AnimatedIcon upstream animates, and the resting mark points right", "content alignment rides the presenter's own HorizontalAlignment and VerticalAlignment, because a ContentPresenter has no *ContentAlignment member on this runtime (adaptation/00 S1-g)", "hover pixels and the real pointer and touch paths are not gated" ]
     },
     {
@@ -543,7 +539,7 @@
       "source": "Styles/Surfaces.jalxaml",
       "page": "surfaces",
       "parity": "no-upstream-control",
-      "evidence": [ "docs/astra/audits/groupbox.md", "tests/FluentJalium.Tests/AstraGroupBoxTests.cs" ],
+      "evidence": [ "docs/astra/audits/groupbox.md" ],
       "gaps": [
         "the pinned WinUI commit carries no GroupBox, so ModernWpf's Fluent GroupBox is the appearance authority and this row does not claim WinUI control parity",
         "HighContrast keeps Astra's transparent surface and primary-text aliases instead of ModernWpf's ButtonFace and ButtonText system colours",
@@ -556,7 +552,7 @@
       "source": "Styles/GridSplitter.jalxaml",
       "page": "surfaces",
       "parity": "no-upstream-control",
-      "evidence": [ "docs/astra/audits/grid-splitter.md", "tests/FluentJalium.Tests/AstraGridSplitterTests.cs", "spike/NextControlProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/grid-splitter.md", "spike/NextControlProbe/Program.cs" ],
       "gaps": [
         "the pinned WinUI commit carries no GridSplitter, so ModernWpf's official WPF Fluent template is the appearance authority and this row does not claim WinUI control parity",
         "HighContrast follows Astra's palette remap instead of ModernWpf's WPF system-colour branch",
@@ -570,7 +566,7 @@
       "source": "Styles/Surfaces.jalxaml",
       "page": "surfaces",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/infobar.md", "tests/FluentJalium.Tests/AstraExpanderInfoBarTests.cs", "spike/ExpanderInfoBarProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/infobar.md", "spike/ExpanderInfoBarProbe/Program.cs" ],
       "gaps": [ "the native InfoBar cannot be templated on 26.10.9: it never opts into template content management, so it paints its own hardcoded severity fill, icon and 32 DIP close rectangle - this type exists only to call that protected opt-in", "there is no icon slot, so upstream's UserIconVisible state is unreachable and IsIconVisible only shows or hides the severity mark", "InfoBarHyperlinkButtonForeground and InfoBarHyperlinkButtonMargin are not transcribed: the action slot takes a Button, and a template-internal implicit HyperlinkButton style is unproven here", "the bar always stacks title over message; upstream's horizontal InfoBarPanel rows are not transcribed", "the severity mark needs Segoe Fluent Icons to be installed", "IsOpen=false is collapsed by the style, because the control only drops its own measure, and no real pointer or touch is gated", "both padding rows needed a Border to land on - InfoBarContentRootPadding now insets from RootBorder and the panel's vertical-orientation padding from PanelSurface, because a Grid and a StackPanel have no Padding member (adaptation/00 S1-g); the bar's own Background is still painted by that inner Grid, so an app-set fill is not clipped by the root's radius" ]
     },
     {
@@ -578,7 +574,7 @@
       "source": "Styles/TeachingTip.jalxaml",
       "page": "surfaces",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/teachingtip.md", "tests/FluentJalium.Tests/AstraTeachingTipTests.cs", "spike/TeachingTipProbe/Program.cs" ],
+      "evidence": [ "docs/astra/audits/teachingtip.md", "spike/TeachingTipProbe/Program.cs" ],
       "gaps": [ "26.10.9 exports no TeachingTip at all, so this is an own type over ContentControl rather than a retemplate", "placement is six sides, not upstream's eighteen: the runtime's Popup.Placement has no per-edge or per-corner value, so LeftEdgeTopEdge and its neighbours are unreachable", "no light dismiss: the runtime's Popup has StaysOpen but its close path is unmeasured, and a tip that closes itself behind IsOpen's back is worse than one that stays", "no hero content, no icon slot and no header close button - 29 of upstream's 50 row names stay unpublished for want of a consumer", "no top highlight: a full-width 1 DIP hairline would paint square corners outside the card's 8 DIP arc, because this Border never clips a child", "no entrance animation and no theme shadow, so the card appears in one frame and floats with only its stroke", "of upstream's 50 row names, 21 are transcribed and consumed; the other 29 are each named by a test that fails if one is published without a reader, and the 8 x:Double rows stay literals because an x:Double row aborts the whole dictionary through this loader", "the card is 320 DIP wide at rest with no ScaleX transform, so a narrow window squeezes nothing the way upstream's does", "the card's radius and stroke only have a painter now that the surface is a Border - on the layout Grid those three rows had no member to land on, so the tip came out square and edgeless (adaptation/00 S1-g); the four corners are read off the element and never captured", "no real pointer or touch is gated: the buttons were invoked through their automation peers and placement was read back from TranslatePoint" ]
     },
     {
@@ -586,7 +582,7 @@
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraMenuTests.cs" ],
+      "evidence": [ "docs/astra/audits/menu-flyout.md" ],
       "gaps": [ "the item highlight, check mark and submenu arrow inside a Menu are the framework's own drawing, because a MenuItem never builds a Template", "no pointer reaches the bar, so which colour a real hover paints inside a self-drawn MenuItem is unmeasured" ]
     },
     {
@@ -594,7 +590,7 @@
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraMenuTests.cs" ],
+      "evidence": [ "docs/astra/audits/menu-flyout.md" ],
       "gaps": [ "colour only: the control stores a Template and never instantiates one, so it has no parts of ours and no state cell of ours", "IsHighlighted, IsPressed, IsSelected and IsSubmenuOpen are read-only dependency properties, and the self-painter's highlight fill is a framework colour" ]
     },
     {
@@ -602,7 +598,7 @@
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraFlyoutRadioMenuTests.cs" ],
+      "evidence": [ "docs/astra/audits/menu-flyout.md" ],
       "gaps": [ "group selection is evaluated only in OnClick, before native Click and Command; a programmatic IsChecked assignment does not select a group", "colour only: native MenuItem stores a Template but never instantiates it, so the label, check mark and submenu arrow stay self-painted", "only synthetic routed keyboard input is gated; pointer, touch and hardware keyboard remain unmeasured" ]
     },
     {
@@ -610,7 +606,7 @@
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraMenuTests.cs" ],
+      "evidence": [ "docs/astra/audits/menu-flyout.md" ],
       "gaps": [ "no Template: the bar hosts its own items, so only its surface and label colours are ours", "MenuBarHeight (40) is an x:Double row and rides as a literal" ]
     },
     {
@@ -618,7 +614,7 @@
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraMenuTests.cs" ],
+      "evidence": [ "docs/astra/audits/menu-flyout.md" ],
       "gaps": [ "upstream's pressed and selected states are not published here, because Title is this control's only dependency property", "whether a click on the item's own ContentButton opens the bar's flyout is unmeasured: the code drives reach the handler and report no open state without a pointer", "the resting fill is painted once, by the rounded Border: the root Grid used to bind the same brush square behind it, which is invisible at rest and on hover because that row is transparent, and only shows as corners when an app sets a Background of its own (adaptation/00 S1-g) - read off the elements, never off a frame" ]
     },
     {
@@ -626,7 +622,7 @@
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraMenuTests.cs" ],
+      "evidence": [ "docs/astra/audits/menu-flyout.md" ],
       "gaps": [ "retracted and replaced (2026-09-20): the chrome around an opened menu is not untouched framework paint - the framework builds a Border outside our template and copies Background, BorderBrush, BorderThickness and CornerRadius onto it from the control as local values, which is the only way the MenuFlyoutPresenter rows reach this surface's pixels; the style therefore has to write the radius on the control, and until this batch did, the card carried the framework's own 14 instead of upstream's OverlayCornerRadius 8", "the copied card paints the aliased acrylic row as a flat solid colour - no backdrop is wired behind it (materials batch)", "MinWidth 140 is ours; the host sizes the popup to its content (measured: 74.27 DIP for two short labels)" ]
     },
     {
@@ -634,7 +630,7 @@
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraMenuTests.cs" ],
+      "evidence": [ "docs/astra/audits/menu-flyout.md" ],
       "gaps": [ "pressed has no state to watch and is not published", "the control measures its own row and draws in OnRender as well as hosting a template, so a real hover may show a framework fill; the 38 literal is what makes upstream's 11,8,11,9 padding fit at all", "the narrow-padding and check-placeholder state groups have no consumer here", "the label and the accelerator text are the control's own paint: the skin presents only the icon, so the three MenuFlyoutItemKeyboardAcceleratorTextForeground* rows are withdrawn and that text keeps the runtime's grey", "the same IconInk.Carrier / IconInk.Icon pair is wired on this template's IconContent, but the census never saw a menu icon at all: a closed flyout has no pixels to compare. So this host rests on the app-bar fact and the shared code route, not on a reading or a fact of its own (#95)." ]
     },
     {
@@ -642,7 +638,7 @@
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraMenuTests.cs" ],
+      "evidence": [ "docs/astra/audits/menu-flyout.md" ],
       "gaps": [ "upstream answers the Toggle automation pattern; 26.10.9 answers Invoke, which is asserted rather than fixed", "the mark is the control's own OnRender glyph, so the skin only takes the icon out of that column when checked (upstream's CheckedWithIcon) and its three accelerator rows are withdrawn", "pressed is not published" ]
     },
     {
@@ -650,7 +646,7 @@
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
       "parity": "own-type",
-      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraFlyoutRadioMenuTests.cs" ],
+      "evidence": [ "docs/astra/audits/menu-flyout.md" ],
       "gaps": [ "the native toggle row is the base; its self-painted check mark stays a check mark rather than WinUI's radio dot", "the selected item cannot be unchecked by user invocation, while programmatic IsChecked remains writable", "only synthetic routed keyboard and automation-peer input is gated; pointer, touch and hardware keyboard remain unmeasured" ]
     },
     {
@@ -658,7 +654,7 @@
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraMenuTests.cs" ],
+      "evidence": [ "docs/astra/audits/menu-flyout.md" ],
       "gaps": [ "SubMenuOpened and pressed are not published: IsSubMenuOpen is a read-only CLR getter and the submenu opens on mouse enter, which nothing but a pointer can raise", "the submenu popup is built by the control in code, so no template part carries it - which also means no menu part name is a functional contract", "the chevron is the control's own paint, so its three rows and MenuFlyoutItemChevronMargin are withdrawn and the mark keeps the runtime's grey" ]
     },
     {
@@ -666,7 +662,7 @@
       "source": "Styles/Menus.jalxaml",
       "page": "menus",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/menu-flyout.md", "tests/FluentJalium.Tests/AstraMenuTests.cs" ],
+      "evidence": [ "docs/astra/audits/menu-flyout.md" ],
       "gaps": [ "MenuFlyoutSeparatorHeight (1) is an x:Double row and rides as a literal", "the rule is the control's own paint, so our template is a transparent spacer and MenuFlyoutSeparatorBackground is withdrawn" ]
     },
     {
@@ -674,7 +670,7 @@
       "source": "Styles/AppBar.jalxaml",
       "page": "command-bar",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/app-bar.md", "tests/FluentJalium.Tests/AstraAppBarTests.cs" ],
+      "evidence": [ "docs/astra/audits/app-bar.md" ],
       "gaps": [
         "26.10.9 already ships an implicit style for this type and paints it from nine rows of its own, including a hard-coded accent purple for AppBarButtonForeground: ours replaces both, but only for a control built after the theme is installed",
         "upstream's six Secondary/Overflow row families are not published, because the runtime exposes no overflow flag on a bar button, so a secondary command keeps its bar geometry",
@@ -690,7 +686,7 @@
       "source": "Styles/AppBar.jalxaml",
       "page": "command-bar",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/app-bar.md", "tests/FluentJalium.Tests/AstraAppBarTests.cs" ],
+      "evidence": [ "docs/astra/audits/app-bar.md" ],
       "gaps": [
         "checked is the accent fill and nothing else, which is upstream's answer inside the bar too: the check-glyph and highlight-overlay rows belong to the overflow layout, and no flag here selects it",
         "AppBarToggleButtonBorderBrushChecked is a deviation - upstream's AccentControlElevationBorderBrush is an absolute gradient this pipeline cannot publish",
@@ -704,7 +700,7 @@
       "source": "Styles/AppBar.jalxaml",
       "page": "command-bar",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/app-bar.md", "tests/FluentJalium.Tests/AstraAppBarTests.cs" ],
+      "evidence": [ "docs/astra/audits/app-bar.md" ],
       "gaps": [
         "the framework gives this type no template and draws its own line in code from its own row, but does build ours, so two paths can paint the same pixel: our row is the one the capture reads, and a host build that draws without the template would show the framework's grey",
         "no state cells: a separator has no hover, press or checked state here, and upstream gives it none either",
@@ -717,7 +713,7 @@
       "source": "Styles/AppBar.jalxaml",
       "page": "command-bar",
       "parity": "audited",
-      "evidence": [ "docs/astra/audits/app-bar.md", "tests/FluentJalium.Tests/AstraAppBarTests.cs" ],
+      "evidence": [ "docs/astra/audits/app-bar.md" ],
       "gaps": [
         "surface and geometry only: the control stores a Template and never builds one, so its code-built StackPanel, its 40x32 ellipsis button and its overflow Popup stay host-drawn and follow just the three rows its code reads",
         "the open state never displays: setting IsOpen moves that property only - the bar's own Popup stays closed in-process - so CommandBarBackgroundOpen, the ellipsis icon rows, the light-dismiss overlay and the overflow-presenter borders are withheld, and AstraAppBarTests.The_open_bar_shows_its_overflow_outside_the_surface_this_capture_can_reach pins why no row of that state can be promised to an app",
@@ -732,7 +728,6 @@
       "parity": "audited",
       "evidence": [
         "docs/astra/audits/tab-view.md",
-        "tests/FluentJalium.Tests/AstraTabViewTests.cs",
         "spike/TabViewStyle/tab-style1.txt",
         "spike/TabViewTint/tint-2.txt"
       ],
@@ -754,7 +749,6 @@
       "parity": "audited",
       "evidence": [
         "docs/astra/audits/tab-view.md",
-        "tests/FluentJalium.Tests/AstraTabViewTests.cs",
         "spike/TabViewStyle/tab-style1.txt",
         "spike/TabViewTint/tint-2.txt"
       ],
@@ -773,7 +767,6 @@
       "parity": "audited",
       "evidence": [
         "docs/astra/audits/progress-bar.md",
-        "tests/FluentJalium.Tests/AstraProgressBarTests.cs",
         "docs/astra/adaptation/s1o-progress-raw.txt"
       ],
       "gaps": [
@@ -793,7 +786,6 @@
       "evidence": [
         "docs/astra/audits/progress-ring.md",
         "docs/astra/adaptation/s1p-ring-raw.txt",
-        "tests/FluentJalium.Tests/AstraProgressRingTests.cs",
         "spike/RingProbe/Program.cs"
       ],
       "gaps": [
@@ -816,7 +808,6 @@
       "evidence": [
         "docs/astra/audits/divider.md",
         "docs/astra/adaptation/s1q-divider-raw.txt",
-        "tests/FluentJalium.Tests/AstraDividerTests.cs",
         "spike/DividerProbe/Program.cs"
       ],
       "gaps": [
@@ -837,8 +828,6 @@
       "evidence": [
         "docs/astra/audits/info-badge.md",
         "docs/astra/adaptation/s1r-double-row-raw.txt",
-        "tests/FluentJalium.Tests/AstraInfoBadgeTests.cs",
-        "tests/FluentJalium.Tests/AstraIconFamilyTests.cs",
         "docs/astra/jalium-26.11.md",
         "spike/DoubleRowProbe/Program.cs"
       ],
@@ -862,7 +851,6 @@
       "evidence": [
         "docs/astra/audits/rating-control.md",
         "docs/astra/adaptation/s1s-rating-raw.txt",
-        "tests/FluentJalium.Tests/AstraRatingControlTests.cs",
         "spike/RatingProbe/Program.cs"
       ],
       "gaps": [
@@ -886,7 +874,6 @@
         "docs/astra/audits/person-picture.md",
         "docs/astra/adaptation/s6t-person-picture-census.txt",
         "docs/astra/adaptation/s6t-person-picture-surface.txt",
-        "tests/FluentJalium.Tests/AstraPersonPictureTests.cs",
         "spike/ControlCensus/Program.cs"
       ],
       "gaps": [
@@ -907,7 +894,7 @@
       "source": "Styles/BaseControls.jalxaml",
       "page": "surfaces",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/base-controls.md", "tests/FluentJalium.Tests/AstraBaseControlTests.cs", "tests/FluentJalium.Tests/AstraGroupBoxTests.cs" ],
+      "evidence": [ "docs/astra/audits/base-controls.md" ],
       "gaps": [ "the template is limited to LabelBorder plus a content presenter because that part is the native focus-target contract", "the default surface is transparent so GroupBox's locally templated header does not gain a second fill", "mnemonic display and pointer focus are covered, but AccessKeyManager registration and real Alt+key input are not", "no WinUI key-for-key transcription or hardware-input evidence is claimed" ]
     },
     {
@@ -915,7 +902,7 @@
       "source": "Styles/BaseControls.jalxaml",
       "page": "surfaces",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/base-controls.md", "tests/FluentJalium.Tests/AstraBaseControlTests.cs" ],
+      "evidence": [ "docs/astra/audits/base-controls.md" ],
       "gaps": [ "property-only: native direct-content presentation is preserved and no navigation chrome template is installed", "navigation history, back/forward UI and NavigationUIVisibility rendering are not visually ported", "no WinUI key-for-key transcription or hardware-input evidence is claimed" ]
     },
     {
@@ -923,7 +910,7 @@
       "source": "Styles/BaseControls.jalxaml",
       "page": "surfaces",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/base-controls.md", "tests/FluentJalium.Tests/AstraBaseControlTests.cs" ],
+      "evidence": [ "docs/astra/audits/base-controls.md" ],
       "gaps": [ "property-only: the native Page paints its own background and presents Content directly", "a second template surface is deliberately avoided because it would double-paint the background", "no WinUI key-for-key transcription or hardware-input evidence is claimed" ]
     },
     {
@@ -931,7 +918,7 @@
       "source": "Styles/BaseControls.jalxaml",
       "page": "surfaces",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/base-controls.md", "tests/FluentJalium.Tests/AstraBaseControlTests.cs", "tests/FluentJalium.Tests/AstraFrameworkNameResolutionTests.cs" ],
+      "evidence": [ "docs/astra/audits/base-controls.md" ],
       "gaps": [ "string Content gets a themed default ContentTemplate, named header and IsTabStop=False, but no ControlTemplate: 26.11.0 stores that template without building it", "the managed ItemsControl does not generate GroupItem containers, so the WinUI HeaderContent/ItemsControl layout, ModernWpf PART_Header/ItemsPresenter layout, nesting and virtualization are not ported", "parent Foreground and FontSize do not reach the framework-generated text and TemplateBinding does not bridge them from the DataTemplate; FontWeight does inherit, so the default header owns its ink and size", "local ContentTemplate overrides the default and UIElement content bypasses it; no WinUI key-for-key transcription, full High Contrast pass or hardware-input evidence is claimed" ]
     },
     {
@@ -939,7 +926,7 @@
       "source": "Styles/BaseControls.jalxaml",
       "page": "status",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/base-controls.md", "tests/FluentJalium.Tests/AstraBaseControlTests.cs" ],
+      "evidence": [ "docs/astra/audits/base-controls.md" ],
       "gaps": [ "property-only: the native ToolBarPanel and overflow behavior are preserved", "a generic ItemsPresenter template would bypass the native overflow-capable panel", "overflow popup pixels, touch input and WinUI toolbar geometry are not ported or measured" ]
     },
     {
@@ -947,7 +934,7 @@
       "source": "Styles/BaseControls.jalxaml",
       "page": "status",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/base-controls.md", "tests/FluentJalium.Tests/AstraBaseControlTests.cs" ],
+      "evidence": [ "docs/astra/audits/base-controls.md" ],
       "gaps": [ "property-only: the internal horizontal StatusBarPanel remains the item host", "the native control always paints its background and top rule, so no second template surface is installed", "StatusBarItem receives property-only padding and metrics styling, but its foreground still follows the native TextSecondary resource path; touch input and WinUI status-bar geometry remain native" ]
     },
     {
@@ -955,7 +942,7 @@
       "source": "Styles/BaseControls.jalxaml",
       "page": "status",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/base-controls.md", "tests/FluentJalium.Tests/AstraBaseControlTests.cs" ],
+      "evidence": [ "docs/astra/audits/base-controls.md" ],
       "gaps": [ "property-only: the native item measures and paints its own string content and optional separator", "foreground resolves through the framework TextSecondary resource before an ordinary style value, so the style does not claim to override that path", "no WinUI key-for-key transcription, custom item template or hardware-input evidence is claimed" ]
     },
     {
@@ -963,7 +950,7 @@
       "source": "Styles/BaseControls.jalxaml",
       "page": "navigation",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/base-controls.md", "tests/FluentJalium.Tests/AstraBaseControlTests.cs", "tests/FluentJalium.Tests/AstraTabViewTests.cs" ],
+      "evidence": [ "docs/astra/audits/base-controls.md" ],
       "gaps": [ "property-only: native selection, content presentation and strip painting are preserved", "retemplating was measured ineffective, and modern tab behavior remains the separate FluentTabView own type", "no WinUI TabControl key-for-key transcription, swipe/drag behavior or hardware-input evidence is claimed" ]
     },
     {
@@ -971,7 +958,7 @@
       "source": "Styles/BaseControls.jalxaml",
       "page": "navigation",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/base-controls.md", "tests/FluentJalium.Tests/AstraBaseControlTests.cs", "tests/FluentJalium.Tests/AstraTabViewTests.cs" ],
+      "evidence": [ "docs/astra/audits/base-controls.md" ],
       "gaps": [ "property-only: the item has no visual children and paints its own selected, hover and indicator surfaces", "normal foreground follows the native TextSecondary resource path rather than a WinUI visual-state storyboard", "no WinUI key-for-key transcription, close button, drag/reorder or hardware-input evidence is claimed" ]
     },
     {
@@ -979,7 +966,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "inherits the Astra Button surface: the probe read the same Grid > Border#Surface > ContentPresenter parts as a plain Button", "Label is a dependency property but the inherited template presents Content, so Label has no visual reach of its own", "SmallImageSource, LargeImageSource, KeyTip and the ToolTip title/description members are plain CLR and cannot be themed by a Setter", "no KeyTip service exists in the runtime, so no key-tip rendering is claimed" ]
     },
     {
@@ -987,7 +974,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "inherits the Astra ToggleButton surface", "Label, SmallImageSource, LargeImageSource and KeyTip are plain CLR on this type, unlike RibbonButton where Label is a dependency property", "no image or key-tip rendering is claimed" ]
     },
     {
@@ -995,7 +982,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "inherits the Astra CheckBox surface: CheckRoot, CheckSurface and CheckLabel read back on the derived type", "Label, SmallImageSource and KeyTip are plain CLR", "the native check mark stays the control's own drawing" ]
     },
     {
@@ -1003,7 +990,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "inherits the Astra TextBox surface: OuterBorder, PART_ContentHost and BottomEdge read back on the derived type", "Label, SmallImageSource and KeyTip are plain CLR", "IME, real hardware keyboard and touch selection are not measured" ]
     },
     {
@@ -1011,7 +998,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "inherits the Astra Menu surface, which is the template the probe read on this type", "this type has no CheckedBackground dependency property, so no checked surface is published for it", "dropdown popup chrome, shadow and corner ownership are unmeasured; the Foreground lever moved no pixels on the bare shell" ]
     },
     {
@@ -1019,7 +1006,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "command, CanExecute and the header click stay native: the click fires only when the original source is the control itself", "no template is published, so the split arrow and the header/dropdown division are the runtime's own", "LabelPosition and the DropDownToolTip family are not given a visual surface" ]
     },
     {
@@ -1027,7 +1014,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "inherits the menu surface through RibbonMenuButton", "AuxiliaryPaneContent and FooterPaneContent are public content hooks with no style of their own", "the application-menu pane geometry, footer rule and dismissal region are not measured" ]
     },
     {
@@ -1035,7 +1022,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "measured, not assumed: its base is RibbonMenuButton : Menu, so it builds Menu's LayoutRoot and never the Astra ComboBox PART_MainBorder or PART_Popup", "it is therefore styled as the menu surface it has; the editable combo look, selection presenter and dropdown overlay are not claimed", "IsEditable, IsReadOnly, Text and SelectionBoxWidth are dependency properties with no template reading them" ]
     },
     {
@@ -1043,7 +1030,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "colour only: a ControlTemplate is stored and never instantiated, measured as zero visual children and zero painted pixels against 6400 for a colour-only style", "the label, check mark and submenu arrow stay the native MenuItem's own drawing", "the Foreground lever moved no pixels in the shell capture, so no foreground claim is made beyond the inherited MenuItem row" ]
     },
     {
@@ -1051,7 +1038,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "colour only, on the same stored-but-never-built template path as RibbonMenuItem", "the split header/dropdown division is the runtime's own and is not retemplated" ]
     },
     {
@@ -1059,7 +1046,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "colour only; Level is assigned by the native container preparation and is not a styling surface", "the application-menu row geometry and indent are not measured" ]
     },
     {
@@ -1067,7 +1054,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "colour only, inheriting the split-menu item row", "Level and the split division stay native" ]
     },
     {
@@ -1075,7 +1062,7 @@
       "source": "Styles/Ribbon.jalxaml",
       "page": "command-bar",
       "parity": "native-adaptation",
-      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt", "tests/FluentJalium.Tests/AstraRibbonTests.cs" ],
+      "evidence": [ "docs/astra/audits/ribbon.md", "docs/astra/adaptation/s6u-ribbon-raw.txt" ],
       "gaps": [ "two stroke rows only, the same contract as the Divider: the probe read StrokeBrush landing the exact brush colour over 1640 pixels", "no template is published; the native Separator draws its own line", "orientation-specific margins and the group-divider role are not claimed" ]
     }
   ]

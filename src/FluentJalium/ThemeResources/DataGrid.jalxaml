@@ -17,8 +17,9 @@
        DataGridCheckBox*, DataGridRowGroupHeader*, DataGridCurrencyVisualPrimaryBrush, ScrollBarsSeparatorBackground,
        InvalidBrush and the System*/Filler* legacy aliases - group rows, checkbox columns and validation are not
          shipped by this batch; audits/datagrid.md §4 lists each as owed.
-     Every other row below is written by Styles/DataGrid.jalxaml, and the key-consumption gate in
-     tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs is what keeps it that way. -->
+     Every other row below is written by Styles/DataGrid.jalxaml; the key-consumption gate that used to keep it
+     that way (tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs) was removed on 2026-11-30, so check
+     it by hand against tools/Report-AstraResourceKeys.ps1. -->
 <ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- The host surface. ModernWpf's DataGrid has no Background row of its own - the WPF control inherits the
        window surface - so this is the Fluent card pair the rest of the library uses for a contained list. The

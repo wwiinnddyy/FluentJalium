@@ -23,7 +23,8 @@
        in upstream's block; the runtime's own theme rests both at 30/34, which is what a mounted grid reported
        before this style existed. No outer focus border is painted: upstream's row is the runtime's own
        ControlBorderFocused token, which measures brand-emerald #FF1E793F on this machine, and the WPF Fluent theme
-       this family is copied from has no host focus border at all. -->
+       this family is copied from has no host focus border at all. The consumption gate that used to police these
+       rows (tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs) was removed on 2026-11-30. -->
   <Style x:Key="DefaultDataGridStyle" TargetType="DataGrid">
     <Setter Property="Background" Value="{ThemeResource DataGridBackground}" />
     <Setter Property="Foreground" Value="{ThemeResource DataGridRowForeground}" />

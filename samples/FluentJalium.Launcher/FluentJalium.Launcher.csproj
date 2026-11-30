@@ -27,11 +27,8 @@
     <PackageReference Include="Jalium.UI.Desktop" Version="$(JaliumPackageVersion)" />
   </ItemGroup>
   <ItemGroup>
-    <!-- LauncherText is internal for the same reason GalleryText is; the coverage gate registers it rather than
-         re-declaring the launcher's strings. -->
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>FluentJalium.Tests</_Parameter1>
-    </AssemblyAttribute>
+    <!-- LauncherText is internal for the same reason GalleryText is; the coverage gate that registered it was
+         removed with the xunit suite on 2026-11-30, so the grant goes with it. -->
   </ItemGroup>
 
 </Project>

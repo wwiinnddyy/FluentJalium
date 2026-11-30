@@ -21,8 +21,9 @@
 <ResourceDictionary xmlns="http://schemas.jalium.ui/2024" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- The rows this style reads are the DataGrid family's own: the two grids share the cell, the column header and
        the surface, so publishing a second set of names for the same instances would be inventing keys no upstream
-       has (the ComboBox batch's correction). No TreeDataGrid* row is declared, and the consumption gate in
-       tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs is what keeps that honest.
+       has (the ComboBox batch's correction). No TreeDataGrid* row is declared; the consumption gate that used to
+       check it (tests/FluentJalium.Tests/Resources/AstraResourceKeyTests.cs) was removed on 2026-11-30, so an
+       unconsumed key row would now go unnoticed - check it by hand against tools/Report-AstraResourceKeys.ps1.
        RowHeight/ColumnHeaderHeight: the runtime rests them at 30/34 on a mounted tree (datagrid-probe-feed.txt);
        32/32 is what the DataGrid style above settles for the family. -->
   <Style x:Key="DefaultTreeDataGridStyle" TargetType="TreeDataGrid">

@@ -27,9 +27,11 @@ internal sealed class GalleryControl
 }
 
 /// <summary>
-/// The catalog shared with <c>tests/FluentJalium.Tests/Gallery/AstraGalleryCatalogTests.cs</c>, which
-/// fails when it stops matching the shipped styles. Reading it here rather than repeating the claims in
-/// page text is what keeps the parity strip from outliving the evidence behind it.
+/// The catalog the Gallery renders its parity strip from. It used to be cross-checked by
+/// <c>tests/FluentJalium.Tests/Gallery/AstraGalleryCatalogTests.cs</c>, which failed when it stopped matching
+/// the shipped styles; that suite was removed on 2026-11-30, so the strip is now checked by eye.
+/// Reading the claims here rather than repeating them in page text is what keeps the parity strip from
+/// outliving the evidence behind it.
 /// </summary>
 internal sealed class GalleryCatalog
 {

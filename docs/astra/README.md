@@ -32,7 +32,7 @@
 - 同一项重复登记 → 抛错。
 
 校验放在运行时而不是脚本里，是因为脚本可以被忘记，而这个 bug 正是被忘记的校验养出来的。
-等价断言同时存在于 `tests/FluentJalium.Tests/AstraGateTests.cs`。
+这条断言曾同时存在于 `tests/FluentJalium.Tests/AstraGateTests.cs`，该套件已于 2026-11-30 移除。
 
 **公开 API 变更**：`FluentThemeManager.DictionaryNames` 由固定数组改为按清单惰性解析
 （类型与语义不变，成员集合可能抛 `InvalidOperationException`）。
