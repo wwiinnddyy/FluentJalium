@@ -675,6 +675,23 @@
                   <TextBlock Text="A header and a separator share the item order. Neither is a destination: arrow keys step over them, and the compact pane collapses the header while the separator stays. The built-in Settings item trails them and is a destination." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
                 </StackPanel>
               </Border>
+              <TextBlock Text="Top pane" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
+              <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel Margin="16">
+                  <fluent:FluentNavigationView x:Name="SampleTopNavigationView" Width="520" Height="260" HorizontalAlignment="Left"
+                                               PaneDisplayMode="Top">
+                    <fluent:FluentNavigationView.MenuItems>
+                      <fluent:FluentNavigationItem x:Name="TopSampleOverviewItem" Content="Overview" Style="{StaticResource FluentNavigationItemStyle}" />
+                      <fluent:FluentNavigationItem x:Name="TopSampleCollectionsItem" Content="Collections" Style="{StaticResource FluentNavigationItemStyle}" />
+                      <fluent:FluentNavigationItem x:Name="TopSampleDocumentsItem" Content="Documents" Style="{StaticResource FluentNavigationItemStyle}" />
+                      <fluent:FluentNavigationItem x:Name="TopSampleSettingsItem" Content="Settings" Style="{StaticResource FluentNavigationItemStyle}" />
+                    </fluent:FluentNavigationView.MenuItems>
+                  </fluent:FluentNavigationView>
+                  <TextBlock x:Name="TopPaneReadout" Text="Nothing selected." Style="{StaticResource CaptionTextBlockStyle}" Margin="0,8,0,0" />
+                  <TextBlock Text="Top mode is a separate host, not a rotated left pane: the destinations run across a horizontal strip and the indicator travels along it." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                  <TextBlock Text="Overflow into a flyout is not implemented, and LeftCompact and LeftMinimal are not offered." Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+              </Border>
               <TextBlock Text="Selector bar" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,24,0,12" />
               <Border Style="{StaticResource CardBorderStyle}">
                 <StackPanel Margin="16">

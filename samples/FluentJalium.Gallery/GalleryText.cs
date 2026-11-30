@@ -336,6 +336,12 @@ internal static class GalleryText
         Add("Pane headers and separators", "窗格分组头与分隔线");
         Add("Library", "库");
         Add("Pane selection: {0}.", "窗格选中：{0}。");
+        Add("Top pane", "顶部窗格");
+        Add("Top pane selection: {0}.", "顶部窗格选中：{0}。");
+        Add("Top mode is a separate host, not a rotated left pane: the destinations run across a horizontal strip and the indicator travels along it.",
+            "顶部模式是独立的宿主，而不是旋转过的左侧窗格：目标横向排成一条，指示器沿着它移动。");
+        Add("Overflow into a flyout is not implemented, and LeftCompact and LeftMinimal are not offered.",
+            "溢出到浮出层尚未实现，也不提供 LeftCompact 与 LeftMinimal。");
         Add("Back requested.", "已请求返回。");
         Add("Back not requested yet.", "尚未请求返回。");
         Add("A header and a separator share the item order. Neither is a destination: arrow keys step over them, and the compact pane collapses the header while the separator stays. The built-in Settings item trails them and is a destination.",

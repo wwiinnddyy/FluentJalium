@@ -655,6 +655,20 @@ public partial class MainWindow : Window
         _dynamicTextWriters.Add(WritePaneBack);
         WritePaneBack();
 
+        // The top-mode sample: same control, a different pane host. Its indicator travels along the horizontal
+        // axis, so the readout reports which destination is selected rather than where the marker sits.
+        var topSample = (FluentNavigationView)SampleTopNavigationView!;
+        void WriteTopPane()
+        {
+            ((TextBlock)TopPaneReadout!).Text = topSample.SelectedItem is { } selected
+                ? UiText.T("Top pane selection: {0}.", selected.Content)
+                : UiText.T("Nothing selected.");
+        }
+
+        topSample.SelectionChanged += (_, _) => WriteTopPane();
+        _dynamicTextWriters.Add(WriteTopPane);
+        WriteTopPane();
+
         _dynamicTextWriters.Add(WriteTwoPaneMode);
         SampleTwoPaneView.ModeChanged += (_, _) => WriteTwoPaneMode();
         SampleTwoPaneView.SizeChanged += (_, _) => WriteTwoPaneMode();
