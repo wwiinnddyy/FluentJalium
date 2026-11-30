@@ -8,8 +8,8 @@ using Jalium.UI.Input;
 namespace FluentJalium.Controls;
 
 /// <summary>
-/// A Jalium-native, flat left navigation pane with application-owned page content.
-/// Arrow keys move focus; Button activation changes selection.
+/// A Jalium-native flat navigation pane with application-owned page content. Arrow keys move focus;
+/// Button activation changes selection.
 /// </summary>
 public sealed class FluentNavigationView : ContentControl
 {
@@ -20,6 +20,13 @@ public sealed class FluentNavigationView : ContentControl
     public static readonly DependencyProperty IsPaneOpenProperty = DependencyProperty.Register(
         nameof(IsPaneOpen), typeof(bool), typeof(FluentNavigationView),
         new PropertyMetadata(true, OnPanePropertyChanged));
+
+    public static readonly DependencyProperty PaneDisplayModeProperty = DependencyProperty.Register(
+        nameof(PaneDisplayMode), typeof(NavigationViewPaneDisplayMode), typeof(FluentNavigationView),
+        new FrameworkPropertyMetadata(
+            NavigationViewPaneDisplayMode.Auto,
+            FrameworkPropertyMetadataOptions.AffectsMeasure,
+            OnPaneDisplayModeChanged));
 
     public static readonly DependencyProperty OpenPaneLengthProperty = DependencyProperty.Register(
         nameof(OpenPaneLength), typeof(double), typeof(FluentNavigationView),
@@ -63,11 +70,21 @@ public sealed class FluentNavigationView : ContentControl
     private Button? _paneToggle;
     private Button? _backButton;
     private NavigationIndicatorAnimator? _indicator;
+    private Border? _topPaneRoot;
+    private StackPanel? _topMenuPanel;
+    private StackPanel? _topFooterPanel;
+    private ScrollViewer? _topMenuScroll;
+    private Canvas? _topIndicatorLayer;
+    private Border? _topIndicatorBorder;
+    private Button? _topBackButton;
+    private NavigationIndicatorAnimator? _topIndicator;
     private readonly FluentNavigationItem _settingsItem;
     private bool _syncSelection;
     private bool _listening;
     private bool _animateNextIndicator;
     private bool? _lastNarrow;
+    private bool? _paneOpenBeforeTop;
+    private NavigationViewPaneDisplayMode _lastPaneDisplayMode = NavigationViewPaneDisplayMode.Auto;
 
     public FluentNavigationView()
     {
@@ -152,7 +169,16 @@ public sealed class FluentNavigationView : ContentControl
         set => SetValue(IsPaneOpenProperty, value);
     }
 
-    public bool IsCompact => !IsPaneOpen;
+    /// <summary>Auto, Left, or Top. LeftCompact and LeftMinimal are not implemented by this control.</summary>
+    public NavigationViewPaneDisplayMode PaneDisplayMode
+    {
+        get => (NavigationViewPaneDisplayMode)GetValue(PaneDisplayModeProperty)!;
+        set => SetValue(PaneDisplayModeProperty, value);
+    }
+
+    public bool IsCompact => !IsTopNavigation && !IsPaneOpen;
+
+    internal bool IsTopNavigation => PaneDisplayMode == NavigationViewPaneDisplayMode.Top;
 
     public double OpenPaneLength
     {
@@ -187,9 +213,18 @@ public sealed class FluentNavigationView : ContentControl
         _indicatorBorder = GetTemplateChild("PART_SelectionIndicator") as Border;
         _paneToggle = GetTemplateChild("PART_PaneToggle") as Button;
         _backButton = GetTemplateChild("PART_BackButton") as Button;
+        _topPaneRoot = GetTemplateChild("PART_TopPaneRoot") as Border;
+        _topMenuPanel = GetTemplateChild("PART_TopMenuItems") as StackPanel;
+        _topFooterPanel = GetTemplateChild("PART_TopFooterMenuItems") as StackPanel;
+        _topMenuScroll = GetTemplateChild("PART_TopMenuScrollViewer") as ScrollViewer;
+        _topIndicatorLayer = GetTemplateChild("PART_TopIndicatorLayer") as Canvas;
+        _topIndicatorBorder = GetTemplateChild("PART_TopSelectionIndicator") as Border;
+        _topBackButton = GetTemplateChild("PART_TopBackButton") as Button;
         if (_indicatorBorder != null) _indicator = new NavigationIndicatorAnimator(_indicatorBorder);
+        if (_topIndicatorBorder != null) _topIndicator = new NavigationIndicatorAnimator(_topIndicatorBorder, horizontal: true);
         if (_paneToggle != null) _paneToggle.Click += OnPaneToggle;
         if (_backButton != null) _backButton.Click += OnBackClicked;
+        if (_topBackButton != null) _topBackButton.Click += OnBackClicked;
         RefreshItems();
         UpdatePane();
         UpdateBackButton();
@@ -211,7 +246,7 @@ public sealed class FluentNavigationView : ContentControl
             item.Owner = this;
             item.Click += OnItemInvoked;
             item.PreviewKeyDown += OnItemPreviewKeyDown;
-            item.SetCompact(IsCompact);
+            ConfigureItem(item);
             if (item.ToolTip == null && item.Content is string label) item.ToolTip = label;
         }
         else if (added is UIElement element)
@@ -228,8 +263,12 @@ public sealed class FluentNavigationView : ContentControl
         item.PreviewKeyDown -= OnItemPreviewKeyDown;
         _menuPanel?.Children.Remove(item);
         _footerPanel?.Children.Remove(item);
+        _topMenuPanel?.Children.Remove(item);
+        _topFooterPanel?.Children.Remove(item);
         item.Owner = null;
         item.SetCompact(false);
+        item.SetTop(false);
+        item.SetIconOnly(false);
         item.SetCurrentValue(FluentNavigationItem.IsSelectedProperty, false);
         if (ReferenceEquals(SelectedItem, item)) SetCurrentValue(SelectedItemProperty, null);
     }
@@ -248,13 +287,27 @@ public sealed class FluentNavigationView : ContentControl
         if (content is not UIElement element) return;
         _menuPanel?.Children.Remove(element);
         _footerPanel?.Children.Remove(element);
+        _topMenuPanel?.Children.Remove(element);
+        _topFooterPanel?.Children.Remove(element);
         SetContentCompact(element, false);
     }
 
     internal void RefreshItems()
     {
-        SynchronizePanel(_menuPanel, MenuItems);
-        SynchronizePanel(_footerPanel, FooterMenuItems);
+        if (IsTopNavigation)
+        {
+            _menuPanel?.Children.Clear();
+            _footerPanel?.Children.Clear();
+            SynchronizePanel(_topMenuPanel, MenuItems);
+            SynchronizePanel(_topFooterPanel, FooterMenuItems);
+        }
+        else
+        {
+            _topMenuPanel?.Children.Clear();
+            _topFooterPanel?.Children.Clear();
+            SynchronizePanel(_menuPanel, MenuItems);
+            SynchronizePanel(_footerPanel, FooterMenuItems);
+        }
         SyncSettingsItem();
         InvalidateMeasure();
         UpdateSelectionIndicator();
@@ -266,14 +319,15 @@ public sealed class FluentNavigationView : ContentControl
     /// </summary>
     private void SyncSettingsItem()
     {
-        if (_footerPanel == null) return;
+        var panel = IsTopNavigation ? _topFooterPanel : _footerPanel;
+        if (panel == null) return;
         if (IsSettingsVisible)
         {
-            if (!_footerPanel.Children.Contains(_settingsItem)) _footerPanel.Children.Add(_settingsItem);
+            if (!panel.Children.Contains(_settingsItem)) panel.Children.Add(_settingsItem);
         }
         else
         {
-            _footerPanel.Children.Remove(_settingsItem);
+            panel.Children.Remove(_settingsItem);
         }
     }
 
@@ -318,14 +372,23 @@ public sealed class FluentNavigationView : ContentControl
     private IEnumerable<UIElement> AllContent() =>
         MenuItems.Concat(FooterMenuItems).OfType<UIElement>().Append(_settingsItem);
 
+    private void ConfigureItem(FluentNavigationItem item)
+    {
+        item.SetCompact(IsCompact);
+        item.SetTop(IsTopNavigation);
+        item.SetIconOnly(IsTopNavigation && ReferenceEquals(item, _settingsItem));
+    }
+
     /// <summary>
-    /// A group header names a section of the expanded pane; the compact pane has no room for that name, so the
-    /// header collapses rather than squeezing the icon column. A separator stays: it still divides the icons.
+    /// A group header names a section of the expanded pane; neither the compact pane nor the top strip has room
+    /// for that name. A separator stays and switches shape when it is the opt-in top-capable type.
     /// </summary>
-    private static void SetContentCompact(UIElement element, bool compact)
+    private void SetContentCompact(UIElement element, bool compact)
     {
         if (element is NavigationViewItemHeader header)
-            header.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+            header.Visibility = compact || IsTopNavigation ? Visibility.Collapsed : Visibility.Visible;
+        if (element is FluentNavigationSeparator separator)
+            separator.SetTop(IsTopNavigation);
     }
 
     private static void OnSelectedItemChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
@@ -367,21 +430,35 @@ public sealed class FluentNavigationView : ContentControl
         var items = AllItems().Where(item => item.IsEnabled && item.IsVisible && item.Focusable).ToArray();
         var current = Array.FindIndex(items, item => ReferenceEquals(item, sender));
         if (current < 0 || items.Length == 0) return;
-        var target = args.Key switch
-        {
-            Key.Down => (current + 1) % items.Length,
-            Key.Up => (current + items.Length - 1) % items.Length,
-            Key.Home => 0,
-            Key.End => items.Length - 1,
-            _ => -1,
-        };
+        var target = IsTopNavigation
+            ? args.Key switch
+            {
+                Key.Right when FlowDirection == FlowDirection.LeftToRight => (current + 1) % items.Length,
+                Key.Left when FlowDirection == FlowDirection.LeftToRight => (current + items.Length - 1) % items.Length,
+                Key.Right when FlowDirection == FlowDirection.RightToLeft => (current + items.Length - 1) % items.Length,
+                Key.Left when FlowDirection == FlowDirection.RightToLeft => (current + 1) % items.Length,
+                Key.Home => 0,
+                Key.End => items.Length - 1,
+                _ => -1,
+            }
+            : args.Key switch
+            {
+                Key.Down => (current + 1) % items.Length,
+                Key.Up => (current + items.Length - 1) % items.Length,
+                Key.Home => 0,
+                Key.End => items.Length - 1,
+                _ => -1,
+            };
         if (target < 0) return;
         items[target].BringIntoView();
         items[target].Focus();
         args.Handled = true;
     }
 
-    private void OnPaneToggle(object sender, RoutedEventArgs args) => SetCurrentValue(IsPaneOpenProperty, !IsPaneOpen);
+    private void OnPaneToggle(object sender, RoutedEventArgs args)
+    {
+        if (!IsTopNavigation) SetCurrentValue(IsPaneOpenProperty, !IsPaneOpen);
+    }
 
     private void OnBackClicked(object sender, RoutedEventArgs args) => BackRequested?.Invoke(this, EventArgs.Empty);
 
@@ -394,13 +471,53 @@ public sealed class FluentNavigationView : ContentControl
     /// </summary>
     private void UpdateBackButton()
     {
-        if (_backButton == null) return;
-        _backButton.Visibility = IsBackButtonVisible ? Visibility.Visible : Visibility.Collapsed;
-        _backButton.IsEnabled = IsBackEnabled;
+        if (_backButton != null)
+        {
+            _backButton.Visibility = IsBackButtonVisible ? Visibility.Visible : Visibility.Collapsed;
+            _backButton.IsEnabled = IsBackEnabled;
+        }
+        if (_topBackButton != null)
+        {
+            _topBackButton.Visibility = IsBackButtonVisible ? Visibility.Visible : Visibility.Collapsed;
+            _topBackButton.IsEnabled = IsBackEnabled;
+        }
     }
 
     private static void OnPanePropertyChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
         ((FluentNavigationView)sender).UpdatePane();
+
+    private static void OnPaneDisplayModeChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var view = (FluentNavigationView)sender;
+        var previous = view._lastPaneDisplayMode;
+        var mode = (NavigationViewPaneDisplayMode)args.NewValue!;
+        view._lastPaneDisplayMode = mode;
+        view._lastNarrow = null;
+
+        if (mode == NavigationViewPaneDisplayMode.Top && previous != NavigationViewPaneDisplayMode.Top)
+        {
+            view._paneOpenBeforeTop = view.IsPaneOpen;
+            view.SetCurrentValue(IsPaneOpenProperty, false);
+        }
+        else if (previous == NavigationViewPaneDisplayMode.Top && mode != NavigationViewPaneDisplayMode.Top)
+        {
+            if (view._paneOpenBeforeTop.HasValue)
+                view.SetCurrentValue(IsPaneOpenProperty, view._paneOpenBeforeTop.Value);
+            view._paneOpenBeforeTop = null;
+        }
+
+        if (mode == NavigationViewPaneDisplayMode.Left
+            && previous != NavigationViewPaneDisplayMode.Left
+            && previous != NavigationViewPaneDisplayMode.Top)
+            view.SetCurrentValue(IsPaneOpenProperty, true);
+
+        view._indicator?.Hide();
+        view._topIndicator?.Hide();
+        view.RefreshItems();
+        view.UpdatePane();
+        view.UpdateSelectionIndicator();
+        if (mode == NavigationViewPaneDisplayMode.Auto) view.AdaptPane(view.ActualWidth);
+    }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs args) => AdaptPane(args.NewSize.Width);
 
@@ -412,7 +529,7 @@ public sealed class FluentNavigationView : ContentControl
 
     private void AdaptPane(double width)
     {
-        if (!double.IsFinite(width) || width <= 0) return;
+        if (PaneDisplayMode != NavigationViewPaneDisplayMode.Auto || !double.IsFinite(width) || width <= 0) return;
         var narrow = width < CompactModeThresholdWidth;
         if (_lastNarrow == narrow) return;
         var applyAutomaticState = _lastNarrow.HasValue || !HasLocalValue(IsPaneOpenProperty);
@@ -422,12 +539,24 @@ public sealed class FluentNavigationView : ContentControl
 
     private void UpdatePane()
     {
-        if (_paneRoot != null) _paneRoot.Width = IsPaneOpen ? OpenPaneLength : CompactPaneLength;
+        var top = IsTopNavigation;
+        if (_paneRoot != null)
+        {
+            _paneRoot.Width = IsPaneOpen ? OpenPaneLength : CompactPaneLength;
+            _paneRoot.Visibility = top ? Visibility.Collapsed : Visibility.Visible;
+        }
+        if (_topPaneRoot != null)
+            _topPaneRoot.Visibility = top ? Visibility.Visible : Visibility.Collapsed;
+
         foreach (var content in AllContent())
         {
-            if (content is FluentNavigationItem item) item.SetCompact(IsCompact);
+            if (content is FluentNavigationItem item) ConfigureItem(item);
             else SetContentCompact(content, IsCompact);
         }
+
+        // Upstream's top settings item is icon-only; its accessible name and tooltip remain Settings.
+        _settingsItem.Content = top ? null : "Settings";
+        _settingsItem.ToolTip = "Settings";
         if (_paneToggle != null)
         {
             var label = IsPaneOpen ? "Collapse navigation" : "Expand navigation";
@@ -455,6 +584,7 @@ public sealed class FluentNavigationView : ContentControl
         FluentThemeManager.Changed -= OnThemeChanged;
         _animateNextIndicator = false;
         _indicator?.Hide();
+        _topIndicator?.Hide();
     }
 
     private void OnLayoutUpdated(object? sender, EventArgs args) => UpdateSelectionIndicator();
@@ -464,39 +594,56 @@ public sealed class FluentNavigationView : ContentControl
         // The indicator's brush comes from the template's own {ThemeResource AccentFillColorDefaultBrush};
         // under in-place palette mutation there is nothing to repaint here. What genuinely depends on
         // the current settings is motion: an in-flight slide has to land instantly when motion is off.
-        if (!FluentThemeManager.AnimationsEnabled) _indicator?.Complete();
+        if (!FluentThemeManager.AnimationsEnabled)
+        {
+            _indicator?.Complete();
+            _topIndicator?.Complete();
+        }
     }
 
     private void UpdateSelectionIndicator()
     {
-        if (_indicator == null || _indicatorLayer == null) return;
+        var indicator = IsTopNavigation ? _topIndicator : _indicator;
+        var layer = IsTopNavigation ? _topIndicatorLayer : _indicatorLayer;
+        if (indicator == null || layer == null) return;
         var item = SelectedItem;
         if (item == null || !item.IsVisible)
         {
             _animateNextIndicator = false;
-            _indicator.Hide();
+            indicator.Hide();
             return;
         }
-        if (item.ActualHeight <= 0 || _indicatorLayer.ActualHeight <= 0) return;
-        var transform = item.TransformToVisual(_indicatorLayer);
+        if (item.ActualWidth <= 0 || item.ActualHeight <= 0 || layer.ActualHeight <= 0) return;
+        var transform = item.TransformToVisual(layer);
         if (transform == null) return;
-        var position = transform.Transform(new Point(0, (item.ActualHeight - NavigationIndicatorAnimator.RestingHeight) / 2));
+        var position = IsTopNavigation
+            ? transform.Transform(new Point(
+                (item.ActualWidth - NavigationIndicatorAnimator.RestingWidth) / 2,
+                item.ActualHeight - NavigationIndicatorAnimator.RestingThickness - 4))
+            : transform.Transform(new Point(0, (item.ActualHeight - NavigationIndicatorAnimator.RestingHeight) / 2));
 
         // The shared layer spans the footer, so it cannot inherit the menu scroller's clip.
         // Suppress the bar while its selected menu row lies outside that viewport.
-        if (MenuItems.Contains(item) && _menuScroll != null)
+        if (MenuItems.Contains(item))
         {
-            var scrollTransform = item.TransformToVisual(_menuScroll);
-            if (scrollTransform == null) return;
-            var center = scrollTransform.Transform(new Point(0, item.ActualHeight / 2));
-            if (center.Y < 0 || center.Y > _menuScroll.ActualHeight)
+            var scroll = IsTopNavigation ? _topMenuScroll : _menuScroll;
+            if (scroll != null)
             {
-                _indicator.Hide();
-                return;
+                var scrollTransform = item.TransformToVisual(scroll);
+                if (scrollTransform == null) return;
+                var center = IsTopNavigation
+                    ? scrollTransform.Transform(new Point(item.ActualWidth / 2, 0)).X
+                    : scrollTransform.Transform(new Point(0, item.ActualHeight / 2)).Y;
+                var extent = IsTopNavigation ? scroll.ActualWidth : scroll.ActualHeight;
+                if (center < 0 || center > extent)
+                {
+                    indicator.Hide();
+                    return;
+                }
             }
         }
 
-        _indicator.MoveTo(position.X, position.Y,
+        indicator.MoveTo(position.X, position.Y,
             _animateNextIndicator && _listening && FluentThemeManager.AnimationsEnabled);
         _animateNextIndicator = false;
     }
@@ -505,11 +652,16 @@ public sealed class FluentNavigationView : ContentControl
     {
         if (_paneToggle != null) _paneToggle.Click -= OnPaneToggle;
         if (_backButton != null) _backButton.Click -= OnBackClicked;
+        if (_topBackButton != null) _topBackButton.Click -= OnBackClicked;
         _indicator?.Dispose();
+        _topIndicator?.Dispose();
         _indicator = null;
+        _topIndicator = null;
         // Items are retained by the public collections, but must leave the discarded tree.
         _menuPanel?.Children.Clear();
         _footerPanel?.Children.Clear();
+        _topMenuPanel?.Children.Clear();
+        _topFooterPanel?.Children.Clear();
         _paneRoot = null;
         _menuPanel = null;
         _footerPanel = null;
@@ -518,6 +670,13 @@ public sealed class FluentNavigationView : ContentControl
         _indicatorBorder = null;
         _paneToggle = null;
         _backButton = null;
+        _topPaneRoot = null;
+        _topMenuPanel = null;
+        _topFooterPanel = null;
+        _topMenuScroll = null;
+        _topIndicatorLayer = null;
+        _topIndicatorBorder = null;
+        _topBackButton = null;
     }
 
     private static bool IsPositiveLength(object? value) => value is double length && double.IsFinite(length) && length > 0;

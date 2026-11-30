@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Throwaway probe for the top pane's horizontal selection indicator. The question the left pane answered was
+       whether the indicator travels at all; this one asks the same of the horizontal axis: does the indicator in
+       PaneDisplayMode="Top" move between destinations, and does it move by sliding (many intermediate positions)
+       or by teleporting (one)? The read-back is the indicator's own Canvas.Left, sampled once per rendered frame,
+       so the answer comes from the element that actually moves and not from a screenshot diff.
+       Not referenced by FluentJalium.slnx. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TopIndicatorProbe</RootNamespace>
+    <AssemblyName>TopIndicatorProbe</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultJalxamlItems>false</EnableDefaultJalxamlItems>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CS8618;CS8625;CS8600;CS8602;CS8604</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <PackageReference Include="Jalium.UI.Desktop" Version="$(JaliumPackageVersion)" />
+    <ProjectReference Include="..\..\src\FluentJalium\FluentJalium.csproj" />
+  </ItemGroup>
+</Project>

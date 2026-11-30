@@ -6,9 +6,10 @@
      64 names and re-points them to SystemControl*/SystemColor*, which our ThemeResources/HighContrast.map already
      drives underneath the token aliases: aliasing one level down (NavigationViewItemBackgroundSelected ->
      SubtleFillColorSecondaryBrush -> the map) reaches HC without a second copy of the block.
-     26 of the 64 alias rows are here because Styles/Navigation.jalxaml reads them; the other 38 and the reason
-     for each group are docs/astra/audits/navigation.md §2. NavigationViewBackButtonBackground comes from the
-     separate NavigationBackButton_themeresources.xaml. The withheld names are pinned by
+     The left-pane aliases were the original subset; the top presenter, pane content and composed back button
+     now consume additional rows. The remaining upstream names and the reason for each omission are
+     docs/astra/audits/navigation.md §2. NavigationViewBackButtonBackground comes from the separate
+     NavigationBackButton_themeresources.xaml. The withheld names are pinned by
      AstraNavigationTests.A_row_this_control_does_not_build_is_not_published. No name below is invented: the one
      name our library used to publish that upstream does not have (NavigationViewItemCornerRadius) is withdrawn -
      audits/navigation.md §3. -->
@@ -38,14 +39,29 @@
   <StaticResource x:Key="NavigationViewItemForegroundSelectedPointerOver" ResourceKey="TextFillColorPrimaryBrush" />
   <StaticResource x:Key="NavigationViewItemForegroundSelectedPressed" ResourceKey="TextFillColorSecondaryBrush" />
   <StaticResource x:Key="NavigationViewItemForegroundSelectedDisabled" ResourceKey="TextFillColorDisabledBrush" />
+  <!-- TopNavigationView_themeresources.xaml:723-911 carries the top presenter's eight foreground and five
+       non-transparent background rows. The three selected backgrounds are deliberately transparent aliases:
+       selection is shown by the bottom indicator, not by filling the whole row. -->
+  <StaticResource x:Key="TopNavigationViewItemForeground" ResourceKey="TextFillColorPrimaryBrush" />
+  <StaticResource x:Key="TopNavigationViewItemForegroundPointerOver" ResourceKey="TextFillColorPrimaryBrush" />
+  <StaticResource x:Key="TopNavigationViewItemForegroundPressed" ResourceKey="TextFillColorSecondaryBrush" />
+  <StaticResource x:Key="TopNavigationViewItemForegroundDisabled" ResourceKey="TextFillColorDisabledBrush" />
+  <StaticResource x:Key="TopNavigationViewItemForegroundSelected" ResourceKey="TextFillColorPrimaryBrush" />
+  <StaticResource x:Key="TopNavigationViewItemForegroundSelectedPointerOver" ResourceKey="TextFillColorPrimaryBrush" />
+  <StaticResource x:Key="TopNavigationViewItemForegroundSelectedPressed" ResourceKey="TextFillColorSecondaryBrush" />
+  <StaticResource x:Key="TopNavigationViewItemBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+  <StaticResource x:Key="TopNavigationViewItemBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+  <StaticResource x:Key="TopNavigationViewItemBackgroundSelected" ResourceKey="SubtleFillColorTransparentBrush" />
+  <StaticResource x:Key="TopNavigationViewItemBackgroundSelectedPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
+  <StaticResource x:Key="TopNavigationViewItemBackgroundSelectedPressed" ResourceKey="SubtleFillColorTransparentBrush" />
+  <StaticResource x:Key="TopNavigationViewItemSeparatorForeground" ResourceKey="DividerStrokeColorDefaultBrush" />
   <!-- Pane content that is not a destination. Upstream NavigationView_themeresources.xaml:46-47 (Default) and
        :112-113 (Light) alias the separator to the divider stroke and the header to secondary text; High Contrast
        (:178-179) re-points them to SystemColorWindowTextColor / SystemControlForegroundBaseHigh, which is where
        HighContrast.map already sends both of these targets, so aliasing one level down reaches HC unchanged. -->
   <StaticResource x:Key="NavigationViewItemHeaderForeground" ResourceKey="TextFillColorSecondaryBrush" />
   <StaticResource x:Key="NavigationViewItemSeparatorForeground" ResourceKey="DividerStrokeColorDefaultBrush" />
-  <!-- NavigationBackButton.xaml:26-59. The named normal and small button styles are published even though
-       FluentNavigationView itself does not compose a back button; NavigationView's own template consumes them. -->
+  <!-- NavigationBackButton.xaml:26-59. FluentNavigationView composes the normal style in both pane modes. -->
   <StaticResource x:Key="NavigationViewButtonBackgroundPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
   <StaticResource x:Key="NavigationViewButtonBackgroundPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
   <StaticResource x:Key="NavigationViewButtonForegroundPointerOver" ResourceKey="TextFillColorPrimaryBrush" />
@@ -57,13 +73,16 @@
        The indicator is the accent pill on the pane's left edge - upstream calls it a Foreground row and writes it
        onto a Rectangle's Fill (:602), so the name stays and a Fill is what consumes it here. -->
   <StaticResource x:Key="NavigationViewContentBackground" ResourceKey="LayerFillColorDefaultBrush" />
+  <!-- Upstream's top pane background is transparent. This runtime publishes the equivalent subtle transparent
+       brush rather than inventing a second transparent brush token. -->
+  <StaticResource x:Key="NavigationViewTopPaneBackground" ResourceKey="SubtleFillColorTransparentBrush" />
   <StaticResource x:Key="NavigationViewContentGridBorderBrush" ResourceKey="CardStrokeColorDefaultBrush" />
   <StaticResource x:Key="NavigationViewSelectionIndicatorForeground" ResourceKey="AccentFillColorDefaultBrush" />
   <!-- Geometry. Upstream keeps 63 metric rows outside the ThemeDictionaries (:203-265): 20 are x:Double, which
        this reader cannot parse as a resource at all, 3 are the content-grid CornerRadius rows for a pane shape
        this template draws itself, and 40 are Thickness rows. Exactly one of those 40 has something in our markup
        that reads it, and that is the one below; every other name is either a literal in
-       Styles/Navigation.jalxaml or belongs to a surface this control does not build (top pane, overflow,
-       auto-suggest area, header). audits/navigation.md §2 lists all 63 by name with its reason. -->
+       Styles/Navigation.jalxaml or belongs to a surface this control does not build (overflow, auto-suggest area,
+       pane header custom content). audits/navigation.md §2 lists all 63 by name with its reason. -->
   <Thickness x:Key="NavigationViewItemButtonMargin">4,2</Thickness>
 </ResourceDictionary>

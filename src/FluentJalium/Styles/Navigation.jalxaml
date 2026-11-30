@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Source baseline: microsoft-ui-xaml 19e3bdc3c, NavigationView_themeresources.xaml (blob aa3ff11b2) plus the
-     left-pane presenter style in the same file (:440-500) and NavigationView.xaml's pane layout.
-     The flat left pane uses a single shared selection indicator outside item clips.
-     Every colour on the item is a NavigationViewItem* name from ThemeResources/NavigationView.jalxaml, not a
-     palette token read directly: the pixels were already right, but a name that is not published cannot be
-     overridden, which is the whole point of the token layer (docs/astra/audits/navigation.md §1). -->
+     left- and top-pane presenter styles in that file and NavigationView.xaml's two pane layouts.
+     Each mode uses a shared selection indicator outside item clips.
+     Every colour on the item is a NavigationViewItem* or TopNavigationViewItem* name from
+     ThemeResources/NavigationView.jalxaml, not a palette token read directly: the pixels were already right,
+     but a name that is not published cannot be overridden, which is the whole point of the token layer
+     (docs/astra/audits/navigation.md §1). -->
 <ResourceDictionary xmlns="http://schemas.jalium.ui/2024"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:FluentJalium.Controls;assembly=FluentJalium">
@@ -128,7 +129,7 @@
                 <ColumnDefinition Width="40" />
                 <ColumnDefinition Width="*" />
               </Grid.ColumnDefinitions>
-              <ContentPresenter Content="{TemplateBinding Icon}" Width="16" Height="16"
+              <ContentPresenter Name="PART_Icon" Content="{TemplateBinding Icon}" Width="16" Height="16"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
               <!-- The presenter's own TextWrapping attribute is accepted by the reader and goes nowhere, and
                    Jalium's generated text element defaults to Wrap, so a long pane label grew the row to
@@ -154,6 +155,18 @@
                setters inside MUX_NavigationViewItemPresenterStyleWhenOnLeftPane (:459-470) are the same
                precedence expressed in a VisualStateGroup. -->
           <Trigger Property="IsCompact" Value="True">
+            <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
+          </Trigger>
+          <Trigger Property="IsTop" Value="True">
+            <Setter TargetName="PART_Icon" Property="Margin" Value="12,0,0,0" />
+            <Setter TargetName="PART_Icon" Property="HorizontalAlignment" Value="Left" />
+            <Setter TargetName="PART_Label" Property="Margin" Value="8,-1,12,-1" />
+          </Trigger>
+          <Trigger Property="IsIconOnly" Value="True">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Margin" Value="2" />
+            <Setter TargetName="PART_Icon" Property="Margin" Value="10,0,0,0" />
             <Setter TargetName="PART_Label" Property="Visibility" Value="Collapsed" />
           </Trigger>
           <Trigger Property="IsSelected" Value="True">
@@ -201,6 +214,72 @@
             <Setter TargetName="Root" Property="Background" Value="{ThemeResource NavigationViewItemBackgroundSelectedDisabled}" />
             <Setter Property="Foreground" Value="{ThemeResource NavigationViewItemForegroundSelectedDisabled}" />
           </MultiTrigger>
+          <!-- Top-pane presenter rows (NavigationView_themeresources.xaml:723-911). They follow the left rows
+               because this runtime has ordered triggers rather than VisualStateManager, and a top selected row
+               must win over the left selected row that is also active. -->
+          <Trigger Property="IsTop" Value="True">
+            <Setter Property="Foreground" Value="{ThemeResource TopNavigationViewItemForeground}" />
+          </Trigger>
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="IsTop" Value="True" />
+              <Condition Property="IsMouseOver" Value="True" />
+            </MultiTrigger.Conditions>
+            <Setter TargetName="Root" Property="Background" Value="{ThemeResource TopNavigationViewItemBackgroundPointerOver}" />
+            <Setter Property="Foreground" Value="{ThemeResource TopNavigationViewItemForegroundPointerOver}" />
+          </MultiTrigger>
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="IsTop" Value="True" />
+              <Condition Property="IsPressed" Value="True" />
+            </MultiTrigger.Conditions>
+            <Setter TargetName="Root" Property="Background" Value="{ThemeResource TopNavigationViewItemBackgroundPressed}" />
+            <Setter Property="Foreground" Value="{ThemeResource TopNavigationViewItemForegroundPressed}" />
+          </MultiTrigger>
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="IsTop" Value="True" />
+              <Condition Property="IsEnabled" Value="False" />
+            </MultiTrigger.Conditions>
+            <Setter Property="Foreground" Value="{ThemeResource TopNavigationViewItemForegroundDisabled}" />
+          </MultiTrigger>
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="IsTop" Value="True" />
+              <Condition Property="IsSelected" Value="True" />
+            </MultiTrigger.Conditions>
+            <Setter TargetName="Root" Property="Background" Value="{ThemeResource TopNavigationViewItemBackgroundSelected}" />
+            <Setter Property="Foreground" Value="{ThemeResource TopNavigationViewItemForegroundSelected}" />
+          </MultiTrigger>
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="IsTop" Value="True" />
+              <Condition Property="IsSelected" Value="True" />
+              <Condition Property="IsMouseOver" Value="True" />
+              <Condition Property="IsEnabled" Value="True" />
+            </MultiTrigger.Conditions>
+            <Setter TargetName="Root" Property="Background" Value="{ThemeResource TopNavigationViewItemBackgroundSelectedPointerOver}" />
+            <Setter Property="Foreground" Value="{ThemeResource TopNavigationViewItemForegroundSelectedPointerOver}" />
+          </MultiTrigger>
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="IsTop" Value="True" />
+              <Condition Property="IsSelected" Value="True" />
+              <Condition Property="IsPressed" Value="True" />
+              <Condition Property="IsEnabled" Value="True" />
+            </MultiTrigger.Conditions>
+            <Setter TargetName="Root" Property="Background" Value="{ThemeResource TopNavigationViewItemBackgroundSelectedPressed}" />
+            <Setter Property="Foreground" Value="{ThemeResource TopNavigationViewItemForegroundSelectedPressed}" />
+          </MultiTrigger>
+          <MultiTrigger>
+            <MultiTrigger.Conditions>
+              <Condition Property="IsTop" Value="True" />
+              <Condition Property="IsSelected" Value="True" />
+              <Condition Property="IsEnabled" Value="False" />
+            </MultiTrigger.Conditions>
+            <Setter TargetName="Root" Property="Background" Value="{ThemeResource TopNavigationViewItemBackgroundSelected}" />
+            <Setter Property="Foreground" Value="{ThemeResource TopNavigationViewItemForegroundDisabled}" />
+          </MultiTrigger>
         </ControlTemplate.Triggers>
       </ControlTemplate>
     </Setter>
@@ -219,6 +298,35 @@
              AcrylicInAppFillColorDefaultBrush - a backdrop material this library has not characterised yet, so
              the pane sits on the base solid and the difference is recorded as owed (audits/navigation.md §4). -->
         <Grid Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <!-- Top mode is a separate host, not a rotated left pane. Its main destinations scroll horizontally;
+               overflow migration into a flyout is deliberately not implemented. -->
+          <Border Name="PART_TopPaneRoot" Grid.Row="0" MinHeight="48" Visibility="Collapsed"
+                  Background="{ThemeResource NavigationViewTopPaneBackground}">
+            <Grid Margin="4,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Button Name="PART_TopBackButton" Style="{StaticResource NavigationBackButtonNormalStyle}"
+                      Visibility="Collapsed" VerticalAlignment="Center" />
+              <ScrollViewer Name="PART_TopMenuScrollViewer" Grid.Column="1"
+                            VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Hidden">
+                <StackPanel Name="PART_TopMenuItems" Orientation="Horizontal" VerticalAlignment="Center" />
+              </ScrollViewer>
+              <StackPanel Name="PART_TopFooterMenuItems" Grid.Column="2" Orientation="Horizontal"
+                          Margin="4,0,0,0" VerticalAlignment="Center" />
+              <Canvas Name="PART_TopIndicatorLayer" Grid.ColumnSpan="3" IsHitTestVisible="False" Focusable="False" ClipToBounds="True">
+                <Border Name="PART_TopSelectionIndicator" Width="16" Height="3" CornerRadius="2" Opacity="0"
+                        Background="{ThemeResource NavigationViewSelectionIndicatorForeground}" IsHitTestVisible="False" Focusable="False" />
+              </Canvas>
+            </Grid>
+          </Border>
+          <Grid Grid.Row="1">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
@@ -268,12 +376,13 @@
               </Canvas>
             </Grid>
           </Border>
-          <Border Grid.Column="1" Margin="0,8,8,8" Background="{TemplateBinding Background}"
+          <Border Grid.Row="1" Grid.Column="1" Margin="0,8,8,8" Background="{TemplateBinding Background}"
                   BorderBrush="{ThemeResource NavigationViewContentGridBorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
             <ContentPresenter Name="PART_ContentPresenter" Margin="{TemplateBinding Padding}"
                               Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                               HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
           </Border>
+          </Grid>
         </Grid>
       </ControlTemplate>
     </Setter>
@@ -294,8 +403,8 @@
            InnerHeaderGrid (:565) and NavigationViewItemHeaderTextStyle (:1080-1085). The x:Double and Thickness
            rows ride as literals for the standing reason: this reader cannot parse an x:Double resource.
        Upstream's PaneStates/DisplayModeStates visual-state groups are not transcribed: this runtime has no
-       visual-state manager, and the compact pane collapses the whole header from the control side instead
-       (FluentNavigationView.SetContentCompact). Top mode is still not built, so its margin row stays withheld. -->
+       visual-state manager. The compact pane and top strip collapse the whole header from the control side
+       (FluentNavigationView.SetContentCompact); the separator keeps its place and switches shape in top mode. -->
   <Style x:Key="DefaultNavigationViewItemHeaderStyle" TargetType="NavigationViewItemHeader">
     <Setter Property="Foreground" Value="{ThemeResource NavigationViewItemHeaderForeground}" />
     <Setter Property="IsEnabled" Value="False" />
@@ -332,6 +441,30 @@
   <Style TargetType="NavigationViewItemHeader" BasedOn="{StaticResource DefaultNavigationViewItemHeaderStyle}" />
   <Style TargetType="local:FluentNavigationHeader" BasedOn="{StaticResource DefaultFluentNavigationHeaderStyle}" />
   <Style TargetType="NavigationViewItemSeparator" BasedOn="{StaticResource DefaultNavigationViewItemSeparatorStyle}" />
+  <Style x:Key="DefaultFluentNavigationSeparatorStyle" TargetType="local:FluentNavigationSeparator">
+    <Setter Property="IsEnabled" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="local:FluentNavigationSeparator">
+        <Grid Name="NavigationViewItemSeparatorRootGrid">
+          <Border Name="SeparatorLine" Height="1" Margin="0,3,0,4"
+                  Background="{ThemeResource NavigationViewItemSeparatorForeground}" />
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsTop" Value="True">
+            <Setter TargetName="SeparatorLine" Property="Width" Value="1" />
+            <Setter TargetName="SeparatorLine" Property="Height" Value="24" />
+            <Setter TargetName="SeparatorLine" Property="Margin" Value="3,0,4,0" />
+            <Setter TargetName="SeparatorLine" Property="HorizontalAlignment" Value="Center" />
+            <Setter TargetName="SeparatorLine" Property="VerticalAlignment" Value="Center" />
+            <Setter TargetName="SeparatorLine" Property="Background" Value="{ThemeResource TopNavigationViewItemSeparatorForeground}" />
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style TargetType="local:FluentNavigationSeparator" BasedOn="{StaticResource DefaultFluentNavigationSeparatorStyle}" />
   <Style TargetType="local:FluentNavigationItem" BasedOn="{StaticResource FluentNavigationItemStyle}" />
   <Style TargetType="local:FluentNavigationView" BasedOn="{StaticResource FluentNavigationViewStyle}" />
 </ResourceDictionary>

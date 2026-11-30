@@ -11,54 +11,87 @@ namespace FluentJalium.Motion;
 internal sealed class NavigationIndicatorAnimator : IDisposable
 {
     internal const double RestingHeight = 16;
+    internal const double RestingWidth = 16;
+    internal const double RestingThickness = 3;
     private readonly Border _indicator;
+    private readonly bool _horizontal;
     private bool _positioned;
     private bool _disposed;
+    private double _targetLeft;
     private double _targetTop;
     private int _generation;
 
-    internal NavigationIndicatorAnimator(Border indicator) => _indicator = indicator;
+    internal NavigationIndicatorAnimator(Border indicator, bool horizontal = false)
+    {
+        _indicator = indicator;
+        _horizontal = horizontal;
+    }
 
     internal void MoveTo(double left, double top, bool animate)
     {
         if (_disposed || !double.IsFinite(left) || !double.IsFinite(top)) return;
-        Canvas.SetLeft(_indicator, left);
 
-        // LayoutUpdated fires during motion. An unchanged destination must not restart it.
-        if (_positioned && Math.Abs(top - _targetTop) < 0.01) return;
+        // The animated axis must be READ before it is WRITTEN. Writing the destination first and reading it back
+        // as the source turns the slide into a no-op: the keyframes would run fromOffset == targetOffset and the
+        // indicator would teleport instead of travelling. Measured on both axes: the left pane's indicator jumped
+        // 558 px in a single frame, and the top pane's sat at its destination for all 45 sampled frames.
+        var unchanged = _horizontal
+            ? Math.Abs(left - _targetLeft) < 0.01
+            : Math.Abs(top - _targetTop) < 0.01;
+        if (_positioned && unchanged) return;
 
-        var fromTop = Canvas.GetTop(_indicator);
-        var fromHeight = _indicator.Height;
-        var canAnimate = animate && _positioned && double.IsFinite(fromTop) &&
-            double.IsFinite(fromHeight) && fromHeight > 0;
+        var fromOffset = _horizontal ? Canvas.GetLeft(_indicator) : Canvas.GetTop(_indicator);
+        var fromLength = _horizontal ? _indicator.Width : _indicator.Height;
+        var restingLength = _horizontal ? RestingWidth : RestingHeight;
+        var canAnimate = animate && _positioned && double.IsFinite(fromOffset) &&
+            double.IsFinite(fromLength) && fromLength > 0;
         _positioned = true;
+        _targetLeft = left;
         _targetTop = top;
 
-        // Capture displayed values before removing old clocks so fast retargets remain continuous.
+        // Only the axis the animation does not drive is written here. The driven axis is left where it is so the
+        // keyframes have a real source value to start from.
+        if (_horizontal) Canvas.SetTop(_indicator, top);
+        else Canvas.SetLeft(_indicator, left);
+
         Complete();
         _indicator.Opacity = 1;
         if (!canAnimate) return;
 
-        var extendedTop = Math.Min(fromTop, top);
-        var extendedBottom = Math.Max(fromTop + fromHeight, top + RestingHeight);
-        var offsetAnimation = CreateAnimation(fromTop, extendedTop, top);
-        var heightAnimation = CreateAnimation(fromHeight, extendedBottom - extendedTop, RestingHeight);
+        var targetOffset = _horizontal ? left : top;
+        var extendedOffset = Math.Min(fromOffset, targetOffset);
+        var extendedEnd = Math.Max(fromOffset + fromLength, targetOffset + restingLength);
+        var offsetAnimation = CreateAnimation(fromOffset, extendedOffset, targetOffset);
+        var lengthAnimation = CreateAnimation(fromLength, extendedEnd - extendedOffset, restingLength);
         var generation = _generation;
         offsetAnimation.Completed += (_, _) =>
         {
             if (!_disposed && generation == _generation) Complete();
         };
-        _indicator.BeginAnimation(Canvas.TopProperty, offsetAnimation);
-        _indicator.BeginAnimation(FrameworkElement.HeightProperty, heightAnimation);
+
+        if (_horizontal)
+        {
+            _indicator.BeginAnimation(Canvas.LeftProperty, offsetAnimation);
+            _indicator.BeginAnimation(FrameworkElement.WidthProperty, lengthAnimation);
+        }
+        else
+        {
+            _indicator.BeginAnimation(Canvas.TopProperty, offsetAnimation);
+            _indicator.BeginAnimation(FrameworkElement.HeightProperty, lengthAnimation);
+        }
     }
 
     internal void Complete()
     {
         _generation++;
+        _indicator.BeginAnimation(Canvas.LeftProperty, (AnimationTimeline?)null);
         _indicator.BeginAnimation(Canvas.TopProperty, (AnimationTimeline?)null);
+        _indicator.BeginAnimation(FrameworkElement.WidthProperty, (AnimationTimeline?)null);
         _indicator.BeginAnimation(FrameworkElement.HeightProperty, (AnimationTimeline?)null);
+        Canvas.SetLeft(_indicator, _targetLeft);
         Canvas.SetTop(_indicator, _targetTop);
-        _indicator.Height = RestingHeight;
+        _indicator.Width = _horizontal ? RestingWidth : 3;
+        _indicator.Height = _horizontal ? 3 : RestingHeight;
     }
 
     internal void Hide()
